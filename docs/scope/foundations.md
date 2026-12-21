@@ -30,7 +30,7 @@ spec [0002](../specs/0002-shared-types-ts-rust/index.md) · code in `packages/co
   - [x] Compatibility gate and dev flow: N−1 compat script in CI, lefthook regeneration, dev watch (AC-13, AC-14)
 - [x] Verify it: `/check verify shared types across TypeScript and Rust`
 - [x] Test it: `/test shared types across TypeScript and Rust`
-- [ ] Review it (fresh model): `/check review shared types across TypeScript and Rust`
+- [x] Review it (fresh model): `/check review shared types across TypeScript and Rust`
 - [ ] Document it: `/document shared types across TypeScript and Rust`
 
 ### 4. Data model · needs a decision · GA
