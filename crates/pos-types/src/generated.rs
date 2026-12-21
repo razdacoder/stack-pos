@@ -65,7 +65,7 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
     }
 }
 #[doc = "`ErrorBody`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct ErrorBody {
     pub code: crate::ErrorCode,
     #[serde(
@@ -77,12 +77,12 @@ pub struct ErrorBody {
     pub message: ::std::string::String,
 }
 #[doc = "`ErrorResponse`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct ErrorResponse {
     pub error: ErrorBody,
 }
 #[doc = "`JobHeader`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct JobHeader {
     #[serde(rename = "jobId")]
     pub job_id: crate::ids::JobId,
@@ -91,7 +91,7 @@ pub struct JobHeader {
     pub params: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
 }
 #[doc = "`SyncEnvelope`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct SyncEnvelope {
     #[serde(rename = "protocolVersion")]
     pub protocol_version: ::std::num::NonZeroU64,

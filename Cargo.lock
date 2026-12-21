@@ -2471,6 +2471,7 @@ dependencies = [
 name = "pos-types-codegen"
 version = "0.1.0"
 dependencies = [
+ "proc-macro2",
  "schemars",
  "serde_json",
  "typespace",

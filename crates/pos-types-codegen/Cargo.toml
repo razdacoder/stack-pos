@@ -7,6 +7,7 @@ publish.workspace = true
 description = "Dev only: generates crates/pos-types from packages/core/generated/contracts.schema.json (spec 0002). Never shipped."
 
 [dependencies]
+proc-macro2 = "1.0.107"
 schemars = "0.8.22"
 serde_json.workspace = true
 typespace = "0.2.0"
