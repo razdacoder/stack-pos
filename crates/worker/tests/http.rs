@@ -123,6 +123,46 @@ async fn a_valid_header_exactly_at_the_cap_is_accepted() {
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
+#[tokio::test]
+async fn a_header_without_a_trailing_newline_is_read() {
+    // covers: AC-11 (a body that is only the header line, no newline at the end)
+    let header = format!("{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"nope\",\"params\":{{}}}}");
+    let (status, body) = run("/v1/run/nope", header).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body.error.code.as_str(), "unknown_job_type");
+}
+
+#[tokio::test]
+async fn an_oversized_body_with_no_newline_at_all_is_rejected() {
+    // covers: AC-11 (the end of body branch of the 1 MiB cap)
+    let (status, body) = run("/v1/run/nope", "x".repeat(job_header_cap() + 1)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body.error.code.as_str(), "invalid_job_header");
+    assert!(body.error.message.contains("1 MiB"), "{}", body.error.message);
+}
+
+#[tokio::test]
+async fn an_unknown_field_in_the_header_is_ignored() {
+    // covers: AC-8, AC-11
+    let header = format!("{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"nope\",\"params\":{{\"a\":1}},\"newer\":true}}\n");
+    let (status, _) = run("/v1/run/nope", header).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_wrong_token_gets_the_shared_error_body() {
+    // covers: AC-11 (every error body is the generated ErrorResponse, the 401 included)
+    let request = Request::post("/v1/run/nope")
+        .header("authorization", format!("Bearer {}", "u".repeat(32)))
+        .body(Body::empty())
+        .unwrap();
+    let response = app().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    let body: pos_types::common::ErrorResponse = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(body.error.code.as_str(), "unauthorized");
+}
+
 fn job_header_cap() -> usize {
     worker::job_header::MAX_LINE_BYTES
 }

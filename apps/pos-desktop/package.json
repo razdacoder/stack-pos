@@ -7,7 +7,8 @@
     "dev:ui": "vite",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test": "vitest run"
   },
   "dependencies": {
     "@stackpos/core": "workspace:*",
@@ -26,6 +27,7 @@
     "@vitejs/plugin-react": "6.3.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "vite": "8.4.5"
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
   }
 }

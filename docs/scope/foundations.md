@@ -29,7 +29,7 @@ spec [0002](../specs/0002-shared-types-ts-rust/index.md) · code in `packages/co
   - [x] Remaining boundaries: worker error body and job header, Tauri `app_info` with typed `callCommand`, `SyncEnvelope` and `PROTOCOL_VERSION` (AC-6, AC-11, AC-12, AC-15)
   - [x] Compatibility gate and dev flow: N−1 compat script in CI, lefthook regeneration, dev watch (AC-13, AC-14)
 - [x] Verify it: `/check verify shared types across TypeScript and Rust`
-- [ ] Test it: `/test shared types across TypeScript and Rust`
+- [x] Test it: `/test shared types across TypeScript and Rust`
 - [ ] Review it (fresh model): `/check review shared types across TypeScript and Rust`
 - [ ] Document it: `/document shared types across TypeScript and Rust`
 

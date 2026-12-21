@@ -49,6 +49,13 @@ describe('contract rules', () => {
   const cases: [string, z.ZodType, string][] = [
     ['floats', z.object({ weight: z.number() }), 'rule 1'],
     ['null', z.object({ note: z.string().nullable() }), 'rule 2'],
+    ['nullish', z.object({ note: z.string().nullish() }), 'rule 2'],
+    [
+      'a const string that is not snake_case',
+      z.object({ state: z.literal('Ready').meta({ title: 'State' }) }),
+      'rule 4',
+    ],
+    ['an untitled inline object', z.object({ inner: z.object({ a: z.string() }) }), 'rule 8'],
     ['snake_case keys', z.object({ job_id: z.string() }), 'rule 3'],
     ['upper enum values', z.object({ kind: z.enum(['Cash']).meta({ title: 'Kind' }) }), 'rule 4'],
     [
@@ -74,6 +81,14 @@ describe('contract rules', () => {
   it.each(cases)('rejects %s', (_name, schema, rule) => {
     expect(() => emitOne(schema)).toThrow(ContractRuleError);
     expect(() => emitOne(schema)).toThrow(rule);
+  });
+
+  it('allows a record, which carries additionalProperties but no properties (AC-8)', () => {
+    expect(() => emitOne(z.object({ params: z.record(z.string(), z.unknown()) }))).not.toThrow();
+  });
+
+  it('lists every violation, not just the first', () => {
+    expect(() => emitOne(z.object({ bad_key: z.number() }))).toThrow(/rule 1[\s\S]*rule 3|rule 3[\s\S]*rule 1/);
   });
 
   it('rejects a leftover allOf', () => {
