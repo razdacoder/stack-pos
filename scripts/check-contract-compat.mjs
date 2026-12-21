@@ -20,9 +20,19 @@ const tryGit = (...args) => {
     return null;
   }
 };
+// A git failure must never read as "nothing to compare" (that would be a false pass), so it stops the gate.
+const fail = (message) => {
+  console.error(`contracts: ${message}`);
+  process.exit(1);
+};
+const mustGit = (...args) =>
+  tryGit(...args) ?? fail(`git ${args.join(' ')} failed; the gate needs full history (fetch-depth: 0).`);
+// A ref that exists but has no such file yet (released before the file existed) has nothing to break.
 const readAt = (ref, path) => {
   const text = tryGit('show', `${ref}:${path}`);
-  return text ? JSON.parse(text) : {};
+  if (text !== null) return text ? JSON.parse(text) : {};
+  mustGit('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
+  return {};
 };
 const versionOf = (doc) => (typeof doc['x-protocol-version'] === 'number' ? doc['x-protocol-version'] : 0);
 
@@ -30,7 +40,8 @@ const currentContracts = JSON.parse(readFileSync(CONTRACTS, 'utf8'));
 const currentOpenApi = JSON.parse(readFileSync(OPENAPI, 'utf8'));
 const current = versionOf(currentContracts);
 
-const tags = (tryGit('tag', '--list', 'v*', '--sort=-version:refname') ?? '').split('\n').filter(Boolean);
+mustGit('rev-parse', '--git-dir');
+const tags = mustGit('tag', '--list', 'v*', '--sort=-version:refname').split('\n').filter(Boolean);
 let baseline = null;
 let reportOnly = false;
 if (tags.length > 0) {

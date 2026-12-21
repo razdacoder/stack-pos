@@ -1,5 +1,6 @@
 // `node --test scripts/`: the N−1 compatibility rules (spec 0002, AC-13).
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { compareContracts, compareOpenApi } from './contract-compat.mjs';
 
@@ -154,4 +155,13 @@ void test('OpenAPI: requests break on a new required field, responses on a remov
 
   const codes = op({ responses: { 201: {} } });
   assert.match(compareOpenApi(api(op()), api(codes)).join(), /status codes changed/);
+});
+
+void test('the gate fails, not passes, when git cannot be read', () => {
+  const run = spawnSync(process.execPath, ['scripts/check-contract-compat.mjs'], {
+    encoding: 'utf8',
+    env: { ...process.env, GIT_DIR: '/nonexistent-stackpos-git-dir' },
+  });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /git .* failed/);
 });
