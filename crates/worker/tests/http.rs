@@ -100,6 +100,29 @@ async fn a_header_for_another_job_type_is_a_mismatch() {
     assert_eq!(body.error.code.as_str(), "job_type_mismatch");
 }
 
+#[tokio::test]
+async fn a_valid_header_one_byte_over_the_cap_is_rejected() {
+    // A valid header padded past 1 MiB, newline included, arriving in one frame.
+    let prefix = format!("{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"nope\",\"params\":{{\"pad\":\"");
+    let suffix = "\"}}";
+    let pad = job_header_cap() + 1 - prefix.len() - suffix.len();
+    let line = format!("{prefix}{}{suffix}", "x".repeat(pad));
+    assert_eq!(line.len(), job_header_cap() + 1);
+    let (status, body) = run("/v1/run/nope", format!("{line}\n")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body.error.code.as_str(), "invalid_job_header");
+}
+
+#[tokio::test]
+async fn a_valid_header_exactly_at_the_cap_is_accepted() {
+    let prefix = format!("{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"nope\",\"params\":{{\"pad\":\"");
+    let suffix = "\"}}";
+    let pad = job_header_cap() - prefix.len() - suffix.len();
+    let line = format!("{prefix}{}{suffix}", "x".repeat(pad));
+    let (status, _) = run("/v1/run/nope", format!("{line}\n")).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
 fn job_header_cap() -> usize {
     worker::job_header::MAX_LINE_BYTES
 }

@@ -16,6 +16,10 @@ pub async fn read_first_line(mut body: Body) -> Result<(Vec<u8>, Vec<u8>, Body),
     let mut buffer: Vec<u8> = Vec::new();
     loop {
         if let Some(newline) = buffer.iter().position(|b| *b == b'\n') {
+            // The newline may arrive in the same frame that pushed the line past the cap.
+            if newline > MAX_LINE_BYTES {
+                return Err(ApiError::invalid_header("the header line is longer than 1 MiB"));
+            }
             let rest = buffer.split_off(newline + 1);
             buffer.truncate(newline);
             return Ok((clean(buffer), rest, body));
