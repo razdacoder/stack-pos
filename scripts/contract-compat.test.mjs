@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { compareContracts, compareOpenApi } from './contract-compat.mjs';
+import { compareContracts, compareOpenApi, pickBaseline, verdict } from './contract-compat.mjs';
 
 const ts = { type: 'string', pattern: '^ts$', 'x-boundary': 'value', 'x-rust': 'crate::Timestamp' };
 const envelope = {
@@ -164,4 +164,45 @@ void test('the gate fails, not passes, when git cannot be read', () => {
   });
   assert.equal(run.status, 1);
   assert.match(run.stderr, /git .* failed/);
+});
+
+void test('the baseline is the newest release, even when an older one has a lower protocol', () => {
+  // The order git lists tags in must not matter; only the version numbers do.
+  assert.equal(pickBaseline(['v1.0.0', 'v1.1.0']), 'v1.1.0');
+  assert.equal(pickBaseline(['v1.1.0', 'v1.0.0']), 'v1.1.0');
+});
+
+void test('prerelease and other v* tags are ignored', () => {
+  assert.equal(pickBaseline(['v1.0.0', 'v1.0.1-rc.1', 'vNext', 'v2']), 'v1.0.0');
+  assert.equal(pickBaseline(['v0.0.1-rc.1', 'vNext']), null);
+  assert.equal(pickBaseline([]), null);
+});
+
+void test('release tags are ordered by number, not as text', () => {
+  assert.equal(pickBaseline(['v1.9.0', 'v1.10.0', 'v1.2.0']), 'v1.10.0');
+  assert.equal(pickBaseline(['v9.0.0', 'v10.0.0']), 'v10.0.0');
+  assert.equal(pickBaseline(['v1.0.9', 'v1.0.10']), 'v1.0.10');
+});
+
+void test('verdicts: every row of the spec 0002 table', () => {
+  const breaks = ['SyncEnvelope: property `sentAt` removed'];
+  const cases = [
+    // [baseProtocol, currentProtocol, breaking, reportOnly, code, level, message pattern]
+    [1, 1, [], false, 0, 'log', /no breaking changes/],
+    [0, 1, breaks, true, 0, 'log', /allowed before the first release[\s\S]*sentAt/],
+    [1, 1, breaks, false, 1, 'error', /tills on the newest release[\s\S]*sentAt/],
+    [1, 2, breaks, false, 0, 'warn', /WARNING[\s\S]*1 → 2[\s\S]*sentAt/],
+    [0, 1, breaks, false, 0, 'warn', /WARNING/],
+    [1, 3, breaks, false, 1, 'error', /jumped from 1 to 3/],
+    [1, 3, [], false, 1, 'error', /jumped from 1 to 3/],
+    [2, 1, [], false, 1, 'error', /went backwards from 2 to 1/],
+    [2, 1, breaks, true, 0, 'log', /allowed before the first release/],
+  ];
+  for (const [from, current, breaking, reportOnly, code, level, pattern] of cases) {
+    const outcome = verdict(from, current, breaking, reportOnly);
+    const label = [from, '→', current, breaking.length, 'breaks, reportOnly', reportOnly].join(' ');
+    assert.equal(outcome.code, code, label);
+    assert.equal(outcome.level, level, label);
+    assert.match(outcome.message, pattern, label);
+  }
 });

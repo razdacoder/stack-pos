@@ -190,3 +190,64 @@ export function compareOpenApi(before, after) {
   }
   return ctx.out;
 }
+
+const RELEASE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
+
+/**
+ * The newest release tag, or null. Only `vMAJOR.MINOR.PATCH` tags count: prereleases (`v1.0.0-rc.1`) and any
+ * other `v*` tag are ignored, because tills ship only from releases. Ordered by the numeric parts, so
+ * `v1.10.0` is newer than `v1.9.0`. The caller passes only tags reachable from HEAD.
+ */
+export function pickBaseline(tags) {
+  const releases = tags
+    .map((tag) => ({ tag, match: RELEASE_TAG.exec(tag) }))
+    .filter((entry) => entry.match !== null)
+    .map(({ tag, match }) => ({ tag, parts: match.slice(1, 4).map(Number) }));
+  releases.sort((a, b) => b.parts[0] - a.parts[0] || b.parts[1] - a.parts[1] || b.parts[2] - a.parts[2]);
+  return releases[0]?.tag ?? null;
+}
+
+/**
+ * The gate's outcome, per the Verdicts table in spec 0002: `{ code, level, message }`, where `level` is
+ * `log`, `warn` or `error`. `baseProtocol` is the baseline's `x-protocol-version` (0 when it has none).
+ */
+export function verdict(baseProtocol, currentProtocol, breaking, reportOnly) {
+  const list = breaking.map((b) => `  - ${b}`).join('\n');
+  if (reportOnly) {
+    return breaking.length === 0
+      ? { code: 0, level: 'log', message: 'contracts: no breaking changes.' }
+      : { code: 0, level: 'log', message: `contracts: breaking changes (allowed before the first release):\n${list}` };
+  }
+  if (currentProtocol < baseProtocol) {
+    return {
+      code: 1,
+      level: 'error',
+      message: `contracts: protocol went backwards from ${baseProtocol} to ${currentProtocol}.`,
+    };
+  }
+  if (currentProtocol > baseProtocol + 1) {
+    return {
+      code: 1,
+      level: 'error',
+      message: `contracts: protocol jumped from ${baseProtocol} to ${currentProtocol}; bump by one, the server keeps only N−1.`,
+    };
+  }
+  if (breaking.length === 0) return { code: 0, level: 'log', message: 'contracts: no breaking changes.' };
+  if (currentProtocol === baseProtocol + 1) {
+    return {
+      code: 0,
+      level: 'warn',
+      message:
+        `\n!!! WARNING: breaking changes allowed by protocol bump (${baseProtocol} → ${currentProtocol}).\n` +
+        `!!! The server must keep accepting protocol ${baseProtocol} (N−1) for these:\n${list}\n`,
+    };
+  }
+  return {
+    code: 1,
+    level: 'error',
+    message:
+      `contracts: breaking changes for tills on the newest release:\n${list}\n` +
+      'Make the change additive (optional fields, new contracts), or bump PROTOCOL_VERSION by one in ' +
+      'packages/core/src/contracts/sync/protocol.ts and handle both versions on the server.',
+  };
+}
