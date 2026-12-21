@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-21
 **Status**: In Progress
+**Updated**: 2026-12-21, after verify and review: the compat gate baseline is now the newest release, the deviations accepted during the build are folded in (dispatch path, rustfmt in the codegen, `open_enum!`, rules 9 to 11, worker routing errors), `PartialEq` gets a build task with a per type trait table, the gate's verdicts are spelled out (release tags only, reachable from HEAD, a bump of exactly one), and the integer cap gap is recorded.
 
 ## Summary
 
@@ -30,9 +31,9 @@ Reasoning, options weighed, and the current state sample: see [rationale.md](rat
 - **AC-8**: Both readers ignore unknown object fields. The generated Rust contains no `deny_unknown_fields`, and the emit step fails if a contract uses `z.strictObject` or `z.looseObject`.
 - **AC-9**: A closed enum rejects an unknown value on both sides. An enum marked open parses an unknown value (into `Other(String)` in Rust and the raw string in TypeScript), and serializing it again gives back the original value.
 - **AC-10**: The worker's `GET /healthz` serializes the generated `WorkerHealth` type, and Nest's `WorkerClient` parses it with `workerHealthSchema` from `@stackpos/core`. Both hand written copies are deleted.
-- **AC-11**: `POST /v1/run/{job_type}` parses the first NDJSON line as `JobHeader`. A malformed header (including an empty body, a first line over 1 MiB, or a path `job_type` that fails `^[a-z][a-z0-9_]*$`) returns 400 with `{ "error": { "code": "invalid_job_header", ... } }`. A leading BOM and a trailing CR are tolerated, a header whose `jobType` differs from the path returns 400 `job_type_mismatch`, and an unknown job type returns 404 `unknown_job_type`. Every error body is built from the generated `ErrorResponse` type.
+- **AC-11**: `POST /v1/run/{job_type}` parses the first NDJSON line as `JobHeader`. A malformed header (including an empty body, a first line over 1 MiB, or a path `job_type` that fails `^[a-z][a-z0-9_]*$`) returns 400 with `{ "error": { "code": "invalid_job_header", ... } }`. A leading BOM and a trailing CR are tolerated, a header whose `jobType` differs from the path returns 400 `job_type_mismatch`, and an unknown job type returns 404 `unknown_job_type`. Every error body is built from the generated `ErrorResponse` type, including 404 `not_found` for an unknown path and 405 `method_not_allowed` for a wrong method. Error messages are cut to 512 bytes, so a message that quotes the caller's input stays small.
 - **AC-12**: The `app_info` Tauri command returns the generated `AppInfo`. The webview calls it only through the typed `callCommand('app_info')` wrapper, which parses the result with Zod. An oxlint rule bans importing `invoke` from `@tauri-apps/api/core` anywhere else. A Rust test fails if the till's registered command names differ from the contract's command list.
-- **AC-13**: `pnpm check:contracts` compares the sync contracts (with every type they reach) and the OpenAPI operations tagged `till` against the N−1 baseline (see *Compatibility rules*). With no `v*` tag it reports against the merge base with `main` and passes. With a `v*` tag it fails on any breaking change (see *Compatibility rules*), unless `PROTOCOL_VERSION` is higher than at the baseline. In that case it passes, but prints a loud warning listing every breaking change.
+- **AC-13**: `pnpm check:contracts` compares the sync contracts (with every type they reach) and the OpenAPI operations tagged `till` against the newest release tag reachable from HEAD (see *Compatibility rules*). With no release tag it reports against the merge base with `main` and passes. With a release tag it fails on any breaking change, unless `PROTOCOL_VERSION` is exactly one higher than at the baseline; in that case it passes, but prints a loud warning listing every breaking change. A protocol lower than the baseline's, or more than one higher, fails. A git failure (not a repository, missing history, an unresolvable ref) fails the gate rather than passing it.
 - **AC-14**: A commit that touches `packages/core/src/contracts/**` or `crates/pos-types/**` regenerates both generated files and stages them through lefthook. CI regenerates both and fails on any diff.
 - **AC-15**: The `SyncEnvelope` contract (`protocolVersion`, `tillId`, `sentAt`) passes its fixtures on both sides. The schema types `protocolVersion` as an integer ≥ 1, never as a literal, so a server can accept N and N−1. Senders fill it from `PROTOCOL_VERSION`, which starts at 1, is defined once in core, and is emitted into Rust as a generated `u64` constant.
 - **AC-16**: The emit step fails on a property name that is not camelCase, on an enum value that is not lowercase snake_case, on a discriminated union whose tag is not `type`, on any `null` type (`nullable` or `nullish`), and on an inline enum, union or object that Rust must name but that has no `title`.
@@ -56,8 +57,9 @@ packages/core/src/contracts/**   (Zod, registered with contract(...))
 packages/core/generated/contracts.schema.json            (committed)
         │  cargo run -p pos-types-codegen                 (typify + x-rust replacements + open enums + fixture dispatch)
         ▼
-crates/pos-types/src/generated.rs                        (committed, cargo fmt'd)
-crates/pos-types/tests/generated_dispatch.rs             (committed, contract id → type)
+crates/pos-types/src/generated.rs                        (committed, rustfmt'd by the codegen)
+crates/pos-types/src/open.rs                             (committed, open_enum! calls)
+crates/pos-types/tests/support/generated_dispatch.rs     (committed, contract id → type)
         │
         ├── crates/worker          (depends on pos-types)
         └── apps/pos-desktop/src-tauri (depends on pos-types)
@@ -67,7 +69,7 @@ packages/core/fixtures/contracts/<Id>/{valid,invalid,tolerated}/*.json
         └── cargo test -p pos-types     (serde parses them and round trips them)
 ```
 
-`pnpm types:gen` (root script) runs the whole chain: core build, `contracts:emit`, the codegen, then `cargo fmt -p pos-types`.
+`pnpm types:gen` (root script) runs the whole chain: core build, `contracts:emit`, then the codegen, which formats its own output with rustfmt.
 
 ### Wire format rules (every contract)
 
@@ -80,7 +82,7 @@ packages/core/fixtures/contracts/<Id>/{valid,invalid,tolerated}/*.json
 | Currency | `CurrencyCode` is ISO 4217, three uppercase letters. `Currency` is `{ code: CurrencyCode, minorUnitDigits: int 0..4 }`. Settings carry the digit count as data, so neither language keeps its own lookup table. |
 | IDs | A lowercase, hyphenated UUIDv7 string. Each aggregate gets its own branded type in TypeScript and its own newtype in Rust. The till or the server generates them. |
 | Timestamps | An RFC 3339 UTC string with exactly 3 fraction digits and a `Z` suffix: `2026-12-21T10:15:30.123Z`. In JavaScript this is exactly what `Date.prototype.toISOString()` returns. |
-| Other numbers | Integers only, anywhere. Measures use their smallest whole unit (grams, millilitres, basis points for rates). There is no float on the wire. |
+| Other numbers | Integers only, anywhere. Measures use their smallest whole unit (grams, millilitres, basis points for rates). There is no float on the wire. Known limit: a generated integer bounded only by ≥ 0 or ≥ 1 (rule 9 allows these) becomes `u64` or `NonZeroU64` in Rust, which accepts values above 2^53 − 1 that Zod rejects. That is harmless for `protocolVersion`. A new count or sequence field must wait for the `SafeCount` value object (see *Follow-up*). |
 | Absent values | `.optional()` (the field is left out). Never `null` on the wire. Rust uses `Option<T>` with `skip_serializing_if`. |
 | Unknown fields | Ignored by every reader. Use `z.object` (which strips extra keys) and never `deny_unknown_fields`. |
 | Enums by default | Closed: an unknown value fails the parse. An enum marked `open` takes an unknown value as `Other(String)` in Rust and as the raw string in TypeScript. |
@@ -212,13 +214,20 @@ async fn healthz() -> Json<WorkerHealth> {
 
 A small binary used only in development. It never ships and nothing depends on it. It reads `contracts.schema.json` and builds a typify `TypeSpace` with:
 - **Replacements** (typify's type replacement setting, keyed by definition name): every definition carrying `x-rust` is replaced by that path (`Money` → `crate::Money`, `TillId` → `crate::ids::TillId`, and so on). The definition stays in the document, so every `$ref` to it still resolves. A new ID kind added in Zod without its `define_id!` line fails `cargo build`. That is the intended break.
-- **Open enums**: definitions carrying `"x-open-enum": true` also carry `x-rust: crate::open::<Id>`, so typify replaces them like any value object. The codegen writes `src/open.rs` itself from each definition's `anyOf[0].enum`: the known unit variants plus `Other(String)`, with hand written `Serialize` and `Deserialize` that keep the raw string.
-- **Derives**: `Debug, Clone, PartialEq` on every type (no `Eq`, because `serde_json::Value` fields do not support it). No struct builders. Map type `serde_json::Map`.
+- **Open enums**: definitions carrying `"x-open-enum": true` also carry `x-rust: crate::open::<Id>`, so typify replaces them like any value object. The codegen writes `src/open.rs` itself from each definition's `anyOf[0].enum`, as one `crate::open_enum!` call per enum. The hand written macro (`src/open_enum.rs`) gives the known unit variants plus `Other(String)`, with `Serialize` and `Deserialize` that keep the raw string, and its own test covers the Rust half of AC-9.
+- **Derives**: `Debug, Clone, PartialEq` on every type (no `Eq`, because `serde_json::Value` fields do not support it). No struct builders. Map type `serde_json::Map`. typify assumes a replaced type implements nothing unless told, so each replacement passes the traits that value object really implements (`PartialEq`, `Eq`, `Hash`, `Ord` where true). As first built, the replacements passed none, and structs holding a value object derive only `Clone` and `Debug`; task 18 closes that. The traits come from a hand maintained table in the codegen, keyed by `x-rust` path:
+
+  | Value objects | Traits passed to typify |
+  |---|---|
+  | `Money`, `NonNegativeMoney`, every ID kind, `Timestamp`, `CurrencyCode`, `ErrorCode`, `JobType` | `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Hash` |
+  | `Currency`, every open enum (`crate::open::*`) | `PartialEq`, `Eq`, `Hash` |
+
+  A table entry that claims a trait the type lacks fails `generated.rs` at compile time. A `pos-types` test asserts each value object's bounds (`fn assert<T: PartialEq + Eq + Hash + Ord>()` and so on), so the table and the types stay in step. typify still decides `Eq` per struct from its fields, so a struct holding `serde_json::Value` gets `PartialEq` without `Eq`; the table never forces it.
 - **Constants**: `pub const PROTOCOL_VERSION: u64`, read from the document's top level `x-protocol-version`, plus `pub const TAURI_COMMANDS: &[&str]` from `x-tauri-commands`.
 - **Modules**: one `generated.rs` holding every type, with `pub mod value`, `pub mod common`, `pub mod sync`, `pub mod worker` and `pub mod tauri` re-export modules grouped by each def's `x-boundary`. Consumers import from the boundary module.
-- **Fixture dispatch**: `tests/generated_dispatch.rs` holds `fn roundtrip(id: &str, json: &str) -> Result<serde_json::Value, String>` as a `match` over every definition id, plus `CONTRACT_IDS`. `tests/fixtures.rs` uses it, and fails if the fixture folders differ from `CONTRACT_IDS`.
-- **Output**: a `// @generated by pos-types-codegen, do not edit` banner plus `#![allow(clippy::all, clippy::pedantic)]` scoped to the generated module. The typify token stream is written as text and then formatted by `cargo fmt -p pos-types` (the project's `rustfmt.toml` is the one formatting authority). A file is rewritten only when its content changed, so cargo does not rebuild on an identical write.
-- **Self tests**: `crates/pos-types-codegen/tests/` runs the codegen on an inline schema that holds an open enum, a tagged union and an `x-rust` replacement, then compiles and round trips the result. This covers the Rust half of AC-9 without registering a test contract in production code.
+- **Fixture dispatch**: `tests/support/generated_dispatch.rs` (a subfolder, because Cargo builds every file directly in `tests/` as its own test crate) holds `fn roundtrip(id: &str, json: &str) -> Result<serde_json::Value, String>` as a `match` over every definition id, plus `CONTRACT_IDS`. `tests/fixtures.rs` uses it, and fails if the fixture folders differ from `CONTRACT_IDS`.
+- **Output**: a `// @generated by pos-types-codegen, do not edit` banner plus `#![allow(clippy::all, clippy::pedantic)]` scoped to the generated module. The codegen formats each file itself by piping it through `rustfmt --edition 2024`, run from the workspace root so the project's `rustfmt.toml` is the one formatting authority. A file is rewritten only when its content changed, so cargo does not rebuild on an identical write.
+- **Self tests**: `crates/pos-types-codegen/tests/` runs the codegen on an inline schema that holds an open enum, a tagged union and an `x-rust` replacement, and checks the generated text. Compiling and round tripping that output in a scratch crate is a follow-up; until then the `open_enum!` macro test in `pos-types` covers the Rust half of AC-9.
 
 ### The emit step (`packages/core/src/contracts/emit.ts`, run by `scripts/emit-contracts.mjs`)
 
@@ -226,7 +235,8 @@ The logic lives in `src/contracts/emit.ts` (`buildSchema(registry)` and `checkRu
 
 `buildSchema` calls `z.toJSONSchema(contracts, { target: 'draft-7', io: 'input', unrepresentable: 'throw' })`. It then post processes the result:
 - It loops over the registry and sets `x-boundary`, `x-open-enum` and `x-rust` on each definition by id, deleting any bare `boundary`, `open` and `rust` keys that Zod copied from the metadata.
-- It unwraps any `allOf: [{ $ref }]` left by a description at the point of use (moving only `description` back), and fails if any other `allOf` remains.
+- It unwraps any `allOf: [{ $ref }]` left by a description or `.optional()` at the point of use (the description is dropped; register a new contract when a use needs its own docs), and fails if any other `allOf` remains.
+- It reads the registry's entries through Zod's internal `_idmap`. Zod is pinned at 4.6.7, so this holds until an upgrade; replacing it with a map kept by `contract()` is a follow-up.
 - It wraps everything in one document `{ "$schema", "x-protocol-version", "x-tauri-commands", "definitions" }` with refs pointing to `#/definitions/<Id>` (the draft 07 naming Zod emits) and sorts the keys.
 
 Input mode describes what a reader accepts, so it emits no `additionalProperties: false`. Before writing, `checkRules` enforces the **contract rules**, failing with the contract id and the JSON path:
@@ -235,9 +245,12 @@ Input mode describes what a reader accepts, so it emits no `additionalProperties
 3. Property names match `^[a-z][a-zA-Z0-9]*$`.
 4. Enum string values match `^[a-z][a-z0-9_]*$`.
 5. A `oneOf` of objects must share a `type` const property.
-6. No `additionalProperties: false` (which rules out strict objects).
+6. No strict or loose objects: no `additionalProperties: false`, and no `additionalProperties` beside `properties` (`z.looseObject`). A record, which has no `properties`, may carry it.
 7. No `allOf` after unwrapping.
-8. Every inline enum, union or object below a definition has a `title`.
+8. Every inline enum, union or object below a definition has a `title` (the `type` tag property and definition roots are exempt).
+9. Outside an `x-rust` value object, an integer may only be bounded by a minimum of −(2^53 − 1), 0 or 1 and a maximum of 2^53 − 1 or none. Any other bound belongs in a value object.
+10. No `pattern` or `format` outside an `x-rust` value object.
+11. `anyOf` only at the root of an open enum; other unions use `z.discriminatedUnion`.
 
 ### Tauri commands
 
@@ -297,10 +310,21 @@ The gate guards contracts that cross versions: `x-boundary: sync`, and OpenAPI o
 
 `scripts/check-contract-compat.mjs` (`pnpm check:contracts`):
 - **What it compares**: for each `sync` definition, the transitive closure of everything it reaches through `$ref`, compared as resolved shapes, so a change to `Timestamp` flags `SyncEnvelope`. Open enum values come from `anyOf[0].enum`. For OpenAPI, it walks each `till` tagged operation's parameters, request body and responses (with their `$ref` closure in `components.schemas`) and applies the request and response rows by direction.
-- **Baseline (N−1)**: among `v*` tags (newest first, by version sort), the newest whose `x-protocol-version` is lower than the current one. If none is lower, the newest `v*` tag. With no `v*` tag at all, it uses `git merge-base HEAD main` in report only mode. The script's doc comment states this rule.
-- It reads `contracts.schema.json`, `apps/api/openapi.json` and `PROTOCOL_VERSION` (from `x-protocol-version`) at the baseline with `git show <ref>:<path>`. A file missing at the baseline counts as empty.
+- **Baseline**: the newest release tag reachable from HEAD. A release tag matches `^v\d+\.\d+\.\d+$`; prerelease tags (`v1.0.0-rc.1`) and any other `v*` tag are ignored, because tills ship only from releases. Tags are listed with `git tag --merged HEAD --list 'v*'`, filtered by that pattern, and ordered by their numeric parts. Without a protocol bump, the baseline is the release tills run, so any break fails. After a bump, it is the N−1 release, so the comparison passes with the warning and lists what the server must keep accepting. A release cut on a branch must be merged back (or tagged on main) before main's gate sees it. (The first version of this spec picked the newest tag whose protocol was lower than the current one; that skipped a newer release at the current protocol, and a removed field passed.) With no release tag at all, it uses `git merge-base HEAD main` in report only mode. The script's doc comment states this rule.
+- **Support window**: tills are supported one protocol back. The server accepts N and N−1 (feature 9), the gate guards the newest release, and a till older than N−1 must update before it can sync.
+- It reads `contracts.schema.json`, `apps/api/openapi.json` and `PROTOCOL_VERSION` (from `x-protocol-version`) at the baseline with `git show <ref>:<path>`. A file missing at a ref that exists counts as empty. Any other git failure (not a repository, the tag list or a ref cannot be read) exits 1 and asks for full history, because "nothing to compare" would be a false pass.
 - It prints every breaking change with its contract id and JSON path.
-- **Exit status**: 0 if there are no breaking changes, or if in report only mode, or if `PROTOCOL_VERSION` is higher than the baseline's. With a bump, it prints a loud `WARNING: breaking changes allowed by protocol bump` block listing each one. A bump means the server must keep handling the previous shape, and feature 9 owns that versioned handling. Otherwise it exits 1.
+- **Verdicts**: the baseline's protocol is its `x-protocol-version`, or 0 when it has none.
+
+  | Situation | Exit | Output |
+  |---|---|---|
+  | No breaking changes | 0 | `no breaking changes` |
+  | Report only mode (no release tag), any changes | 0 | the list, marked as allowed before the first release |
+  | Same protocol as the baseline, breaking changes | 1 | the list, plus how to make it additive or bump |
+  | Protocol exactly baseline + 1, breaking changes | 0 | a loud `WARNING: breaking changes allowed by protocol bump` block listing each one; the server must keep handling the previous shape (feature 9 owns that) |
+  | Protocol more than baseline + 1 | 1 | `protocol jumped from X to Y; bump by one, the server keeps only N−1` |
+  | Protocol lower than the baseline's | 1 | `protocol went backwards from X to Y` |
+  | A git failure | 1 | the failing git command and a hint to fetch full history |
 - CI checks out with `fetch-depth: 0` so tags and the merge base are present.
 
 ### Enforcement
@@ -308,7 +332,7 @@ The gate guards contracts that cross versions: `x-boundary: sync`, and OpenAPI o
 | What | Where |
 |---|---|
 | Contract rules (casing, integers only, no null, tag name, no strict objects) | The emit script throws (AC-16), and it runs inside `types:gen`, lefthook and CI |
-| TS and Rust in step | CI step "Contracts drift check": `pnpm types:gen && git diff --exit-code packages/core/generated crates/pos-types/src/generated.rs` |
+| TS and Rust in step | CI step "Contracts drift check": `pnpm types:gen && git diff --exit-code packages/core/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs` |
 | Rust uses the new shape | `cargo build` / `clippy` on worker and till against the regenerated `generated.rs` |
 | Value objects agree | Fixture suites in Vitest (`packages/core/src/contracts/fixtures.spec.ts`) and `cargo test -p pos-types` (`tests/fixtures.rs`) |
 | N−1 compatibility | CI step "Contract compatibility" (`pnpm check:contracts`) |
@@ -321,9 +345,9 @@ The gate guards contracts that cross versions: `x-boundary: sync`, and OpenAPI o
 ### Turbo, lefthook and dev
 
 - `@stackpos/core` gets `contracts:emit` (`node scripts/emit-contracts.mjs`), and Turbo runs it after `build` with `outputs: ["generated/**"]`.
-- `crates/pos-types/package.json` (shaped like the worker's) gets `gen`, which runs `cargo run -q -p pos-types-codegen && cargo fmt -p pos-types`. In Turbo, `pos-types#gen` depends on `@stackpos/core#contracts:emit`, with `inputs: ["../../packages/core/generated/**", "../pos-types-codegen/src/**", "../pos-types-codegen/Cargo.toml"]` and `outputs: ["src/generated.rs", "src/open.rs", "tests/generated_dispatch.rs"]`, so a cache hit never restores a stale file. `worker#build`, `worker#typecheck`, `worker#test` and the `pos-desktop` Rust tasks depend on `pos-types#gen`.
+- `crates/pos-types/package.json` (shaped like the worker's) gets `gen`, which runs `cargo run -q -p pos-types-codegen` (the codegen formats its own output). In Turbo, `pos-types#gen` depends on `@stackpos/core#contracts:emit`, with `inputs: ["../../packages/core/generated/**", "../pos-types-codegen/src/**", "../pos-types-codegen/Cargo.toml"]` and `outputs: ["src/generated.rs", "src/open.rs", "tests/support/generated_dispatch.rs"]`, so a cache hit never restores a stale file. `worker#build`, `worker#typecheck`, `worker#test` and the `pos-desktop` Rust tasks depend on `pos-types#gen`.
 - Root `types:gen` is `turbo run gen --filter=pos-types`.
-- lefthook: drop the top level `parallel: true`. The first job is `types-gen`, gated by the glob `{packages/core/src/contracts/**,packages/core/src/values/**,packages/core/src/system/**,packages/core/scripts/**,crates/pos-types/**,crates/pos-types-codegen/**}`. It runs `pnpm types:gen && git add packages/core/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/generated_dispatch.rs`. After it comes one `group: { parallel: true, jobs: [...] }` holding the existing prettier, oxlint, rustfmt and typecheck jobs. A comment notes that generation reads the working tree, so a partially staged contract (`git add -p`) regenerates from the unstaged version too.
+- lefthook: drop the top level `parallel: true`. The first job is `types-gen`, gated by the glob `{packages/core/src/contracts/**,packages/core/src/values/**,packages/core/src/system/**,packages/core/scripts/**,crates/pos-types/**,crates/pos-types-codegen/**}`. It runs `pnpm types:gen && git add packages/core/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs`. After it comes one `group: { parallel: true, jobs: [...] }` holding the existing prettier, oxlint, rustfmt and typecheck jobs. A comment notes that generation reads the working tree, so a partially staged contract (`git add -p`) regenerates from the unstaged version too.
 - `pnpm dev`: core gets a persistent `dev:contracts` task, `node scripts/types-gen-watch.mjs`. It watches `dist/contracts` and `dist/values` with `fs.watch`, debounces for 300 ms, then runs emit and codegen. Since unchanged files are not rewritten, nothing downstream rebuilds needlessly. The worker's `dev:worker` `cargo watch` gains `-w ../pos-types/src` so it picks up the new `generated.rs`.
 
 ### Replaces
@@ -390,7 +414,7 @@ A single migration in this feature. Every current crossing (worker health, worke
 | Money formatting (later) | currency code and minor unit digits | the deployment's currency setting (feature 4 data model), delivered to the till at pairing (feature 9), typed as `Currency` here |
 | New IDs | UUIDv7 value | `newId()` in core (npm `uuid` v7) or `<Kind>Id::new()` in Rust (`uuid` crate, `Uuid::now_v7`) |
 | `TAURI_COMMANDS` | command names | keys of `tauriCommands` in core, emitted as `x-tauri-commands` |
-| compat gate | baseline files and version | latest `v*` tag, else `git merge-base HEAD main`, read with `git show` |
+| compat gate | baseline files and version | newest release tag (`^v\d+\.\d+\.\d+$`) reachable from HEAD, else `git merge-base HEAD main`, read with `git show` |
 
 **Key invariants**:
 - Only `packages/core/src/contracts/**` and `packages/core/src/values/**` define a cross language shape. No Rust file outside `crates/pos-types` defines a struct that is serialized across a boundary.
@@ -408,7 +432,7 @@ A single migration in this feature. Every current crossing (worker health, worke
 | Need | Pick | Why | Runner up |
 |---|---|---|---|
 | JSON Schema to Rust | `typify` (library API inside `pos-types-codegen`) | Mature, handles tagged unions, supports type replacement for the value objects | `cargo-typify` CLI (lacks programmatic replacement and open enum handling) |
-| Rust formatting of output | `cargo fmt -p pos-types` | The project's `rustfmt.toml` is the one authority; one less dependency | `prettyplease` (a second formatter that `cargo fmt` would rewrite anyway) |
+| Rust formatting of output | `rustfmt --edition 2024`, called by the codegen from the workspace root | The project's `rustfmt.toml` is the one authority; one less dependency, and `pnpm types:gen` needs no second step | `prettyplease` (a second formatter that rustfmt would rewrite anyway) |
 | Rust UUID | `uuid` (`v7`, `serde`) | The standard crate, with `now_v7()` built in | `ulid` (wrong format) |
 | Rust time | `chrono` (UTC only, no `clock` feature, custom serde) | The most common choice, and rusqlite supports it | `jiff` (newer, nicer API, less ecosystem support) |
 | Rust errors | `thiserror` 2 | One `ValueError` enum, with no boilerplate | a hand written `Display` impl |
@@ -426,7 +450,7 @@ A single migration in this feature. Every current crossing (worker health, worke
 - Open vs closed enum: in Vitest, an open enum built with `openEnum` in a spec file (on a local registry passed to `buildSchema`) takes `"future_method"` and keeps it. In the codegen self tests, the generated Rust enum parses it into `Other` and serializes it back. A closed enum rejects it on both sides. Verifies **AC-9**.
 - Worker header: an empty body, a 1 MiB plus one byte line, a bad path `job_type` and a garbage first line each return 400 `invalid_job_header`. A BOM prefixed valid header is accepted, a mismatched `jobType` returns 400, and a valid header for an unknown type returns 404, each body deserializing into the generated `ErrorResponse` in the axum test. Verifies **AC-11**.
 - Tauri: add a command to `tauriCommands` without registering it in Rust, and the till test fails. Verifies **AC-12**.
-- Compat gate: with a temporary `v0.0.0-test` tag in a scratch repo, removing a `SyncEnvelope` field exits 1, changing `Timestamp` exits 1 (reached through `SyncEnvelope`), making a field optional exits 1, bumping `PROTOCOL_VERSION` exits 0 with the warning, and adding an optional field exits 0. With no tag, the same removal reports and exits 0. A second tag at the same protocol version still compares against the older, lower version tag. Verifies **AC-13**, **AC-15**.
+- Compat gate: with a temporary `v0.0.0` release tag in a scratch repo, removing a `SyncEnvelope` field exits 1, changing `Timestamp` exits 1 (reached through `SyncEnvelope`), making a field optional exits 1, bumping `PROTOCOL_VERSION` by one exits 0 with the warning, bumping it by two exits 1, lowering it exits 1, and adding an optional field exits 0. With no release tag, the same removal reports and exits 0. With an older release at a lower protocol and a newer release at the current one, the gate compares against the newer one, so the removal exits 1. A `v0.0.1-rc.1` tag is ignored. With git unreadable, the gate exits 1. Verifies **AC-13**, **AC-15**.
 - Contract rules: a `snake_case` key, an `UPPER` enum value, a `kind` tag, a `.nullable()`, an untitled inline enum and a leftover `allOf` each fail the emit with the contract id. Verifies **AC-16**, **AC-1**.
 
 ## Build plan
@@ -436,7 +460,7 @@ Tracer Bullet: first prove one real type crossing end to end (Zod → JSON Schem
 **Milestone 1: thin thread (worker health end to end)**
 1. Add `packages/core/src/contracts/registry.ts` (`contracts`, `contract()`), `contracts/index.ts`, and `workerHealthSchema` in `contracts/worker/health.ts`. Satisfies **AC-1**, **AC-10**.
 2. Write `src/contracts/emit.ts` (`buildSchema`: `toJSONSchema`, the metadata post process, `allOf` unwrapping, the draft 07 `definitions` document with sorted keys) and the thin `scripts/emit-contracts.mjs` with the Prettier pass and the `contracts:emit` script. Commit `generated/contracts.schema.json`. Satisfies **AC-1**.
-3. Create `crates/pos-types` (lib, `generated.rs`, boundary re-export modules) and `crates/pos-types-codegen` (typify, write only when the content changed, then `cargo fmt`), and add both to the Cargo workspace. Add `crates/pos-types/package.json` with `gen`, plus the root `types:gen`. Satisfies **AC-2**.
+3. Create `crates/pos-types` (lib, `generated.rs`, boundary re-export modules) and `crates/pos-types-codegen` (typify, rustfmt on the output, write only when the content changed), and add both to the Cargo workspace. Add `crates/pos-types/package.json` with `gen`, plus the root `types:gen`. Satisfies **AC-2**.
 4. Switch the worker's `healthz` to `pos_types::worker::WorkerHealth` and Nest's `WorkerClient` to core's `workerHealthSchema`. Delete both hand written copies. Satisfies **AC-10**.
 5. Add the CI "Contracts drift check" step and the Turbo wiring (`pos-types#gen` with its inputs and outputs, before the worker tasks). Satisfies **AC-3**, **AC-14**.
 
@@ -444,7 +468,7 @@ Tracer Bullet: first prove one real type crossing end to end (Zod → JSON Schem
 6. In TS, add `values/errors.ts` (`ValueError`), `money.ts` (`Money`, `NonNegativeMoney`), `ids.ts` (`defineId`, `newId`, `TillId`, `JobId`), `timestamp.ts`, `currency.ts`, `codes.ts` (`ErrorCode`, `JobType`) and `open-enum.ts`, with doc comments and unit specs (including the typechecked `@ts-expect-error` ID mixing test). Satisfies **AC-4**, **AC-5**, **AC-6**, **AC-9**.
 7. In Rust, add `Money`, `NonNegativeMoney`, `define_id!`, `Timestamp`, `CurrencyCode`, `ErrorCode`, `JobType` and `ValueError` with `try_from` serde, the parse, format and compare checks, checked arithmetic, doc comments and a `compile_fail,E0308` doctest. Satisfies **AC-4**, **AC-5**, **AC-6**.
 8. In the codegen, add the `x-rust` replacements, open enum emission (`src/open.rs`), `PROTOCOL_VERSION` (`u64`) and `TAURI_COMMANDS`, the fixture dispatch file, the `serde_json::Map` map type, a check that the output has no `deny_unknown_fields`, and the codegen self tests. Satisfies **AC-2**, **AC-8**, **AC-9**.
-9. Add `checkRules` (rules 1 to 8) to `emit.ts`, with a Vitest spec feeding `buildSchema` local registries of bad schemas. Satisfies **AC-1**, **AC-4**, **AC-8**, **AC-16**.
+9. Add `checkRules` (rules 1 to 11) to `emit.ts`, with a Vitest spec feeding `buildSchema` local registries of bad schemas. Satisfies **AC-1**, **AC-4**, **AC-8**, **AC-16**.
 10. Add the fixture suites (`packages/core/fixtures/contracts/**`, `fixtures.spec.ts`, `crates/pos-types/tests/fixtures.rs` over the generated dispatch) covering every edge above, with the "every contract has a fixture" checks on both sides. Satisfies **AC-4** to **AC-9**.
 
 **Milestone 3: the remaining boundaries**
@@ -454,9 +478,13 @@ Tracer Bullet: first prove one real type crossing end to end (Zod → JSON Schem
 14. Add the `SyncEnvelope` contract and `PROTOCOL_VERSION = 1` with fixtures. Move `status.ts` `checkedAt` to `timestampSchema`, and rerun `pnpm openapi`. Satisfies **AC-15**, **AC-6**.
 
 **Milestone 4: compatibility gate and developer flow**
-15. Write `scripts/check-contract-compat.mjs` with the rule table, the baseline lookup, report only mode and the version bump override. Give it a Vitest spec over pairs of schema files, and add the CI step with `fetch-depth: 0`. Satisfies **AC-13**.
+15. Write `scripts/check-contract-compat.mjs` with the rule table, the baseline lookup, report only mode and the version bump override. Give it `node:test` tests over pairs of schema files (`pnpm test:scripts`; the script sits outside any package, so no Vitest setup), and add the CI step with `fetch-depth: 0`. Satisfies **AC-13**.
 16. Restructure lefthook (`types-gen` first, then the parallel group), add the core `dev:contracts` watch task, and add `-w ../pos-types/src` to the worker's `dev:worker`. Satisfies **AC-14**.
 17. Run all of it locally: `pnpm types:gen`, `pnpm check:contracts`, `pnpm check:rust`, `pnpm test` and `pnpm lint`. Satisfies **AC-1** to **AC-16**.
+
+**Milestone 5: fixes from verify and review**
+18. In the codegen, add the trait table from the *Derives* rule and pass each entry as the third argument of `with_replacement` (unknown `x-rust` paths get no traits, and the codegen fails on a table key that matches no definition). Add the `pos-types` bound assertions per value object, and a test that compares two parsed `SyncEnvelope` values with `==`. Satisfies the *Derives* rule.
+19. In `scripts/check-contract-compat.mjs`, list tags with `git tag --merged HEAD --list 'v*'` and move two pure functions into `contract-compat.mjs`: `pickBaseline(tags)` (keeps release tags matching the pattern, orders them by numeric parts, returns the newest or none) and `verdict(baseProtocol, currentProtocol, breaking, reportOnly)` (returns the exit code and message from the *Verdicts* table). Update the doc comment. Add `node:test` cases: a newer release at the same protocol beats an older lower one, `v1.0.0-rc.1` and `vNext` are ignored, `v1.10.0` sorts above `v1.9.0`, and every row of the verdict table. Satisfies **AC-13**.
 
 ## Consequences
 
@@ -488,4 +516,6 @@ Tracer Bullet: first prove one real type crossing end to end (Zod → JSON Schem
 - [ ] Feature 9 (sync): extend `SyncEnvelope` with the event batch, tag every till facing REST route `@ApiTags('till')`, and define how the server handles a bumped `PROTOCOL_VERSION` (N and N−1 side by side).
 - [ ] Feature 21 (jobs): replace `JobHeader.params` with a discriminated union per `jobType`, and register each job's record and result contracts.
 - [ ] Not now, later: no Agent Skill or MCP server search was run for typify or the codegen setup. If you want one later, a skill would teach typify's settings and limits.
+- [ ] Before feature 9 adds its first count or sequence field: add a `SafeCount` value object (an integer from 0 to 2^53 − 1, checked on both sides, `x-rust: crate::SafeCount`), move new unbounded integer fields onto it, and tighten rule 9 so an unbounded integer outside a value object fails. Decide then whether `protocolVersion` moves too.
+- [ ] From the fresh model review (`docs/reviews/2026-12-21-feat-shared-types-ts-rust.md`), not decided yet: a timeout on reading the worker header line (duration and status code to choose), widening the oxlint `invoke` ban to the whole `@tauri-apps/api` module and `__TAURI_INTERNALS__`, compiling the codegen's output in its self tests, and replacing Zod's `_idmap` with a map kept by `contract()`.
 - [ ] `/sync` after the build: add `crates/pos-types` (and the codegen) to the root `AGENTS.md` context files, the `types:gen` and `check:contracts` commands, and the wire format rules to `packages/core/AGENTS.md`.
