@@ -11,10 +11,12 @@ spec [0001](../specs/0001-stack-architecture/index.md) · code in `apps/api`, `a
 - [x] Verify it: `/check verify stack & architecture`
 - [x] Test it: `/test stack & architecture`
 
-### 2. Coding standards & tooling
+### 2. Coding standards & tooling · in-progress
 Capture conventions (including the `PLAN.md` repo rules) from the real scaffold, then install lint, format, type strictness, hooks and CI for both TypeScript and Rust.
 **Done when:** root `AGENTS.md` reflects the real stack and repo rules, and CI runs lint, typecheck, TS tests, Rust tests and clippy green.
+code in `.oxlintrc.json`, `.prettierrc`, `rustfmt.toml`, `lefthook.yml`, `.github/workflows/ci.yml`, `scripts/check-worker-no-db.mjs`
 - [ ] Capture conventions + tooling choices: `/audit`
+- [x] Install tooling: `/develop tooling` (all CI steps pass locally; first green run on GitHub still owed)
 
 ### 3. Shared types across TypeScript and Rust · needs a decision · GA
 One source of truth for money, IDs and sync payloads, so the server, worker and desktop never drift.

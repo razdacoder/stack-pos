@@ -16,7 +16,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | 1 | Stack & architecture | Foundation | done |
-| 2 | Coding standards & tooling | Foundation | planned |
+| 2 | Coding standards & tooling | Foundation | in-progress |
 | 3 | Shared types across TypeScript and Rust | Foundation | planned |
 | 4 | Data model | Foundation | planned |
 | 5 | Module system & core boundary | Foundation | planned |
