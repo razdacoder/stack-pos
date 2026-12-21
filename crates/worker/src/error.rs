@@ -20,11 +20,31 @@ pub const INVALID_JOB_HEADER: ErrorCode = ErrorCode::from_static("invalid_job_he
 pub const JOB_TYPE_MISMATCH: ErrorCode = ErrorCode::from_static("job_type_mismatch");
 /// No handler exists for this job type.
 pub const UNKNOWN_JOB_TYPE: ErrorCode = ErrorCode::from_static("unknown_job_type");
+/// No route matches the path.
+pub const NOT_FOUND: ErrorCode = ErrorCode::from_static("not_found");
+/// The path exists but not for this HTTP method.
+pub const METHOD_NOT_ALLOWED: ErrorCode = ErrorCode::from_static("method_not_allowed");
 
 #[derive(Debug)]
 pub struct ApiError {
     pub status: StatusCode,
     pub body: ErrorBody,
+}
+
+/// Messages can quote what the caller sent (a bad ID, a job type), so they are cut to this many bytes.
+pub const MAX_MESSAGE_BYTES: usize = 512;
+
+/// Cuts a message to `MAX_MESSAGE_BYTES` on a character boundary, marking the cut with an ellipsis.
+fn bounded(mut message: String) -> String {
+    if message.len() > MAX_MESSAGE_BYTES {
+        let mut end = MAX_MESSAGE_BYTES - '…'.len_utf8();
+        while !message.is_char_boundary(end) {
+            end -= 1;
+        }
+        message.truncate(end);
+        message.push('…');
+    }
+    message
 }
 
 impl ApiError {
@@ -33,7 +53,7 @@ impl ApiError {
             status,
             body: ErrorBody {
                 code,
-                message: message.into(),
+                message: bounded(message.into()),
                 details: None,
             },
         }
@@ -63,5 +83,24 @@ impl ApiError {
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         (self.status, Json(ErrorResponse { error: self.body })).into_response()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn short_messages_are_kept_whole() {
+        assert_eq!(bounded("bad header".to_owned()), "bad header");
+    }
+
+    #[test]
+    fn long_messages_are_cut_on_a_char_boundary() {
+        // A multi byte character straddles the cut point.
+        let message = format!("{}é{}", "a".repeat(MAX_MESSAGE_BYTES - 4), "b".repeat(100));
+        let cut = bounded(message);
+        assert!(cut.len() <= MAX_MESSAGE_BYTES, "{}", cut.len());
+        assert!(cut.ends_with('…'));
     }
 }

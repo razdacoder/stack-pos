@@ -70,6 +70,18 @@ async fn require_bearer(State(state): State<AppState>, request: Request, next: N
     }
 }
 
+async fn not_found() -> ApiError {
+    ApiError::new(StatusCode::NOT_FOUND, error::NOT_FOUND, "no route for this path")
+}
+
+async fn method_not_allowed() -> ApiError {
+    ApiError::new(
+        StatusCode::METHOD_NOT_ALLOWED,
+        error::METHOD_NOT_ALLOWED,
+        "this path does not accept that method",
+    )
+}
+
 async fn shed_error(_: BoxError) -> ApiError {
     ApiError::overloaded()
 }
@@ -92,5 +104,8 @@ pub fn router(config: &Config) -> Router {
     Router::new()
         .route("/healthz", get(healthz))
         .merge(jobs)
+        // Every error, routing ones included, uses the shared ErrorResponse shape (spec 0002, AC-11).
+        .fallback(not_found)
+        .method_not_allowed_fallback(method_not_allowed)
         .with_state(state)
 }

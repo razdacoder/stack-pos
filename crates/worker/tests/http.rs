@@ -166,3 +166,52 @@ async fn a_wrong_token_gets_the_shared_error_body() {
 fn job_header_cap() -> usize {
     worker::job_header::MAX_LINE_BYTES
 }
+
+async fn error_body(request: Request<Body>) -> (StatusCode, pos_types::common::ErrorResponse) {
+    let response = app().oneshot(request).await.unwrap();
+    let status = response.status();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    let body = serde_json::from_slice(&bytes)
+        .unwrap_or_else(|e| panic!("{status}: body is not an ErrorResponse ({e}): {bytes:?}"));
+    (status, body)
+}
+
+#[tokio::test]
+async fn an_unknown_path_gets_the_shared_error_body() {
+    // covers: AC-11 (every error body is the generated ErrorResponse)
+    let (status, body) = error_body(Request::get("/nope").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body.error.code.as_str(), "not_found");
+}
+
+#[tokio::test]
+async fn a_wrong_method_gets_the_shared_error_body() {
+    // covers: AC-11
+    let request = Request::get("/v1/run/export")
+        .header("authorization", format!("Bearer {}", "t".repeat(32)))
+        .body(Body::empty())
+        .unwrap();
+    let (status, body) = error_body(request).await;
+    assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(body.error.code.as_str(), "method_not_allowed");
+}
+
+#[tokio::test]
+async fn error_messages_do_not_echo_a_huge_value_back() {
+    // covers: AC-11 (a bad header near the cap must not come back as a megabyte response)
+    let huge = "a".repeat(200_000);
+    let cases = [
+        format!("{{\"jobId\":\"{huge}\",\"jobType\":\"nope\",\"params\":{{}}}}\n"),
+        format!("{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"{huge}\",\"params\":{{}}}}\n"),
+    ];
+    for header in cases {
+        let (status, body) = run("/v1/run/nope", header).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(
+            body.error.message.len() <= 1024,
+            "{} byte message: {}...",
+            body.error.message.len(),
+            &body.error.message[..80]
+        );
+    }
+}
