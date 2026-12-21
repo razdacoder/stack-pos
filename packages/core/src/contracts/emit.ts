@@ -133,8 +133,10 @@ export function checkRules(document: ContractsDocument): void {
           }
         }
       }
-      // 6. no strict objects
-      if (node['additionalProperties'] === false) fail(path, 'rule 6: no strict objects (use z.object)');
+      // 6. no strict or loose objects (a record, with no `properties`, may carry `additionalProperties`)
+      if (node['additionalProperties'] === false || (isNode(properties) && 'additionalProperties' in node)) {
+        fail(path, 'rule 6: no strict or loose objects (use z.object)');
+      }
       // 7. no allOf left after unwrapping
       if ('allOf' in node) fail(path, 'rule 7: no `allOf`; register a new contract instead of refining one in place');
       // 8. inline named shapes need a title (the tag property `type` is exempt)

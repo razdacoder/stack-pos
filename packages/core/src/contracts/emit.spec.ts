@@ -64,6 +64,7 @@ describe('contract rules', () => {
       'rule 5',
     ],
     ['strict objects', z.strictObject({ a: z.string() }), 'rule 6'],
+    ['loose objects', z.looseObject({ a: z.string() }), 'rule 6'],
     ['untitled inline enums', z.object({ kind: z.enum(['a', 'b']) }), 'rule 8'],
     ['bounded integers', z.object({ digits: z.int().max(4) }), 'rule 9'],
     ['inline patterns', z.object({ code: z.string().regex(/^x$/) }), 'rule 10'],
