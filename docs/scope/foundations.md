@@ -18,10 +18,20 @@ code in `.oxlintrc.json`, `.prettierrc`, `rustfmt.toml`, `lefthook.yml`, `.githu
 - [x] Capture conventions + tooling choices: `/audit`
 - [x] Install tooling: `/develop tooling` (all CI steps pass locally; first green run on GitHub still owed)
 
-### 3. Shared types across TypeScript and Rust · needs a decision · GA
+### 3. Shared types across TypeScript and Rust · in-progress · GA
 One source of truth for money, IDs and sync payloads, so the server, worker and desktop never drift.
 **Done when:** money, IDs and sync payload types are defined once and generated for the other language; a change on one side breaks the build on the other; no floats for money anywhere.
-- [ ] Design it (spec): `/architect shared types across TypeScript and Rust`
+spec [0002](../specs/0002-shared-types-ts-rust/index.md) · code in `packages/core/src/contracts`, `packages/core/src/values`, `crates/pos-types`, `crates/pos-types-codegen`, `scripts/check-contract-compat.mjs`
+- [x] Design it (spec): `/architect shared types across TypeScript and Rust`
+- [x] Build it: `/develop shared types across TypeScript and Rust`
+  - [x] Thin thread: contracts registry, JSON Schema emit, typify codegen into `crates/pos-types`, worker health shared by Nest and the worker, CI drift check (AC-1, AC-2, AC-3, AC-10, AC-14)
+  - [x] Value objects and contract rules: Money, IDs, Timestamp, Currency, codes and open enums on both sides, emit rules, shared fixtures (AC-4 to AC-9, AC-16)
+  - [x] Remaining boundaries: worker error body and job header, Tauri `app_info` with typed `callCommand`, `SyncEnvelope` and `PROTOCOL_VERSION` (AC-6, AC-11, AC-12, AC-15)
+  - [x] Compatibility gate and dev flow: N−1 compat script in CI, lefthook regeneration, dev watch (AC-13, AC-14)
+- [ ] Verify it: `/check verify shared types across TypeScript and Rust`
+- [ ] Test it: `/test shared types across TypeScript and Rust`
+- [ ] Review it (fresh model): `/check review shared types across TypeScript and Rust`
+- [ ] Document it: `/document shared types across TypeScript and Rust`
 
 ### 4. Data model · needs a decision · GA
 Core entities for one business with many branches: settings, branches, devices, users and roles, catalog, customers, orders, payments, shifts, sync receipts, jobs, audit log. Module data lives in module owned extension tables.

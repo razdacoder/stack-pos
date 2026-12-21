@@ -35,6 +35,41 @@
       "dependsOn": ["^build", "api#openapi:emit"],
       "inputs": ["$TURBO_DEFAULT$", "../../apps/api/openapi.json"],
       "outputs": ["dist/**", "src/generated/**"]
+    },
+    "contracts:emit": {
+      "dependsOn": ["build"],
+      "outputs": ["generated/**"]
+    },
+    "gen": {},
+    "pos-types#gen": {
+      "dependsOn": ["@stackpos/core#contracts:emit"],
+      "inputs": [
+        "../../packages/core/generated/**",
+        "../pos-types-codegen/src/**",
+        "../pos-types-codegen/Cargo.toml",
+        "../../rustfmt.toml"
+      ],
+      "outputs": ["src/generated.rs", "src/open.rs", "tests/support/generated_dispatch.rs"]
+    },
+    "pos-types#typecheck": {
+      "dependsOn": ["pos-types#gen"]
+    },
+    "pos-types#test": {
+      "dependsOn": ["pos-types#gen"]
+    },
+    "worker#build": {
+      "dependsOn": ["^build", "pos-types#gen"]
+    },
+    "worker#typecheck": {
+      "dependsOn": ["^build", "pos-types#gen"]
+    },
+    "worker#test": {
+      "dependsOn": ["^build", "pos-types#gen"]
+    },
+    "dev:contracts": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
     }
   }
 }

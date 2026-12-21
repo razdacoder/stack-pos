@@ -82,6 +82,29 @@
           }
         ]
       }
+    },
+    {
+      "files": ["apps/pos-desktop/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@tauri-apps/api/core",
+                "importNames": ["invoke"],
+                "message": "Call Tauri commands through callCommand in src/lib/commands.ts, which parses results with the Zod contracts (spec 0002)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/pos-desktop/src/lib/commands.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
     }
   ]
 }

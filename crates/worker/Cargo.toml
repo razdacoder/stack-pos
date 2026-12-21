@@ -9,6 +9,8 @@ description = "Stateless compute service: NDJSON in, bytes out. No database driv
 [dependencies]
 axum = "0.8.9"
 dotenvy = "0.15.7"
+http-body-util = "0.1"
+pos-types = { path = "../pos-types" }
 serde.workspace = true
 serde_json.workspace = true
 subtle = "2.6.1"

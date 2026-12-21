@@ -1,10 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { ComponentStatus } from '@stackpos/core';
-import { z } from 'zod';
+import { workerHealthSchema, type ComponentStatus } from '@stackpos/core';
 import { ENV } from '../config/env.module.js';
 import type { Env } from '../config/env.js';
-
-const workerHealthSchema = z.object({ status: z.literal('ok'), version: z.string() });
 
 /**
  * HTTP client for the stateless Rust worker (spec 0001, Worker contract).

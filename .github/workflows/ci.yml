@@ -44,6 +44,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The contract compatibility gate reads v* tags and the merge base with main (spec 0002).
+          fetch-depth: 0
 
       - name: Install Tauri system libraries
         run: |
@@ -92,8 +94,20 @@ jobs:
       - name: Rust tests (whole Cargo workspace)
         run: cargo test --workspace
 
+      - name: Contracts drift check (spec 0002)
+        run: |
+          pnpm types:gen
+          git diff --exit-code -- packages/core/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs \
+            || { echo "::error::The contracts schema or pos-types generated code is stale. Run pnpm types:gen and commit the result."; exit 1; }
+
       - name: OpenAPI drift check
         run: |
           pnpm openapi
           git diff --exit-code -- apps/api/openapi.json packages/api-client/src/generated \
             || { echo "::error::openapi.json or the generated client is stale. Run pnpm openapi and commit the result."; exit 1; }
+
+      - name: Script tests (contract compatibility rules)
+        run: pnpm test:scripts
+
+      - name: Contract compatibility, N−1 (spec 0002)
+        run: pnpm check:contracts

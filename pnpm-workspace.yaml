@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - crates/worker
+  - crates/pos-types
 
 # Dependency install scripts and bundled agent skills are opt in (pnpm 12).
 permissions:

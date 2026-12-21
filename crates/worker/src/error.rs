@@ -1,21 +1,25 @@
-//! Error body shared with Nest: `{ "error": { "code", "message", "details" } }`.
-//! 4xx = permanent (no retry) except 429; 5xx and 503 = retryable (spec 0001, Worker contract).
+//! Error body shared with Nest: `{ "error": { "code", "message", "details" } }`, built from the generated
+//! `ErrorResponse` contract (spec 0002). 4xx = permanent (no retry) except 429; 5xx and 503 = retryable
+//! (spec 0001, Worker contract).
 
 use axum::{
     Json,
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use serde::Serialize;
-use serde_json::Value;
+use pos_types::ErrorCode;
+use pos_types::common::{ErrorBody, ErrorResponse};
 
-#[derive(Debug, Serialize)]
-pub struct ErrorBody {
-    pub code: &'static str,
-    pub message: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub details: Option<Value>,
-}
+/// The bearer token is missing or wrong.
+pub const UNAUTHORIZED: ErrorCode = ErrorCode::from_static("unauthorized");
+/// The worker is at its concurrency limit.
+pub const OVERLOADED: ErrorCode = ErrorCode::from_static("overloaded");
+/// The NDJSON header line is missing, too long, not JSON, or not a valid `JobHeader`.
+pub const INVALID_JOB_HEADER: ErrorCode = ErrorCode::from_static("invalid_job_header");
+/// The header's `jobType` differs from the path.
+pub const JOB_TYPE_MISMATCH: ErrorCode = ErrorCode::from_static("job_type_mismatch");
+/// No handler exists for this job type.
+pub const UNKNOWN_JOB_TYPE: ErrorCode = ErrorCode::from_static("unknown_job_type");
 
 #[derive(Debug)]
 pub struct ApiError {
@@ -24,7 +28,7 @@ pub struct ApiError {
 }
 
 impl ApiError {
-    pub fn new(status: StatusCode, code: &'static str, message: impl Into<String>) -> Self {
+    pub fn new(status: StatusCode, code: ErrorCode, message: impl Into<String>) -> Self {
         Self {
             status,
             body: ErrorBody {
@@ -38,7 +42,7 @@ impl ApiError {
     pub fn unauthorized() -> Self {
         Self::new(
             StatusCode::UNAUTHORIZED,
-            "unauthorized",
+            UNAUTHORIZED,
             "missing or invalid bearer token",
         )
     }
@@ -46,14 +50,18 @@ impl ApiError {
     pub fn overloaded() -> Self {
         Self::new(
             StatusCode::SERVICE_UNAVAILABLE,
-            "overloaded",
+            OVERLOADED,
             "worker is at its concurrency limit, retry later",
         )
+    }
+
+    pub fn invalid_header(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::BAD_REQUEST, INVALID_JOB_HEADER, message)
     }
 }
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        (self.status, Json(serde_json::json!({ "error": self.body }))).into_response()
+        (self.status, Json(ErrorResponse { error: self.body })).into_response()
     }
 }

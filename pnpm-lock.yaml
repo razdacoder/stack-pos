@@ -352,6 +352,9 @@ importers:
 
   apps/pos-desktop:
     dependencies:
+      '@stackpos/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
@@ -361,6 +364,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@stackpos/config':
         specifier: workspace:*
@@ -393,6 +399,8 @@ importers:
         specifier: 8.4.5
         version: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)
 
+  crates/pos-types: {}
+
   crates/worker: {}
 
   packages/api-client:
@@ -424,6 +432,9 @@ importers:
 
   packages/core:
     dependencies:
+      uuid:
+        specifier: 14.0.3
+        version: 14.0.3
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -437,6 +448,9 @@ importers:
       typescript:
         specifier: 6.0.3
         version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0))
 
   packages/db:
     dependencies:
@@ -3089,6 +3103,10 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
+  uuid@14.0.3:
+    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
+    hasBin: true
+
   vite@8.4.5:
     resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5465,6 +5483,8 @@ snapshots:
   use-sync-external-store@1.7.0(react@19.3.1):
     dependencies:
       react: 19.3.1
+
+  uuid@14.0.3: {}
 
   vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0):
     dependencies:

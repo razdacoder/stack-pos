@@ -34,15 +34,72 @@ async fn job_routes_require_the_bearer_token() {
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
 }
 
-#[tokio::test]
-async fn unknown_job_type_is_a_permanent_404_with_the_error_shape() {
-    let request = Request::post("/v1/run/nope")
+async fn run(path: &str, body: impl Into<Body>) -> (StatusCode, pos_types::common::ErrorResponse) {
+    let request = Request::post(path)
         .header("authorization", format!("Bearer {}", "t".repeat(32)))
-        .body(Body::empty())
+        .body(body.into())
         .unwrap();
     let response = app().oneshot(request).await.unwrap();
-    assert_eq!(response.status(), StatusCode::NOT_FOUND);
-    let body: serde_json::Value =
-        serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap();
-    assert_eq!(body["error"]["code"], "unknown_job_type");
+    let status = response.status();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    // Every error body must deserialize into the generated contract type (spec 0002, AC-11).
+    let body: pos_types::common::ErrorResponse = serde_json::from_slice(&bytes).unwrap();
+    (status, body)
+}
+
+const JOB_ID: &str = "01890a5d-ac96-774b-bcce-b302099a8057";
+
+#[tokio::test]
+async fn valid_header_for_an_unknown_job_type_is_a_permanent_404() {
+    let header = format!("{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"nope\",\"params\":{{}}}}\n{{\"row\":1}}\n");
+    let (status, body) = run("/v1/run/nope", header).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body.error.code.as_str(), "unknown_job_type");
+}
+
+#[tokio::test]
+async fn a_bom_and_crlf_are_tolerated() {
+    let header = format!("\u{feff}{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"nope\",\"params\":{{}}}}\r\n");
+    let (status, _) = run("/v1/run/nope", header).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn bad_headers_are_a_permanent_400() {
+    let long = format!("{{\"pad\":\"{}\"}}\n", "x".repeat(job_header_cap() + 1));
+    let cases: Vec<(&str, String)> = vec![
+        ("/v1/run/nope", String::new()),
+        ("/v1/run/nope", "not json\n".to_owned()),
+        (
+            "/v1/run/nope",
+            format!("{{\"job_id\":\"{JOB_ID}\",\"job_type\":\"nope\",\"params\":{{}}}}\n"),
+        ),
+        (
+            "/v1/run/nope",
+            r#"{"jobId":"not-a-uuid","jobType":"nope","params":{}}"#.to_owned() + "\n",
+        ),
+        (
+            "/v1/run/Bad-Type",
+            format!("{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"nope\",\"params\":{{}}}}\n"),
+        ),
+        ("/v1/run/nope", long),
+    ];
+    for (path, body) in cases {
+        let preview: String = body.chars().take(60).collect();
+        let (status, response) = run(path, body).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{path} {preview}");
+        assert_eq!(response.error.code.as_str(), "invalid_job_header", "{path} {preview}");
+    }
+}
+
+#[tokio::test]
+async fn a_header_for_another_job_type_is_a_mismatch() {
+    let header = format!("{{\"jobId\":\"{JOB_ID}\",\"jobType\":\"other\",\"params\":{{}}}}\n");
+    let (status, body) = run("/v1/run/nope", header).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body.error.code.as_str(), "job_type_mismatch");
+}
+
+fn job_header_cap() -> usize {
+    worker::job_header::MAX_LINE_BYTES
 }

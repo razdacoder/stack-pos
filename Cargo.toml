@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/worker", "apps/pos-desktop/src-tauri"]
+members = ["crates/worker", "crates/pos-types", "crates/pos-types-codegen", "apps/pos-desktop/src-tauri"]
 
 [workspace.package]
 edition = "2024"
