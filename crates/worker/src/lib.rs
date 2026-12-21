@@ -36,12 +36,19 @@ struct Health {
 
 /// `GET /healthz`: process up. Public, so the Compose healthcheck needs no secret.
 async fn healthz() -> Json<Health> {
-    Json(Health { status: "ok", version: VERSION })
+    Json(Health {
+        status: "ok",
+        version: VERSION,
+    })
 }
 
 /// `POST /v1/run/{job_type}`: job types arrive with their features (exports, imports, PDFs).
 async fn run_job(Path(job_type): Path<String>) -> Result<Response, ApiError> {
-    Err(ApiError::new(StatusCode::NOT_FOUND, "unknown_job_type", format!("no job type named `{job_type}`")))
+    Err(ApiError::new(
+        StatusCode::NOT_FOUND,
+        "unknown_job_type",
+        format!("no job type named `{job_type}`"),
+    ))
 }
 
 async fn require_bearer(State(state): State<AppState>, request: Request, next: Next) -> Response {
@@ -63,7 +70,9 @@ async fn shed_error(_: BoxError) -> ApiError {
 }
 
 pub fn router(config: &Config) -> Router {
-    let state = AppState { token: Arc::from(config.token.as_str()) };
+    let state = AppState {
+        token: Arc::from(config.token.as_str()),
+    };
 
     let jobs = Router::new()
         .route("/v1/run/{job_type}", post(run_job))
@@ -75,5 +84,8 @@ pub fn router(config: &Config) -> Router {
         )
         .route_layer(middleware::from_fn_with_state(state.clone(), require_bearer));
 
-    Router::new().route("/healthz", get(healthz)).merge(jobs).with_state(state)
+    Router::new()
+        .route("/healthz", get(healthz))
+        .merge(jobs)
+        .with_state(state)
 }

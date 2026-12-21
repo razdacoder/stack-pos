@@ -1,0 +1,20 @@
+# Generated or owned by other tools
+pnpm-lock.yaml
+Cargo.lock
+**/dist/
+**/.output/
+**/.turbo/
+**/.tanstack/
+target/
+**/src-tauri/gen/
+packages/api-client/src/generated/
+apps/dashboard/src/routeTree.gen.ts
+apps/api/openapi.json
+packages/db/drizzle/
+coverage/
+files/
+# Vendored agent skills and lock
+.claude/
+skills-lock.json
+# Docs are hand written and edited line by line by the workflow skills; keep them as written.
+*.md

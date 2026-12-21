@@ -47,7 +47,11 @@ impl Config {
         };
 
         if errors.is_empty() {
-            Ok(Self { addr: SocketAddr::new(host, port), token, max_concurrency })
+            Ok(Self {
+                addr: SocketAddr::new(host, port),
+                token,
+                max_concurrency,
+            })
         } else {
             Err(errors.join("\n"))
         }

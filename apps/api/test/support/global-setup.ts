@@ -2,7 +2,7 @@
 import type { TestProject } from 'vitest/node';
 import { dropRun, ensureTemplate, maintenanceUrl, serverMajorVersion, sweepLeftovers } from './test-database.js';
 
-export default async function setup(project: TestProject) {
+export async function setup(project: TestProject) {
   // Local runs read apps/api/.env; CI sets TEST_DATABASE_URL in the job env.
   if (!process.env.TEST_DATABASE_URL) {
     try {

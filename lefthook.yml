@@ -1,0 +1,23 @@
+# Git hooks, installed by `pnpm install` (the root `prepare` script runs `lefthook install`).
+# Skip once in an emergency with `LEFTHOOK=0 git commit ...`; CI runs the same checks anyway.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: prettier
+      glob: '*.{ts,tsx,js,mjs,cjs,json,yml,yaml,css,html}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: oxlint
+      glob: '*.{ts,tsx,js,mjs,cjs}'
+      run: pnpm exec oxlint --type-aware {staged_files}
+
+    - name: rustfmt
+      glob: '*.rs'
+      run: cargo fmt --all
+      stage_fixed: true
+
+    # Typecheck only the workspaces touched since the last commit (worker typecheck is clippy).
+    - name: typecheck
+      glob: '*.{ts,tsx,rs}'
+      run: pnpm exec turbo run typecheck --filter='[HEAD]' --output-logs=errors-only

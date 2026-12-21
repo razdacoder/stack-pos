@@ -60,7 +60,7 @@ export function quoteIdent(name: string): string {
 /** Hash of every migration (name + SQL): the template is rebuilt only when this changes. */
 export function migrationsHash(folder: string = migrationsFolder): string {
   const hash = createHash('sha256');
-  for (const entry of readdirSync(folder).sort()) {
+  for (const entry of readdirSync(folder).toSorted()) {
     const file = join(folder, entry, 'migration.sql');
     if (existsSync(file)) hash.update(entry).update('\0').update(readFileSync(file));
   }

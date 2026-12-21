@@ -10,7 +10,9 @@ describe('maintenanceUrl', () => {
   });
 
   it('refuses the dev database `stackpos`, so tests can never touch dev data', () => {
-    expect(() => maintenanceUrl({ TEST_DATABASE_URL: 'postgres://me@localhost/stackpos?host=/tmp' })).toThrow(/refuse/i);
+    expect(() => maintenanceUrl({ TEST_DATABASE_URL: 'postgres://me@localhost/stackpos?host=/tmp' })).toThrow(
+      /refuse/i,
+    );
   });
 
   it('explains how to set it when it is missing', () => {
@@ -29,7 +31,7 @@ describe('urlFor', () => {
 
 describe('quoteIdent', () => {
   it('refuses names that could break out of the identifier', () => {
-    expect(() => quoteIdent('x"; DROP DATABASE stackpos; --')).toThrow();
+    expect(() => quoteIdent('x"; DROP DATABASE stackpos; --')).toThrow('unexpected database name');
   });
 });
 

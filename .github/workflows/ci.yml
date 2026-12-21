@@ -1,0 +1,99 @@
+# CI for every push to main and every pull request (spec 0001, "CI and releases").
+# Actions are pinned to full commit SHAs; the tag is in the trailing comment.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Tests create their own databases on this server and never touch `stackpos`.
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      CARGO_TERM_COLOR: always
+      TURBO_TELEMETRY_DISABLED: 1
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Tauri system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libsoup-3.0-dev librsvg2-dev libssl-dev \
+            libayatana-appindicator3-dev libxdo-dev build-essential
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check (Prettier + rustfmt)
+        run: pnpm format:check
+
+      - name: Lint (oxlint)
+        run: pnpm lint
+
+      - name: Worker has no database driver (spec 0001 rule 1)
+        run: pnpm check:worker-no-db
+
+      # Builds every TS package and the till UI (Tauri needs its dist to compile). The worker builds in its tests.
+      - name: Build
+        run: pnpm turbo run build --filter='!worker'
+
+      - name: Typecheck (tsc, and clippy for the worker)
+        run: pnpm typecheck
+
+      - name: Clippy (whole Cargo workspace)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Tests (Vitest unit + integration on Postgres 18, cargo test for the worker)
+        run: pnpm test
+
+      - name: Rust tests (whole Cargo workspace)
+        run: cargo test --workspace
+
+      - name: OpenAPI drift check
+        run: |
+          pnpm openapi
+          git diff --exit-code -- apps/api/openapi.json packages/api-client/src/generated \
+            || { echo "::error::openapi.json or the generated client is stale. Run pnpm openapi and commit the result."; exit 1; }

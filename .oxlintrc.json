@@ -1,0 +1,87 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "builtin": true,
+    "node": true
+  },
+  "ignorePatterns": [
+    ".claude/**",
+    "**/dist/**",
+    "**/.output/**",
+    "**/target/**",
+    "**/gen/**",
+    "**/src/generated/**",
+    "**/routeTree.gen.ts",
+    "**/coverage/**"
+  ],
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "import/no-default-export": "error",
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
+    "typescript/no-unsafe-class-instance-assignment": "off",
+    "typescript/no-extraneous-class": [
+      "warn",
+      {
+        "allowWithDecorator": true
+      }
+    ],
+    "import/no-named-as-default-member": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.config.ts",
+        "**/*.config.*.ts",
+        "**/*.config.mts",
+        "**/*.config.js",
+        "**/*.config.mjs",
+        "apps/dashboard/src/routes/**"
+      ],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["apps/dashboard/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@stackpos/db",
+                "message": "The dashboard holds no data access (spec 0001 rule 2). Call the API through @stackpos/api-client."
+              },
+              {
+                "name": "pg",
+                "message": "The dashboard holds no data access (spec 0001 rule 2)."
+              },
+              {
+                "name": "drizzle-orm",
+                "message": "The dashboard holds no data access (spec 0001 rule 2)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@stackpos/db/*", "drizzle-orm/*", "postgres", "pg-*"],
+                "message": "The dashboard holds no data access (spec 0001 rule 2)."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

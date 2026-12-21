@@ -1,49 +1,29 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
-  "globalDependencies": [
-    ".nvmrc"
-  ],
+  "globalDependencies": [".nvmrc"],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**",
-        ".output/**"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".output/**"]
     },
     "typecheck": {
-      "dependsOn": [
-        "^build"
-      ]
+      "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": [
-        "^build"
-      ]
+      "dependsOn": ["^build"]
     },
     "openapi:emit": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "openapi.json",
-        "dist/**"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": ["openapi.json", "dist/**"]
     },
     "dev": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },
     "dev:jobs": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },
@@ -52,18 +32,9 @@
       "persistent": true
     },
     "@stackpos/api-client#build": {
-      "dependsOn": [
-        "^build",
-        "api#openapi:emit"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "../../apps/api/openapi.json"
-      ],
-      "outputs": [
-        "dist/**",
-        "src/generated/**"
-      ]
+      "dependsOn": ["^build", "api#openapi:emit"],
+      "inputs": ["$TURBO_DEFAULT$", "../../apps/api/openapi.json"],
+      "outputs": ["dist/**", "src/generated/**"]
     }
   }
 }
