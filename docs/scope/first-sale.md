@@ -1,0 +1,28 @@
+# First sale (Slice 1, the walking skeleton)
+
+One thin, real thread: set up a business, add a product, pair a till, log in with a PIN, sell it for cash offline, print the receipt, and see the order in the dashboard once synced. Back to [index](index.md).
+
+### 7. Pricing & totals engine · needs a decision · GA
+Shared pricing code that runs the same on server and desktop: line pricing strategies, discounts, inclusive and exclusive tax, rounding once per line in minor units.
+**Done when:** server and desktop produce identical totals for the same order; unit tests cover every strategy, discount and tax mode and rounding edge; modules can register a new strategy.
+- [ ] Design it (spec): `/architect pricing & totals engine`
+
+### 8. Order workflow engine · needs a decision
+Configurable state machine per business type: states, transitions, guards and the permission each needs. Every status change goes through one path that writes history and emits an event.
+**Done when:** retail, laundry and restaurant default flows load from their modules; an illegal transition is rejected with a reason; the desktop applies the same rules offline and the server re validates on sync.
+- [ ] Design it (spec): `/architect order workflow engine`
+
+### 9. Device pairing & offline sync · needs a decision · GA
+Pair a till with a code, cache what it needs locally, write every event to an outbox, push with idempotency keys, and flag conflicts for a manager.
+**Done when:** a paired till sells with the network cut; queued events sync once it returns; pushing the same batch twice creates no duplicates; order numbers stay unique per device offline; tokens can be revoked; the till shows online state and outbox count.
+- [ ] Design it (spec): `/architect device pairing & offline sync`
+
+### 10. First sale thread · needs a decision
+The minimal setup wizard (business, type, currency, first branch, owner), one product, a cashier PIN login on the till, a cash sale, and the order list in the dashboard.
+**Done when:** from a fresh database, an owner completes the wizard, adds a product, pairs a till, sells it for cash while offline, and sees the order in the dashboard after sync, with no manual database edits.
+- [ ] Design it (spec): `/architect first sale thread`
+
+### 11. Receipt printing & cash drawer · needs a decision
+Thermal receipts (80mm and 58mm) and cash drawer kick from the till, plus a test print screen.
+**Done when:** the first sale prints a correct receipt with branch footer and opens the drawer on a supported printer; a test print works from settings; printing failure never blocks a sale.
+- [ ] Design it (spec): `/architect receipt printing & cash drawer`

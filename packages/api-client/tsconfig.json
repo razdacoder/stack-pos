@@ -1,0 +1,10 @@
+{
+  "extends": "@stackpos/config/tsconfig.lib.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": ["ES2023", "DOM"],
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src"]
+}

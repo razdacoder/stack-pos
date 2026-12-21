@@ -1,0 +1,9 @@
+{
+  "tool": "vitest",
+  "gate": null,
+  "additionalTools": ["cargo test (Rust crates)"],
+  "e2eTool": "none",
+  "testDir": "beside the source (unit), apps/api/test (integration, *.int-spec.ts on a real Postgres 18)",
+  "filePattern": "*.spec.ts",
+  "packageManager": "pnpm"
+}

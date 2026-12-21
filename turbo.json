@@ -1,0 +1,69 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": [
+    ".nvmrc"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        ".output/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "openapi:emit": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "openapi.json",
+        "dist/**"
+      ]
+    },
+    "dev": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "dev:jobs": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "dev:worker": {
+      "cache": false,
+      "persistent": true
+    },
+    "@stackpos/api-client#build": {
+      "dependsOn": [
+        "^build",
+        "api#openapi:emit"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../apps/api/openapi.json"
+      ],
+      "outputs": [
+        "dist/**",
+        "src/generated/**"
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Optional dev database in Docker (`pnpm db:docker:up`). The default is a local Postgres 18 (README).
+# The production bundle (caddy, api, jobs, worker, dashboard, postgres) is feature 12.
+name: stackpos-dev
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: stackpos
+      POSTGRES_PASSWORD: stackpos
+      POSTGRES_DB: stackpos
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      # The Postgres 18 image keeps its data under /var/lib/postgresql (changed from 17).
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stackpos -d stackpos"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

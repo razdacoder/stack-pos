@@ -1,0 +1,104 @@
+import { envSchema, loadEnv, portFor } from './env.js';
+
+const valid = {
+  APP_ROLE: 'api',
+  DATABASE_URL: 'postgres://u@localhost/stackpos?host=/var/run/postgresql',
+  WORKER_URL: 'http://localhost:8080',
+  WORKER_TOKEN: 'a'.repeat(32),
+  FILES_DIR: './files',
+  PUBLIC_URL: 'http://localhost:3100',
+};
+
+describe('envSchema', () => {
+  it('accepts a minimal valid env and applies the defaults', () => {
+    const env = envSchema.parse(valid);
+    expect(env.NODE_ENV).toBe('development');
+    expect(env.LOG_LEVEL).toBe('info');
+    expect(env.APP_VERSION).toBe('dev');
+  });
+
+  it('allows the Tauri origins by default when CORS_ORIGINS is unset', () => {
+    expect(envSchema.parse(valid).CORS_ORIGINS).toEqual([
+      'tauri://localhost',
+      'http://tauri.localhost',
+      'https://tauri.localhost',
+    ]);
+  });
+
+  it('splits and trims CORS_ORIGINS, dropping empty entries', () => {
+    const env = envSchema.parse({ ...valid, CORS_ORIGINS: ' https://a.example , ,https://b.example ' });
+    expect(env.CORS_ORIGINS).toEqual(['https://a.example', 'https://b.example']);
+  });
+
+  it('accepts http and https for WORKER_URL and PUBLIC_URL', () => {
+    expect(envSchema.safeParse({ ...valid, WORKER_URL: 'http://worker:8080', PUBLIC_URL: 'https://shop.example' }).success).toBe(true);
+  });
+
+  it('accepts both postgres:// and postgresql:// connection strings', () => {
+    expect(envSchema.safeParse({ ...valid, DATABASE_URL: 'postgresql://u:p@localhost:5432/stackpos' }).success).toBe(true);
+  });
+
+  it.each([
+    ['a WORKER_TOKEN shorter than 32 characters', { WORKER_TOKEN: 'a'.repeat(31) }],
+    ['an unknown APP_ROLE', { APP_ROLE: 'worker' }],
+    ['a DATABASE_URL that is not Postgres', { DATABASE_URL: 'mysql://u@localhost/db' }],
+    ['a WORKER_URL that is not a URL', { WORKER_URL: 'worker:8080' }],
+    ['a WORKER_URL without a scheme that parses as one', { WORKER_URL: 'localhost:8080' }],
+    ['a WORKER_URL with a non http scheme', { WORKER_URL: 'ftp://worker' }],
+    ['a PUBLIC_URL without http(s)', { PUBLIC_URL: 'shop.example:443' }],
+    ['an empty FILES_DIR', { FILES_DIR: '' }],
+    ['a non numeric PORT', { PORT: 'abc' }],
+  ])('rejects %s', (_label, override) => {
+    expect(envSchema.safeParse({ ...valid, ...override }).success).toBe(false);
+  });
+
+  it.each(['DATABASE_URL', 'WORKER_URL', 'WORKER_TOKEN', 'FILES_DIR', 'PUBLIC_URL', 'APP_ROLE'])(
+    'requires %s',
+    (key) => {
+      const { [key as keyof typeof valid]: _removed, ...rest } = valid;
+      expect(envSchema.safeParse(rest).success).toBe(false);
+    },
+  );
+});
+
+describe('portFor', () => {
+  it('defaults to 3000 for the api role and 3001 for the jobs role', () => {
+    expect(portFor(envSchema.parse(valid))).toBe(3000);
+    expect(portFor(envSchema.parse({ ...valid, APP_ROLE: 'jobs' }))).toBe(3001);
+  });
+
+  it('uses PORT when set, coerced to a number', () => {
+    expect(portFor(envSchema.parse({ ...valid, PORT: '4100' }))).toBe(4100);
+  });
+});
+
+describe('loadEnv', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('returns the parsed env when it is valid', () => {
+    expect(loadEnv(valid).APP_ROLE).toBe('api');
+  });
+
+  it('prints every problem and exits with code 1 on a bad env', () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation(((code?: number) => {
+      throw new Error(`exit ${code}`);
+    }) as never);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(() => loadEnv({ ...valid, WORKER_TOKEN: 'short', APP_ROLE: 'nope' })).toThrow('exit 1');
+    expect(exit).toHaveBeenCalledWith(1);
+    const printed = String(error.mock.calls[0]?.[0]);
+    expect(printed).toContain('WORKER_TOKEN');
+    expect(printed).toContain('APP_ROLE');
+  });
+
+  it('never echoes the secret value of a rejected WORKER_TOKEN', () => {
+    vi.spyOn(process, 'exit').mockImplementation(((code?: number) => {
+      throw new Error(`exit ${code}`);
+    }) as never);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(() => loadEnv({ ...valid, WORKER_TOKEN: 'sekret-short' })).toThrow();
+    expect(String(error.mock.calls[0]?.[0])).not.toContain('sekret-short');
+  });
+});

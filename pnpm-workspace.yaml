@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+  - crates/worker
+
+# Dependency install scripts and bundled agent skills are opt in (pnpm 12).
+permissions:
+  # swagger-ui-dist telemetry ping: never needed.
+  '@scarf/scarf':
+    build: false
+  # Spec 0001 follow up: no Drizzle agent skill is installed until someone reviews one by hand.
+  drizzle-kit:
+    skills: false
+  # The TanStack skills are already vendored in .claude/skills (spec 0001, Implementation skills).
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/react-start':
+    skills: false
+
+minimumReleaseAgeExclude:
+  - '@nestjs/common@12.7.4'
+  - '@nestjs/core@12.7.4'
+  - '@nestjs/platform-fastify@12.7.4'
+  - '@nestjs/testing@12.7.4'
+  - vite@8.4.5

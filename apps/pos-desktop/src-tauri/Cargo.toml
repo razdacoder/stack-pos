@@ -1,0 +1,20 @@
+[package]
+name = "pos-desktop"
+version = "0.1.0"
+description = "Stackpos till: Rust core for storage, outbox and hardware (spec 0001)"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# The `_lib` suffix keeps the lib name distinct from the bin name (a Windows quirk).
+name = "pos_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde.workspace = true
+serde_json.workspace = true

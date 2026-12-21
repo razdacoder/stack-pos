@@ -1,0 +1,11 @@
+{
+  "name": "worker",
+  "private": true,
+  "description": "Turborepo entry points for the Rust worker crate (cargo does the real work).",
+  "scripts": {
+    "dev:worker": "cargo watch -q -w src -w Cargo.toml -x 'run -p worker'",
+    "build": "cargo build -p worker --release",
+    "test": "cargo test -p worker",
+    "typecheck": "cargo clippy -p worker --all-targets -- -D warnings"
+  }
+}
