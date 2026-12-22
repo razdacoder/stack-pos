@@ -21,7 +21,7 @@ const moduleBans = (key) => [
 ];
 const pureBans = [
   {
-    group: ['react', 'react/*', '@tauri-apps/*', 'node:*'],
+    group: ['react', 'react/**', '@tauri-apps/**', 'node:*', 'node:*/**'],
     message: "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004).",
   },
 ];
