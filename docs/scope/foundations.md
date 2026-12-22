@@ -60,7 +60,7 @@ spec [0004](../specs/0004-module-system-core-boundary/index.md) · code in `pack
   - [x] Management API and restart: live module state, module PUTs with settings, primary and open orders refusals, branch guard, supervised restart with self heal (AC-5 to AC-11)
   - [x] Hooks and live hosts: unit of work and event bus, till safe point apply, dashboard modules settings page (AC-6, AC-12 to AC-15)
 - [ ] Verify it: `/check verify module system & core boundary`
-- [ ] Test it: `/test module system & core boundary`
+- [x] Test it: `/test module system & core boundary`
 
 ### 6. Design system & UI foundation · needs a decision
 Shared visual language and base components for the back office dashboard and the desktop till (keyboard first, touch friendly, readable on a kitchen screen).
