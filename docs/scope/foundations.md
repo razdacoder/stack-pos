@@ -37,12 +37,12 @@ spec [0002](../specs/0002-shared-types-ts-rust/index.md) · code in `packages/co
 ### 4. Data model · in-progress · GA
 Core entities for one business with many branches: settings, branches, devices, users and roles, catalog, customers, orders, payments, shifts, sync receipts, jobs, audit log. Module data lives in module owned extension tables.
 **Done when:** the schema covers every later slice without a breaking migration; IDs can be generated on the client; money is integer minor units; past orders snapshot names and prices; no tenant column anywhere.
-spec [0003](../specs/0003-data-model/index.md)
+spec [0003](../specs/0003-data-model/index.md) · code in `packages/db/src/schema/`, `packages/db/drizzle/`, `apps/api/test/schema*.int-spec.ts`
 - [x] Design it (spec): `/architect data model`
-- [ ] Build it: `/develop data model`
-  - [ ] Thin thread: new ID kinds, column helpers, first sale tables, convention triggers, migration 1, integration and schema sweep tests, drift check (AC-1 to AC-9, AC-11, AC-13, AC-17 to AC-19)
-  - [ ] Rest of the core: catalog extras, customers and credit ledger, shifts, stock ledger, sync conflicts, jobs, migration 2 and its tests (AC-5, AC-10, AC-12)
-  - [ ] Exports and type proofs: `pullColumns`, `personalDataColumns`, money and ID column type tests (AC-14 to AC-16)
+- [x] Build it: `/develop data model`
+  - [x] Thin thread: new ID kinds, column helpers, first sale tables, convention triggers, migration 1, integration and schema sweep tests, drift check (AC-1 to AC-9, AC-11, AC-13, AC-17 to AC-19)
+  - [x] Rest of the core: catalog extras, customers and credit ledger, shifts, stock ledger, sync conflicts, jobs, migration 2 and its tests (AC-5, AC-10, AC-12)
+  - [x] Exports and type proofs: `pullColumns`, `personalDataColumns`, money and ID column type tests (AC-14 to AC-16)
 - [ ] Verify it: `/check verify data model`
 - [ ] Test it: `/test data model`
 - [ ] Review it (fresh model): `/check review data model`
