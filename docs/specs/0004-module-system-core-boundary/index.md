@@ -25,7 +25,7 @@ This spec decides how a vertical (retail, laundry, restaurant) plugs into the sh
 - **AC-7**: Turning the primary module off, business wide or for any branch, is refused with 409 `primary_module`.
 - **AC-8**: Turning a module off is refused with 409 `module_has_open_orders` (with the count) while that module owns open orders in the affected scope: every branch for the business row, that branch for a branch row. Nothing is written on refusal.
 - **AC-9**: Module settings are checked against the module's Zod settings schema. A business row must parse in full, and a branch row must parse against the partial schema. Invalid input gets 422 with field errors. The effective settings for a branch are the schema defaults, then the business row, then the branch row (shallow merge). Every module's schema accepts `{}`.
-- **AC-10**: `POST /api/v1/system/restart` answers 202. Both `api` and `jobs` then finish in flight work, exit with code 0, and come back under the Compose restart policy with the new loaded set, after which `restartRequired` is false.
+- **AC-10**: `POST /api/v1/system/restart` answers 202. Both `api` and `jobs` then finish in flight work and exit with code 0. When they start again, they wire in the new loaded set and `restartRequired` is false. Starting them again automatically is the process supervisor's job (Compose `restart: unless-stopped`), which feature 12 delivers and verifies, not this feature.
 - **AC-11**: Every management endpoint declares its permission key in route metadata (`modules.manage` for module changes, `system.restart` for the restart). Both keys are core permissions, granted only to the owner role by default. A test reads the metadata. Enforcement comes from the auth guard of feature 10 and feature 14.
 - **AC-12**: The till mounts screens only for modules enabled for its own branch, worked out by core's resolver from the rows the till holds. When those rows change, the till applies the change at the next safe point (no order open on screen, or at the next login) without restarting the app. An open order is never cut off.
 - **AC-13**: The dashboard shows navigation and routes only for modules on for the selected branch. A direct URL to a module route that is off shows a "this module is off" page, not an error.
@@ -186,7 +186,7 @@ export interface ModuleGate { allows(key: string): boolean }   // AllowAllGate u
 
 **Permissions**: `@RequirePermission(key)` (in `apps/api/src/module-system/require-permission.ts`, moved to the auth folder by feature 14) sets route metadata read by the global guard.
 
-**Restart**: `POST /api/v1/system/restart` writes an audit row and `NOTIFY app_events '{"type":"system.restart"}'` in one transaction, then answers 202. It is refused with 429 `restart_too_soon` within 30 s of the previous restart audit row. Both roles `LISTEN app_events` (`jobs` gains this listener). The `system.restart` and `modules.changed` messages are never relayed to Socket.IO clients. On `system.restart`, a process calls `app.close()` (Fastify waits for in flight requests, the jobs runner stops claiming and finishes its current job) with a hard 10 s deadline, then `process.exit(0)`. Compose's `restart: unless-stopped` (added to `deploy/docker-compose.yml` by this feature) brings it back. The dashboard polls `/api/healthz`, then refetches `GET /api/v1/modules`.
+**Restart**: `POST /api/v1/system/restart` writes an audit row and `NOTIFY app_events '{"type":"system.restart"}'` in one transaction, then answers 202. It is refused with 429 `restart_too_soon` within 30 s of the previous restart audit row. Both roles `LISTEN app_events` (`jobs` gains this listener). The `system.restart` and `modules.changed` messages are never relayed to Socket.IO clients. On `system.restart`, a process calls `app.close()` (Fastify waits for in flight requests, the jobs runner stops claiming and finishes its current job) with a hard 10 s deadline, then `process.exit(0)`. Compose's `restart: unless-stopped` brings it back; feature 12 sets it on `api` and `jobs` in the deployment bundle. The dashboard polls `/api/healthz`, then refetches `GET /api/v1/modules`.
 
 ### Till side (`apps/pos-desktop`)
 
@@ -294,7 +294,7 @@ The restart audit row uses `entity = 'system'`, `entity_id = null`.
 
 ### Configuration required
 
-No new environment variables. This feature sets `restart: unless-stopped` on `api` and `jobs` in `deploy/docker-compose.yml`, so the restart endpoint never ships without a supervisor.
+No new environment variables. Feature 12's bundle sets `restart: unless-stopped` on `api` and `jobs`. A business can only be deployed through that bundle, so the restart endpoint never runs without a supervisor in production. Until then, a restart in dev leaves both processes down until you start them again.
 
 ### Boundary check (`scripts/check-boundaries.mjs`, `pnpm check:boundaries`)
 
@@ -316,6 +316,7 @@ oxlint overrides add `no-restricted-imports` for `packages/core/**` (ban `@stack
 - Happy path: with `primary_module = 'retail'` and a business row turning laundry on, boot loads exactly retail and laundry; restaurant routes answer 404; the till fixture state mounts the same two; verifies **AC-1**, **AC-12**, **AC-19**.
 - Empty database boots ready with core only; a row for `spa` boots with a warning and shows in status; verifies **AC-2**, **AC-3**, **AC-18**.
 - Disable laundry while one laundry order is open: 409 with count 1 and no row changed; complete it, then disable succeeds, `restartRequired` turns true, restart clears it; verifies **AC-6**, **AC-8**, **AC-10**.
+- Restart: `POST /api/v1/system/restart` makes both roles close and exit 0, a second call within 30 s gets 429, and a fresh boot of each role against the changed database wires in the new loaded set with `restartRequired: false` (the test starts the new process itself; no supervisor is involved, that check belongs to feature 12); `/check verify` repeats it by relaunching the built processes by hand; verifies **AC-10**.
 - Two concurrent PUTs on the same module serialize on the row lock; the final row equals the later commit; verifies **AC-6**.
 - Branch off: laundry on business wide, off for branch B; a laundry route for B answers 403, a fixture guard does not run for a B order; verifies **AC-5**, **AC-14**.
 - Fixture module (test only) registers a blocking guard and a throwing guard: `runGuards` returns both blocks in key order, the throwing one as `hook_failed`; the same input gives the same output in a till (jsdom) test; verifies **AC-14**.
@@ -348,7 +349,7 @@ Tracer Bullet: the first milestone pushes one module (retail) through every plac
 **Milestone 3: management API and restart**
 11. Request and response schemas in `packages/core/src/modules/api.ts`; `ModuleStateService` (live state, `modules.changed`, 5 s refresh); `GET /api/v1/modules`; `PUT /api/v1/modules/:key` and the branch variant following the PUT rules (insert then lock, replace settings stored as sent, primary and open orders checks on true to false only, no op writes nothing, audit row, `modules.changed`), `@RequirePermission` metadata, then `pnpm openapi`, satisfies **AC-6**, **AC-7**, **AC-8**, **AC-9**, **AC-11**
 12. `@ModuleRoute` with the required `branch` option, the controller test, `branch_required`, and `ModuleBranchGuard` on the live state, satisfies **AC-5**
-13. `POST /api/v1/system/restart` with the 30 s limit, `app_events` listener in both roles, graceful exit with the 10 s deadline, the self heal check, and `restart: unless-stopped` in `deploy/docker-compose.yml`, satisfies **AC-10**, **AC-11**
+13. `POST /api/v1/system/restart` with the 30 s limit, `app_events` listener in both roles, graceful exit with the 10 s deadline, and the self heal check, satisfies **AC-10**, **AC-11**
 14. Integration tests (`*.int-spec.ts`, real Postgres 18) for boot sets, toggles, concurrency, branch refusal and restart signalling, satisfies **AC-1** to **AC-10**
 
 **Milestone 4: hooks and live hosts**
@@ -386,12 +387,13 @@ Tracer Bullet: the first milestone pushes one module (retail) through every plac
 - [ ] Feature 7 (pricing): add the `pricingStrategies` slot to `ModuleDefinition`.
 - [ ] Feature 8 (order workflow): add the `workflows` slot, fire `order.beforeComplete` and `order.beforeVoid` on till and server, widen their payloads with the order view (fields only added).
 - [ ] Feature 9 (sync): build the till mirror of `business` and `module_settings` behind `module_state`, emit `module_state_changed` after a pull, add `create_tables` to `TillModule`, add the always registered `syncAppliers` slot, write the `module_disabled` conflict, fire the `order.*` and `payment.recorded` events, set `request.branchId` from the device token.
-- [ ] Feature 10 (first sale thread): the wizard sets `primary_module` and then triggers the restart path; the owner guard honours the permission metadata.
-- [ ] Feature 12 (deployment bundle): keep `restart: unless-stopped` on `api` and `jobs` (added here).
+- [ ] Feature 10 (first sale thread): the wizard sets `primary_module` and then triggers the restart path; the owner guard honours the permission metadata. Until feature 12 lands there is no supervisor, so the wizard's restart leaves dev and pilot processes down; start them again by hand, and say so in feature 10's verify steps.
+- [ ] Feature 12 (deployment bundle): set `restart: unless-stopped` on `api` and `jobs`, and verify that `POST /api/v1/system/restart` brings both back with the new loaded set (moved here from AC-10 on 2026-12-23). The process contract it supervises: exit 0 after a restart request, exit 1 when the `jobs` migration poll times out after 120 s. Set `stop_grace_period` to at least 15 s so the 10 s close deadline is never cut short. `unless-stopped` also restarts a crash, so a migration that never finishes makes `jobs` loop; surface that in health or alerting. Make "a business is only deployed through this bundle" one of its acceptance criteria, so the restart endpoint never runs unsupervised.
+- [ ] Dashboard restart banner: give the wait a 60 s limit, then show "the server did not come back, check it" instead of waiting forever (in dev, and for a stuck business), and only trust `/api/healthz` once the old process has gone (one failed poll, or a changed boot time). Small, can land with feature 12 or earlier.
 - [ ] Feature 9 (sync): a till pulls only its own branch's `module_settings` rows.
 - [ ] Feature 14 (roles): seed `modules.manage` and `system.restart` on the owner role, merge module `PermissionDef.defaultRoles` into the role seed, enforce metadata globally.
 - [ ] Feature 21 (job queue): claim only `hook:` jobs of loaded modules; run durable hook handlers.
 - [ ] Feature 32 (licensing): replace `AllowAllGate` with the license gate, on the server and the till.
 - [ ] After this lands, `/sync` should add `packages/modules/<key>/AGENTS.md` pointers and the boundary rules to root `AGENTS.md`.
 - [ ] In dev, a restart exits the watched process and does not come back by itself; rerun `pnpm dev`. Note it in the API's AGENTS.md, together with the SQL to switch a module off by hand if a deployment ever gets stuck.
-- [ ] Cross check (Sonnet, 2026-12-22) raised 14 gaps; all were applied on the engineer's instruction (live state, self heal, load failure skip, settings storage rules, PUT rules, branch option, unit of work, till registry shape, reserved keys, emit injection, word scan globs, jobs migration poll, boot logging, restart supervision).
+- [ ] Cross check (Sonnet, 2026-12-22) raised 14 gaps; all were applied on the engineer's instruction (live state, self heal, load failure skip, settings storage rules, PUT rules, branch option, unit of work, till registry shape, reserved keys, emit injection, word scan globs, jobs migration poll, boot logging, restart supervision, later moved to feature 12).
