@@ -1,4 +1,6 @@
 //! `cargo run -p pos-types-codegen`: regenerates crates/pos-types from the contracts schema (spec 0002).
+//! `cargo run -p pos-types-codegen -- --schema <path> --stdout` reads another schema and prints the
+//! formatted `generated.rs` instead of writing files (the spec 0004 module contract test uses it).
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -38,10 +40,22 @@ fn write_if_changed(path: &Path, content: &str) -> Result<(), String> {
 
 fn run() -> Result<(), String> {
     let workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let schema_path = workspace.join("packages/core/generated/contracts.schema.json");
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let (schema_path, to_stdout) = match args.as_slice() {
+        [] => (
+            workspace.join("packages/contracts-schema/generated/contracts.schema.json"),
+            false,
+        ),
+        [flag, path, out] if flag == "--schema" && out == "--stdout" => (PathBuf::from(path), true),
+        _ => return Err("usage: pos-types-codegen [--schema <path> --stdout]".to_owned()),
+    };
     let text = std::fs::read_to_string(&schema_path).map_err(|e| format!("{}: {e}", schema_path.display()))?;
     let document: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
     let output = pos_types_codegen::generate(&document)?;
+    if to_stdout {
+        print!("{}", rustfmt(&output.generated, &workspace)?);
+        return Ok(());
+    }
     let types = workspace.join("crates/pos-types");
     write_if_changed(
         &types.join("src/generated.rs"),

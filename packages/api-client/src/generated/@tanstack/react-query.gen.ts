@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { healthControllerHealthz, healthControllerReadyz, type Options, retailControllerInfoV1, statusControllerStatusV1 } from '../sdk.gen.js';
-import type { HealthControllerHealthzData, HealthControllerReadyzData, RetailControllerInfoV1Data, StatusControllerStatusV1Data, StatusControllerStatusV1Response } from '../types.gen.js';
+import { healthControllerHealthz, healthControllerReadyz, laundryControllerInfoV1, type Options, restaurantControllerInfoV1, retailControllerInfoV1, statusControllerStatusV1 } from '../sdk.gen.js';
+import type { HealthControllerHealthzData, HealthControllerReadyzData, LaundryControllerInfoV1Data, RestaurantControllerInfoV1Data, RetailControllerInfoV1Data, StatusControllerStatusV1Data, StatusControllerStatusV1Response } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -82,6 +82,36 @@ export const statusControllerStatusV1Options = (options?: Options<StatusControll
         return data;
     },
     queryKey: statusControllerStatusV1QueryKey(options)
+});
+
+export const laundryControllerInfoV1QueryKey = (options?: Options<LaundryControllerInfoV1Data>) => createQueryKey('laundryControllerInfoV1', options);
+
+export const laundryControllerInfoV1Options = (options?: Options<LaundryControllerInfoV1Data>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof laundryControllerInfoV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await laundryControllerInfoV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: laundryControllerInfoV1QueryKey(options)
+});
+
+export const restaurantControllerInfoV1QueryKey = (options?: Options<RestaurantControllerInfoV1Data>) => createQueryKey('restaurantControllerInfoV1', options);
+
+export const restaurantControllerInfoV1Options = (options?: Options<RestaurantControllerInfoV1Data>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof restaurantControllerInfoV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await restaurantControllerInfoV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: restaurantControllerInfoV1QueryKey(options)
 });
 
 export const retailControllerInfoV1QueryKey = (options?: Options<RetailControllerInfoV1Data>) => createQueryKey('retailControllerInfoV1', options);

@@ -3,6 +3,8 @@
 //! enabled for this till's branch. Module commands are always registered (Tauri needs a static
 //! handler list) and answer a `module_disabled` error while their module is off.
 
+mod laundry;
+mod restaurant;
 mod retail;
 
 /// What every module's till storage provides.
@@ -13,7 +15,7 @@ pub trait TillModule {
 
 /// Every module this till build knows, by key.
 pub fn module_keys() -> Vec<&'static str> {
-    vec![retail::Retail::KEY]
+    vec![retail::Retail::KEY, laundry::Laundry::KEY, restaurant::Restaurant::KEY]
 }
 
 #[cfg(test)]

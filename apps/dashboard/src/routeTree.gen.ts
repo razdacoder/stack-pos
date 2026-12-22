@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ModulesRouteImport } from './routes/_modules'
+import { Route as ModulesLaundryIndexRouteImport } from './routes/_modules/laundry/index'
+import { Route as ModulesRestaurantIndexRouteImport } from './routes/_modules/restaurant/index'
 import { Route as ModulesRetailIndexRouteImport } from './routes/_modules/retail/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -22,6 +24,16 @@ const ModulesRoute = ModulesRouteImport.update({
   id: '/_modules',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModulesLaundryIndexRoute = ModulesLaundryIndexRouteImport.update({
+  id: '/laundry/',
+  path: '/laundry/',
+  getParentRoute: () => ModulesRoute,
+} as any)
+const ModulesRestaurantIndexRoute = ModulesRestaurantIndexRouteImport.update({
+  id: '/restaurant/',
+  path: '/restaurant/',
+  getParentRoute: () => ModulesRoute,
+} as any)
 const ModulesRetailIndexRoute = ModulesRetailIndexRouteImport.update({
   id: '/retail/',
   path: '/retail/',
@@ -30,24 +42,36 @@ const ModulesRetailIndexRoute = ModulesRetailIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/laundry/': typeof ModulesLaundryIndexRoute
+  '/restaurant/': typeof ModulesRestaurantIndexRoute
   '/retail/': typeof ModulesRetailIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/laundry': typeof ModulesLaundryIndexRoute
+  '/restaurant': typeof ModulesRestaurantIndexRoute
   '/retail': typeof ModulesRetailIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_modules': typeof ModulesRouteWithChildren
+  '/_modules/laundry/': typeof ModulesLaundryIndexRoute
+  '/_modules/restaurant/': typeof ModulesRestaurantIndexRoute
   '/_modules/retail/': typeof ModulesRetailIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/retail/'
+  fullPaths: '/' | '/laundry/' | '/restaurant/' | '/retail/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/retail'
-  id: '__root__' | '/' | '/_modules' | '/_modules/retail/'
+  to: '/' | '/laundry' | '/restaurant' | '/retail'
+  id:
+    | '__root__'
+    | '/'
+    | '/_modules'
+    | '/_modules/laundry/'
+    | '/_modules/restaurant/'
+    | '/_modules/retail/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -71,6 +95,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_modules/laundry/': {
+      id: '/_modules/laundry/'
+      path: '/laundry'
+      fullPath: '/laundry/'
+      preLoaderRoute: typeof ModulesLaundryIndexRouteImport
+      parentRoute: typeof ModulesRoute
+    }
+    '/_modules/restaurant/': {
+      id: '/_modules/restaurant/'
+      path: '/restaurant'
+      fullPath: '/restaurant/'
+      preLoaderRoute: typeof ModulesRestaurantIndexRouteImport
+      parentRoute: typeof ModulesRoute
+    }
     '/_modules/retail/': {
       id: '/_modules/retail/'
       path: '/retail'
@@ -82,10 +120,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface ModulesRouteChildren {
+  ModulesLaundryIndexRoute: typeof ModulesLaundryIndexRoute
+  ModulesRestaurantIndexRoute: typeof ModulesRestaurantIndexRoute
   ModulesRetailIndexRoute: typeof ModulesRetailIndexRoute
 }
 
 const ModulesRouteChildren: ModulesRouteChildren = {
+  ModulesLaundryIndexRoute: ModulesLaundryIndexRoute,
+  ModulesRestaurantIndexRoute: ModulesRestaurantIndexRoute,
   ModulesRetailIndexRoute: ModulesRetailIndexRoute,
 }
 

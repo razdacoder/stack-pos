@@ -1,0 +1,51 @@
+{
+  "name": "@stackpos/module-laundry",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The laundry vertical's shared half: domain manifest, till screens and dashboard screens (spec 0004).",
+  "sideEffects": false,
+  "stackpos": {
+    "key": "laundry",
+    "vocabulary": [
+      "garment",
+      "washing",
+      "ironing"
+    ]
+  },
+  "exports": {
+    "./domain": {
+      "types": "./dist/domain/index.d.ts",
+      "default": "./dist/domain/index.js"
+    },
+    "./till": {
+      "types": "./dist/till/index.d.ts",
+      "default": "./dist/till/index.js"
+    },
+    "./dashboard": {
+      "types": "./dist/dashboard/index.d.ts",
+      "default": "./dist/dashboard/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@stackpos/core": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@stackpos/config": "workspace:*",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "react": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { HealthControllerHealthzData, HealthControllerHealthzResponses, HealthControllerReadyzData, HealthControllerReadyzErrors, HealthControllerReadyzResponses, RetailControllerInfoV1Data, RetailControllerInfoV1Responses, StatusControllerStatusV1Data, StatusControllerStatusV1Responses } from './types.gen.js';
+import type { HealthControllerHealthzData, HealthControllerHealthzResponses, HealthControllerReadyzData, HealthControllerReadyzErrors, HealthControllerReadyzResponses, LaundryControllerInfoV1Data, LaundryControllerInfoV1Responses, RestaurantControllerInfoV1Data, RestaurantControllerInfoV1Responses, RetailControllerInfoV1Data, RetailControllerInfoV1Responses, StatusControllerStatusV1Data, StatusControllerStatusV1Responses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -23,5 +23,9 @@ export const healthControllerHealthz = <ThrowOnError extends boolean = false>(op
 export const healthControllerReadyz = <ThrowOnError extends boolean = false>(options?: Options<HealthControllerReadyzData, ThrowOnError>): RequestResult<HealthControllerReadyzResponses, HealthControllerReadyzErrors, ThrowOnError> => (options?.client ?? client).get<HealthControllerReadyzResponses, HealthControllerReadyzErrors, ThrowOnError>({ url: '/api/readyz', ...options });
 
 export const statusControllerStatusV1 = <ThrowOnError extends boolean = false>(options?: Options<StatusControllerStatusV1Data, ThrowOnError>): RequestResult<StatusControllerStatusV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<StatusControllerStatusV1Responses, unknown, ThrowOnError>({ url: '/api/v1/status', ...options });
+
+export const laundryControllerInfoV1 = <ThrowOnError extends boolean = false>(options?: Options<LaundryControllerInfoV1Data, ThrowOnError>): RequestResult<LaundryControllerInfoV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<LaundryControllerInfoV1Responses, unknown, ThrowOnError>({ url: '/api/v1/laundry/info', ...options });
+
+export const restaurantControllerInfoV1 = <ThrowOnError extends boolean = false>(options?: Options<RestaurantControllerInfoV1Data, ThrowOnError>): RequestResult<RestaurantControllerInfoV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<RestaurantControllerInfoV1Responses, unknown, ThrowOnError>({ url: '/api/v1/restaurant/info', ...options });
 
 export const retailControllerInfoV1 = <ThrowOnError extends boolean = false>(options?: Options<RetailControllerInfoV1Data, ThrowOnError>): RequestResult<RetailControllerInfoV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<RetailControllerInfoV1Responses, unknown, ThrowOnError>({ url: '/api/v1/retail/info', ...options });

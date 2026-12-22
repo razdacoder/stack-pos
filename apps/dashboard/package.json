@@ -12,6 +12,8 @@
   "dependencies": {
     "@stackpos/api-client": "workspace:*",
     "@stackpos/core": "workspace:*",
+    "@stackpos/module-laundry": "workspace:*",
+    "@stackpos/module-restaurant": "workspace:*",
     "@stackpos/module-retail": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-router": "1.171.0",

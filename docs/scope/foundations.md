@@ -52,11 +52,11 @@ spec [0003](../specs/0003-data-model/index.md) · code in `packages/db/src/schem
 ### 5. Module system & core boundary · in-progress
 How a vertical plugs in (workflow, pricing strategies, permissions, routes, tables, hooks) and how the core is kept free of vertical words.
 **Done when:** only enabled modules load at startup on server and desktop; a check fails the build if the core imports a module; a module can add a hook without touching core code.
-spec [0004](../specs/0004-module-system-core-boundary/index.md) · code in `packages/core/src/modules`, `packages/modules/`, `apps/api/src/module-system`, `apps/api/src/modules`, `apps/pos-desktop/src/module-host`, `apps/pos-desktop/src-tauri/src/modules`, `apps/dashboard/src/module-host`, `scripts/check-boundaries.mjs`
+spec [0004](../specs/0004-module-system-core-boundary/index.md) · code in `packages/core/src/modules`, `packages/modules/`, `apps/api/src/module-system`, `apps/api/src/modules`, `apps/pos-desktop/src/module-host`, `apps/pos-desktop/src-tauri/src/modules`, `apps/dashboard/src/module-host`, `packages/contracts-schema`, `scripts/check-boundaries.mjs`
 - [x] Design it (spec): `/architect module system & core boundary`
 - [ ] Build it: `/develop module system & core boundary`
   - [x] Thin thread: core module contract and resolver, retail skeleton through API, till and dashboard, boot loader, status, package graph and import check in CI (AC-1 to AC-4, AC-12, AC-13, AC-16, AC-18, AC-19)
-  - [ ] All three modules and the full boundary: laundry and restaurant skeletons, word scan with allowlist, oxlint overrides, lefthook, module contracts in the codegen (AC-16, AC-17, AC-19)
+  - [x] All three modules and the full boundary: laundry and restaurant skeletons, word scan with allowlist, oxlint overrides, lefthook, module contracts in the codegen (AC-16, AC-17, AC-19)
   - [ ] Management API and restart: live module state, module PUTs with settings, primary and open orders refusals, branch guard, supervised restart with self heal (AC-5 to AC-11)
   - [ ] Hooks and live hosts: unit of work and event bus, till safe point apply, dashboard modules settings page (AC-6, AC-12 to AC-15)
 - [ ] Verify it: `/check verify module system & core boundary`

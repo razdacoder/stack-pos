@@ -177,6 +177,34 @@
         ]
       }
     },
+    "/api/v1/laundry/info": {
+      "get": {
+        "operationId": "LaundryController_info_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The laundry module is wired in."
+          }
+        },
+        "tags": [
+          "laundry"
+        ]
+      }
+    },
+    "/api/v1/restaurant/info": {
+      "get": {
+        "operationId": "RestaurantController_info_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The restaurant module is wired in."
+          }
+        },
+        "tags": [
+          "restaurant"
+        ]
+      }
+    },
     "/api/v1/retail/info": {
       "get": {
         "operationId": "RetailController_info_v1",

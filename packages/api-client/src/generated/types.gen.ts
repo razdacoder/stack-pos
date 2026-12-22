@@ -80,6 +80,34 @@ export type StatusControllerStatusV1Responses = {
 
 export type StatusControllerStatusV1Response = StatusControllerStatusV1Responses[keyof StatusControllerStatusV1Responses];
 
+export type LaundryControllerInfoV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/laundry/info';
+};
+
+export type LaundryControllerInfoV1Responses = {
+    /**
+     * The laundry module is wired in.
+     */
+    200: unknown;
+};
+
+export type RestaurantControllerInfoV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/restaurant/info';
+};
+
+export type RestaurantControllerInfoV1Responses = {
+    /**
+     * The restaurant module is wired in.
+     */
+    200: unknown;
+};
+
 export type RetailControllerInfoV1Data = {
     body?: never;
     path?: never;

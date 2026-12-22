@@ -69,6 +69,17 @@ describe('module loading at boot', () => {
     expect(await status(app)).toMatchObject({ loaded: ['retail'], skippedUnknown: [], restartRequired: false });
   });
 
+  it('wires in exactly the primary plus enabled add ons; others answer 404 (AC-1, AC-19)', async () => {
+    await freshDb('modaddon');
+    await seedBusiness(t.db, 'retail');
+    await t.db.insert(schema.moduleSettings).values({ module: 'laundry', enabled: true });
+    app = await bootApp(testEnv({ DATABASE_URL: url }));
+    expect((await app.inject({ method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/api/v1/laundry/info' })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/api/v1/restaurant/info' })).statusCode).toBe(404);
+    expect(await status(app)).toMatchObject({ loaded: ['laundry', 'retail'], restartRequired: false });
+  });
+
   it('loads a module from an enabled business row, and reports a pending restart when it changes (AC-1)', async () => {
     await freshDb('modrow');
     await seedBusiness(t.db, 'nothing_known');
