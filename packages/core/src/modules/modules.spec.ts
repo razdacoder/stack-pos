@@ -6,8 +6,10 @@ import {
   guard,
   hookPoints,
   moduleKeySchema,
+  moduleUpdateSchema,
   resolveModuleState,
   runGuards,
+  settingsObjectSchema,
   storedSettingsSchema,
   type ModuleSettingRow,
 } from './index.js';
@@ -220,5 +222,38 @@ describe('runGuards', () => {
 
   it('ignores guards on other points', () => {
     expect(runGuards(modules, s, hookPoints.orderBeforeVoid, payload)).toEqual({ ok: true });
+  });
+});
+
+// covers: spec 0004 AC-6 and AC-9 (the shape a module PUT accepts before the module's own schema runs).
+describe('moduleUpdateSchema', () => {
+  it('accepts an empty body, a switch alone, or settings alone', () => {
+    expect(moduleUpdateSchema.safeParse({}).success).toBe(true);
+    expect(moduleUpdateSchema.safeParse({ enabled: false }).success).toBe(true);
+    expect(moduleUpdateSchema.safeParse({ settings: { limit: 3 } }).success).toBe(true);
+  });
+
+  it('refuses a body that is not an object, or a switch that is not a boolean', () => {
+    expect(moduleUpdateSchema.safeParse(null).success).toBe(false);
+    expect(moduleUpdateSchema.safeParse([]).success).toBe(false);
+    expect(moduleUpdateSchema.safeParse({ enabled: 'yes' }).success).toBe(false);
+  });
+});
+
+describe('settingsObjectSchema', () => {
+  it('accepts flat primitives, null, and arrays of primitives', () => {
+    const value = { a: 'x', b: 1, c: true, d: null, e: ['x', 2, false, null] };
+    expect(settingsObjectSchema.parse(value)).toEqual(value);
+  });
+
+  it('refuses nested objects and nested arrays, keeping settings flat', () => {
+    expect(settingsObjectSchema.safeParse({ a: { b: 1 } }).success).toBe(false);
+    expect(settingsObjectSchema.safeParse({ a: [[1]] }).success).toBe(false);
+    expect(settingsObjectSchema.safeParse({ a: [{ b: 1 }] }).success).toBe(false);
+  });
+
+  it('refuses settings sent as an array or a string', () => {
+    expect(settingsObjectSchema.safeParse(['a']).success).toBe(false);
+    expect(settingsObjectSchema.safeParse('a').success).toBe(false);
   });
 });
