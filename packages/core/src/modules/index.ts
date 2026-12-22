@@ -6,3 +6,4 @@ export * from './hooks.js';
 export * from './definition.js';
 export * from './state.js';
 export * from './hook-points.js';
+export * from './api.js';

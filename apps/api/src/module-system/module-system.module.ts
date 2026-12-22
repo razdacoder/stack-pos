@@ -1,5 +1,13 @@
 import { Inject, Injectable, Logger, Module, type DynamicModule, type OnApplicationBootstrap } from '@nestjs/common';
+import { AppEventsListener } from './app-events.listener.js';
 import type { BootModules } from './boot.js';
+import { ModuleBranchGuard } from './module-route.js';
+import { ModuleSettingsService } from './module-settings.service.js';
+import { ModuleStateService } from './module-state.service.js';
+import { ModulesController } from './modules.controller.js';
+import { ProcessLifecycle } from './process-lifecycle.js';
+import { RestartService } from './restart.service.js';
+import { SystemController } from './system.controller.js';
 import { BOOT_MODULES } from './tokens.js';
 
 /** Logs what boot loaded, once the app logger exists (spec 0004, boot step 5). */
@@ -36,7 +44,10 @@ class ModuleBootLogger implements OnApplicationBootstrap {
   }
 }
 
-/** Wires the loaded modules' features into the app and provides the boot state. */
+/**
+ * Wires the loaded modules' features into the app and provides the boot state, the live state, the
+ * app events listener (both roles) and, on the api role, the management API and restart.
+ */
 @Module({})
 export class ModuleSystemModule {
   static forRoot(boot: BootModules): DynamicModule {
@@ -44,8 +55,18 @@ export class ModuleSystemModule {
       module: ModuleSystemModule,
       global: true,
       imports: [...boot.features],
-      providers: [{ provide: BOOT_MODULES, useValue: boot }, ModuleBootLogger],
-      exports: [BOOT_MODULES],
+      controllers: boot.role === 'api' ? [ModulesController, SystemController] : [],
+      providers: [
+        { provide: BOOT_MODULES, useValue: boot },
+        ModuleBootLogger,
+        ModuleStateService,
+        ModuleSettingsService,
+        RestartService,
+        ProcessLifecycle,
+        AppEventsListener,
+        ModuleBranchGuard,
+      ],
+      exports: [BOOT_MODULES, ModuleStateService, ProcessLifecycle, ModuleBranchGuard],
     };
   }
 }

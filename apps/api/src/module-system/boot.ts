@@ -21,6 +21,8 @@ export interface BootModules {
   /** Non primary modules whose feature threw and were skipped. */
   readonly loadFailed: readonly { key: string; error: string }[];
   readonly gate: ModuleGate;
+  /** The state came from the database, so the live state service reads it and listens for changes. */
+  readonly live: boolean;
 }
 
 /**
@@ -94,7 +96,7 @@ export async function prepareModules(env: Env, options: PrepareOptions): Promise
       loadFailed.push({ key, error: message });
     }
   }
-  return { role: env.APP_ROLE, state, registry, modules, features, loadFailed, gate };
+  return { role: env.APP_ROLE, state, registry, modules, features, loadFailed, gate, live: source.kind === 'database' };
 }
 
 async function readState(

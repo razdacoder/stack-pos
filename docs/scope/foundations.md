@@ -57,7 +57,7 @@ spec [0004](../specs/0004-module-system-core-boundary/index.md) · code in `pack
 - [ ] Build it: `/develop module system & core boundary`
   - [x] Thin thread: core module contract and resolver, retail skeleton through API, till and dashboard, boot loader, status, package graph and import check in CI (AC-1 to AC-4, AC-12, AC-13, AC-16, AC-18, AC-19)
   - [x] All three modules and the full boundary: laundry and restaurant skeletons, word scan with allowlist, oxlint overrides, lefthook, module contracts in the codegen (AC-16, AC-17, AC-19)
-  - [ ] Management API and restart: live module state, module PUTs with settings, primary and open orders refusals, branch guard, supervised restart with self heal (AC-5 to AC-11)
+  - [x] Management API and restart: live module state, module PUTs with settings, primary and open orders refusals, branch guard, supervised restart with self heal (AC-5 to AC-11)
   - [ ] Hooks and live hosts: unit of work and event bus, till safe point apply, dashboard modules settings page (AC-6, AC-12 to AC-15)
 - [ ] Verify it: `/check verify module system & core boundary`
 - [ ] Test it: `/test module system & core boundary`

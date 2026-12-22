@@ -1,8 +1,10 @@
-import { Module, type DynamicModule } from '@nestjs/common';
+import { Module, StandardSchemaValidationPipe, type DynamicModule } from '@nestjs/common';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import { EnvModule } from './config/env.module.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { ApiErrorFilter } from './errors/api-error.filter.js';
 import { HealthModule } from './health/health.module.js';
 import type { BootModules } from './module-system/boot.js';
 import { ModuleSystemModule } from './module-system/module-system.module.js';
@@ -36,6 +38,10 @@ export class AppModule {
         ModuleSystemModule.forRoot(boot),
         HealthModule,
         ...(isApi ? [StatusModule] : []),
+      ],
+      providers: [
+        { provide: APP_FILTER, useClass: ApiErrorFilter },
+        { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
       ],
     };
   }

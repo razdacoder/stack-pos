@@ -1,14 +1,12 @@
 import { Controller, Get, Inject } from '@nestjs/common';
-import { InjectDrizzle } from '@nestjs/drizzle';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { nowTimestamp, systemStatusSchema, type ModuleStatus, type SystemStatus } from '@stackpos/core';
 import { z } from 'zod';
 import { ENV } from '../config/env.module.js';
 import type { Env } from '../config/env.js';
-import type { Database } from '../database/database.js';
 import { MigrationStatus } from '../database/migration-status.service.js';
 import type { BootModules } from '../module-system/boot.js';
-import { loadModuleState } from '../module-system/load-state.js';
+import { ModuleStateService } from '../module-system/module-state.service.js';
 import { BOOT_MODULES } from '../module-system/tokens.js';
 import { WorkerClient } from '../worker/worker-client.service.js';
 
@@ -19,7 +17,7 @@ export class StatusController {
   constructor(
     @Inject(ENV) private readonly env: Env,
     @Inject(BOOT_MODULES) private readonly boot: BootModules,
-    @InjectDrizzle() private readonly db: Database,
+    private readonly moduleState: ModuleStateService,
     private readonly migrations: MigrationStatus,
     private readonly worker: WorkerClient,
   ) {}
@@ -41,16 +39,10 @@ export class StatusController {
   }
 
   private async moduleStatus(databaseUp: boolean): Promise<ModuleStatus> {
-    const { state, modules, loadFailed, registry, gate } = this.boot;
-    const bootLoaded = modules.map((m) => m.definition.key);
-    let restartRequired = false;
-    if (databaseUp) {
-      const live = await loadModuleState(this.db, { definitions: registry.map((m) => m.definition), gate });
-      const intended = live.loaded.filter((key) => !loadFailed.some((f) => f.key === key));
-      restartRequired = intended.join(',') !== bootLoaded.join(',');
-    }
+    const { state, loadFailed } = this.boot;
+    const restartRequired = databaseUp && this.moduleState.restartRequired((await this.moduleState.reload()).state);
     return {
-      loaded: bootLoaded,
+      loaded: this.moduleState.bootLoaded(),
       skippedUnknown: [...state.skippedUnknown],
       gateDenied: [...state.gateDenied],
       loadFailed: loadFailed.map((f) => f.key),

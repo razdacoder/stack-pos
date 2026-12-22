@@ -4,6 +4,145 @@ export type ClientOptions = {
     baseUrl: string;
 };
 
+export type ModulesControllerListV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/modules';
+};
+
+export type ModulesControllerListV1Responses = {
+    /**
+     * Every module this build knows, its switches and settings.
+     */
+    200: {
+        modules: Array<{
+            key: string;
+            name: string;
+            primary: boolean;
+            enabled: boolean;
+            loaded: boolean;
+            settings: {
+                [key: string]: unknown;
+            };
+            branches: Array<{
+                branchId: string;
+                enabled: boolean;
+                settings: {
+                    [key: string]: unknown;
+                };
+            }>;
+        }>;
+        unknownKeys: Array<string>;
+        restartRequired: boolean;
+    };
+};
+
+export type ModulesControllerListV1Response = ModulesControllerListV1Responses[keyof ModulesControllerListV1Responses];
+
+export type ModulesControllerUpdateBusinessV1Data = {
+    body: {
+        enabled?: boolean;
+        settings?: {
+            [key: string]: unknown;
+        };
+    };
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/api/v1/modules/{key}';
+};
+
+export type ModulesControllerUpdateBusinessV1Responses = {
+    /**
+     * The module after the change.
+     */
+    200: {
+        module: {
+            key: string;
+            name: string;
+            primary: boolean;
+            enabled: boolean;
+            loaded: boolean;
+            settings: {
+                [key: string]: unknown;
+            };
+            branches: Array<{
+                branchId: string;
+                enabled: boolean;
+                settings: {
+                    [key: string]: unknown;
+                };
+            }>;
+        };
+        restartRequired: boolean;
+    };
+};
+
+export type ModulesControllerUpdateBusinessV1Response = ModulesControllerUpdateBusinessV1Responses[keyof ModulesControllerUpdateBusinessV1Responses];
+
+export type ModulesControllerUpdateBranchV1Data = {
+    body: {
+        enabled?: boolean;
+        settings?: {
+            [key: string]: unknown;
+        };
+    };
+    path: {
+        key: string;
+        branchId: string;
+    };
+    query?: never;
+    url: '/api/v1/modules/{key}/branches/{branchId}';
+};
+
+export type ModulesControllerUpdateBranchV1Responses = {
+    /**
+     * The module after the change.
+     */
+    200: {
+        module: {
+            key: string;
+            name: string;
+            primary: boolean;
+            enabled: boolean;
+            loaded: boolean;
+            settings: {
+                [key: string]: unknown;
+            };
+            branches: Array<{
+                branchId: string;
+                enabled: boolean;
+                settings: {
+                    [key: string]: unknown;
+                };
+            }>;
+        };
+        restartRequired: boolean;
+    };
+};
+
+export type ModulesControllerUpdateBranchV1Response = ModulesControllerUpdateBranchV1Responses[keyof ModulesControllerUpdateBranchV1Responses];
+
+export type SystemControllerRequestV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/restart';
+};
+
+export type SystemControllerRequestV1Responses = {
+    /**
+     * Both processes finish in flight work, exit and come back with the new loaded set.
+     */
+    202: {
+        restarting: true;
+    };
+};
+
+export type SystemControllerRequestV1Response = SystemControllerRequestV1Responses[keyof SystemControllerRequestV1Responses];
+
 export type HealthControllerHealthzData = {
     body?: never;
     path?: never;

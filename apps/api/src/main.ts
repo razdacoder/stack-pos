@@ -6,6 +6,7 @@ import { AppModule } from './app.module.js';
 import { buildOpenApiDocument, configureApp } from './bootstrap.js';
 import { loadEnv, portFor } from './config/env.js';
 import { BootError, bootSourceFor, prepareModules } from './module-system/boot.js';
+import { ProcessLifecycle } from './module-system/process-lifecycle.js';
 import { serverModules } from './modules/registry.js';
 
 const env = loadEnv();
@@ -25,6 +26,7 @@ const app = await NestFactory.create<NestFastifyApplication>(
   { bufferLogs: true },
 );
 app.useLogger(app.get(Logger));
+app.get(ProcessLifecycle).attach(app);
 configureApp(app, env);
 
 if (env.APP_ROLE === 'api' && env.NODE_ENV !== 'production') {

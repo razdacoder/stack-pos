@@ -1,5 +1,6 @@
-import { Controller, Get, Inject, ServiceUnavailableException, VERSION_NEUTRAL } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Inject, Res, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
+import type { FastifyReply } from 'fastify';
 import { ENV } from '../config/env.module.js';
 import type { Env } from '../config/env.js';
 import { MigrationStatus } from '../database/migration-status.service.js';
@@ -22,10 +23,12 @@ export class HealthController {
   @Get('readyz')
   @ApiOkResponse({ description: 'The database is reachable and every migration is applied.' })
   @ApiServiceUnavailableResponse({ description: 'Not ready yet.' })
-  async readyz() {
+  async readyz(@Res({ passthrough: true }) reply: FastifyReply) {
     const check = await this.migrations.check();
     if (!check.ok) {
-      throw new ServiceUnavailableException({ status: 'not_ready', detail: check.detail });
+      // A probe answer, not an error: it keeps its own body rather than the error shape.
+      void reply.status(HttpStatus.SERVICE_UNAVAILABLE);
+      return { status: 'not_ready', detail: check.detail };
     }
     return { status: 'ready', role: this.env.APP_ROLE };
   }
