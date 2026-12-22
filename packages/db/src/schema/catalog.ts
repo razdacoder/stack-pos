@@ -1,5 +1,14 @@
 // Catalog: categories, products, variants, taxes, modifiers and discounts (spec 0003, Catalog).
-import type { CategoryId, ProductId, TaxRateId, VariantId } from '@stackpos/core';
+import type {
+  BranchId,
+  CategoryId,
+  DiscountId,
+  ModifierGroupId,
+  ModifierId,
+  ProductId,
+  TaxRateId,
+  VariantId,
+} from '@stackpos/core';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -14,6 +23,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import {
   archivedAt,
+  counter,
   createdAt,
   fk,
   flag,
@@ -27,6 +37,7 @@ import {
   updatedAt,
   v7Check,
 } from './columns.js';
+import { branches } from './setup.js';
 
 /** A catalog category; may nest under a parent. */
 export const categories = pgTable(
@@ -130,5 +141,104 @@ export const productTaxRates = pgTable(
     primaryKey({ name: 'product_tax_rates_pkey', columns: [t.productId, t.taxRateId] }),
     index('product_tax_rates_tax_rate_id_idx').on(t.taxRateId),
     rowVersionIndex('product_tax_rates', t.rowVersion),
+  ],
+);
+
+/** A branch's price override and availability for a variant. */
+export const branchVariants = pgTable(
+  'branch_variants',
+  {
+    branchId: fk<BranchId>('branch_id', () => branches.id).notNull(),
+    variantId: fk<VariantId>('variant_id', () => variants.id).notNull(),
+    priceOverride: nonNegativeMoney('price_override'),
+    available: flag('available', true),
+    removedAt: removedAt(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    rowVersion: rowVersion(),
+  },
+  (t) => [
+    primaryKey({ name: 'branch_variants_pkey', columns: [t.branchId, t.variantId] }),
+    index('branch_variants_variant_id_idx').on(t.variantId),
+    rowVersionIndex('branch_variants', t.rowVersion),
+    nonNegative('branch_variants', 'price_override', t.priceOverride),
+  ],
+);
+
+/** A group of modifiers with a selection range (`max_select` null = no limit). */
+export const modifierGroups = pgTable(
+  'modifier_groups',
+  {
+    ...pullableBase<ModifierGroupId>(),
+    name: requiredText('name'),
+    minSelect: integer('min_select').notNull().default(0),
+    maxSelect: integer('max_select'),
+    archivedAt: archivedAt(),
+  },
+  (t) => [
+    v7Check('modifier_groups', t.id),
+    rowVersionIndex('modifier_groups', t.rowVersion),
+    check('modifier_groups_min_select_check', sql`${t.minSelect} >= 0`),
+    check('modifier_groups_max_select_check', sql`${t.maxSelect} IS NULL OR ${t.maxSelect} >= ${t.minSelect}`),
+  ],
+);
+
+/** One option in a modifier group, with its added price. */
+export const modifiers = pgTable(
+  'modifiers',
+  {
+    ...pullableBase<ModifierId>(),
+    groupId: fk<ModifierGroupId>('group_id', () => modifierGroups.id).notNull(),
+    name: requiredText('name'),
+    price: nonNegativeMoney('price')
+      .notNull()
+      .default(sql`0`),
+    sortOrder: integer('sort_order').notNull().default(0),
+    archivedAt: archivedAt(),
+  },
+  (t) => [
+    v7Check('modifiers', t.id),
+    rowVersionIndex('modifiers', t.rowVersion),
+    index('modifiers_group_id_idx').on(t.groupId),
+    nonNegative('modifiers', 'price', t.price),
+  ],
+);
+
+/** Which modifier groups a product offers, in order. */
+export const productModifierGroups = pgTable(
+  'product_modifier_groups',
+  {
+    productId: fk<ProductId>('product_id', () => products.id).notNull(),
+    groupId: fk<ModifierGroupId>('group_id', () => modifierGroups.id).notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    removedAt: removedAt(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    rowVersion: rowVersion(),
+  },
+  (t) => [
+    primaryKey({ name: 'product_modifier_groups_pkey', columns: [t.productId, t.groupId] }),
+    index('product_modifier_groups_group_id_idx').on(t.groupId),
+    rowVersionIndex('product_modifier_groups', t.rowVersion),
+  ],
+);
+
+/** A reusable discount: `percent` (value in basis points) or `fixed` (value in minor units), per line or order. */
+export const discounts = pgTable(
+  'discounts',
+  {
+    ...pullableBase<DiscountId>(),
+    name: requiredText('name'),
+    kind: requiredText('kind'),
+    value: counter('value').notNull(),
+    scope: requiredText('scope'),
+    requiresApproval: flag('requires_approval', false),
+    archivedAt: archivedAt(),
+  },
+  (t) => [
+    v7Check('discounts', t.id),
+    rowVersionIndex('discounts', t.rowVersion),
+    check('discounts_value_check', sql`${t.value} > 0`),
+    check('discounts_percent_value_check', sql`${t.kind} <> 'percent' OR ${t.value} <= 10000`),
   ],
 );

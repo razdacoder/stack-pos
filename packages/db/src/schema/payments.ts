@@ -1,5 +1,5 @@
 // Payments: money in or out against an order, and the configured providers (spec 0003, Sales).
-import type { OrderId, PaymentId, PaymentProviderId, TillId, UserId } from '@stackpos/core';
+import type { OrderId, PaymentId, PaymentProviderId, ShiftId, TillId, UserId } from '@stackpos/core';
 import { sql } from 'drizzle-orm';
 import { index, jsonb, pgTable, text, uniqueIndex, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import {
@@ -19,6 +19,7 @@ import {
 } from './columns.js';
 import { orders } from './sales.js';
 import { tills } from './setup.js';
+import { shifts } from './shifts.js';
 import { users } from './staff.js';
 
 /** A payment provider (manual, terminal or link). `secrets_enc` is AES-256-GCM ciphertext and never pulled. */
@@ -56,6 +57,7 @@ export const payments = pgTable(
   {
     ...pullableBase<PaymentId>(),
     orderId: fk<OrderId>('order_id', () => orders.id).notNull(),
+    shiftId: fk<ShiftId>('shift_id', () => shifts.id),
     method: requiredText('method'),
     providerId: fk<PaymentProviderId>('provider_id', () => paymentProviders.id),
     providerRef: text('provider_ref'),
@@ -80,6 +82,7 @@ export const payments = pgTable(
       .on(t.providerId, t.providerRef)
       .where(sql`${t.providerId} IS NOT NULL AND ${t.providerRef} IS NOT NULL`),
     index('payments_order_id_idx').on(t.orderId),
+    index('payments_shift_id_idx').on(t.shiftId),
     index('payments_provider_id_idx').on(t.providerId),
     index('payments_refund_of_payment_id_idx').on(t.refundOfPaymentId),
     index('payments_user_id_idx').on(t.userId),

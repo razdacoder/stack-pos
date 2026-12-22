@@ -32,19 +32,35 @@ import { freshEmptyDatabase, freshMigratedDatabase, query } from './support/test
 /** Every core table spec 0003 defines (no module tables). */
 const CORE_TABLES = [
   'audit_log',
+  'branch_variants',
   'branches',
   'business',
+  'cash_movements',
   'categories',
+  'customers',
+  'discounts',
   'invoice_counters',
+  'jobs',
+  'modifier_groups',
+  'modifiers',
+  'module_settings',
+  'order_discounts',
+  'order_item_modifiers',
   'order_item_taxes',
   'order_items',
   'order_status_events',
   'orders',
   'payment_providers',
   'payments',
+  'product_modifier_groups',
   'product_tax_rates',
   'products',
   'roles',
+  'shifts',
+  'stock_levels',
+  'stock_movements',
+  'store_credit_entries',
+  'sync_conflicts',
   'sync_receipts',
   'tax_rates',
   'tills',
@@ -57,13 +73,14 @@ const CORE_TABLES = [
 async function pull(client: pg.PoolClient, cursor: string) {
   await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ');
   try {
-    const { rows } = await client.query<{ id: string }>('SELECT id FROM products WHERE row_version >= $1::xid8', [
-      cursor,
-    ]);
+    const { rows } = await client.query<{ id: string; name: string }>(
+      'SELECT id, name FROM products WHERE row_version >= $1::xid8',
+      [cursor],
+    );
     const next = await client.query<{ cursor: string }>(
       'SELECT pg_snapshot_xmin(pg_current_snapshot())::text AS cursor',
     );
-    return { ids: rows.map((row) => row.id), cursor: next.rows[0]!.cursor };
+    return { names: new Map(rows.map((row) => [row.id, row.name])), cursor: next.rows[0]!.cursor };
   } finally {
     await client.query('COMMIT');
   }
@@ -264,18 +281,21 @@ describe('core schema', () => {
         await writerB.query(`UPDATE products SET name = 'B edited' WHERE id = $1`, [b.productId]);
         await writerB.query('COMMIT');
 
+        // A row may come back again (transaction IDs are server wide, so another open transaction can hold the
+        // cursor back), but A's uncommitted edit is never seen and never skipped.
         const first = await pull(reader, cursor);
-        expect(first.ids).toContain(b.productId);
-        expect(first.ids).not.toContain(a.productId);
+        expect(first.names.get(b.productId)).toBe('B edited');
+        expect(first.names.get(a.productId)).not.toBe('A edited');
         cursor = first.cursor;
 
         await writerA.query('COMMIT');
         const second = await pull(reader, cursor);
-        expect(second.ids).toContain(a.productId);
+        expect(second.names.get(a.productId)).toBe('A edited');
       } finally {
-        writerA.release();
-        writerB.release();
-        reader.release();
+        for (const client of [writerA, writerB, reader]) {
+          await client.query('ROLLBACK').catch(() => undefined);
+          client.release();
+        }
       }
     });
 

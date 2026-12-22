@@ -1,8 +1,10 @@
 // Sync: a receipt for every event a till pushes, so a repeat push is recognised (spec 0003, Sync and system).
-import type { SyncEventId, TillId } from '@stackpos/core';
-import { index, pgTable, uuid } from 'drizzle-orm/pg-core';
-import { createdAt, fk, requiredText, timestamptz, updatedAt, v7Check } from './columns.js';
+import type { SyncEventId, TillId, UserId } from '@stackpos/core';
+import { sql } from 'drizzle-orm';
+import { index, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { base, createdAt, fk, requiredText, timestamptz, updatedAt, v7Check } from './columns.js';
 import { tills } from './setup.js';
+import { users } from './staff.js';
 
 /** One row per till event the server has seen, keyed by the till's event ID. Pruned after 90 days. */
 export const syncReceipts = pgTable(
@@ -17,4 +19,30 @@ export const syncReceipts = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [v7Check('sync_receipts', t.eventId, 'event_id'), index('sync_receipts_till_id_idx').on(t.tillId)],
+);
+
+/** A pushed event the server could not apply as sent (a total mismatch, say), for a manager to resolve. */
+export const syncConflicts = pgTable(
+  'sync_conflicts',
+  {
+    ...base(),
+    tillId: fk<TillId>('till_id', () => tills.id).notNull(),
+    eventId: uuid('event_id').$type<SyncEventId>().notNull(),
+    entity: requiredText('entity'),
+    entityId: uuid('entity_id'),
+    reason: requiredText('reason'),
+    details: jsonb('details')
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    resolution: text('resolution'),
+    resolvedByUserId: fk<UserId>('resolved_by_user_id', () => users.id),
+    resolvedAt: timestamptz('resolved_at'),
+  },
+  (t) => [
+    v7Check('sync_conflicts', t.id),
+    index('sync_conflicts_resolved_at_idx').on(t.resolvedAt),
+    index('sync_conflicts_till_id_idx').on(t.tillId),
+    index('sync_conflicts_resolved_by_user_id_idx').on(t.resolvedByUserId),
+  ],
 );

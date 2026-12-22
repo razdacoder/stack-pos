@@ -3,9 +3,13 @@
 import type {
   BranchId,
   CategoryId,
+  CustomerId,
+  DiscountId,
+  ModifierId,
   OrderId,
   OrderItemId,
   ProductId,
+  ShiftId,
   TaxRateId,
   TillId,
   UserId,
@@ -24,7 +28,7 @@ import {
   type AnyPgColumn,
   type ExtraConfigColumn,
 } from 'drizzle-orm/pg-core';
-import { taxRates, categories, products, variants } from './catalog.js';
+import { categories, discounts, modifiers, products, taxRates, variants } from './catalog.js';
 import {
   appendOnlyBase,
   counter,
@@ -41,7 +45,9 @@ import {
   timestamptz,
   v7Check,
 } from './columns.js';
+import { customers } from './customers.js';
 import { branches, tills } from './setup.js';
+import { shifts } from './shifts.js';
 import { users } from './staff.js';
 
 /** `amount` is zero or has the same sign as `quantity`: sale lines positive, return lines negative. */
@@ -59,7 +65,9 @@ export const orders = pgTable(
     status: requiredText('status'),
     branchId: fk<BranchId>('branch_id', () => branches.id).notNull(),
     tillId: fk<TillId>('till_id', () => tills.id).notNull(),
+    shiftId: fk<ShiftId>('shift_id', () => shifts.id),
     userId: fk<UserId>('user_id', () => users.id).notNull(),
+    customerId: fk<CustomerId>('customer_id', () => customers.id),
     orderSeq: counter('order_seq').notNull(),
     invoiceSeries: text('invoice_series'),
     invoiceNo: counter('invoice_no'),
@@ -89,6 +97,8 @@ export const orders = pgTable(
     index('orders_branch_id_business_date_idx').on(t.branchId, t.businessDate),
     index('orders_branch_id_occurred_at_idx').on(t.branchId, t.occurredAt),
     index('orders_till_id_idx').on(t.tillId),
+    index('orders_shift_id_idx').on(t.shiftId),
+    index('orders_customer_id_idx').on(t.customerId),
     index('orders_user_id_idx').on(t.userId),
     index('orders_original_order_id_idx').on(t.originalOrderId),
     index('orders_voided_by_user_id_idx').on(t.voidedByUserId),
@@ -179,5 +189,54 @@ export const orderStatusEvents = pgTable(
     index('order_status_events_order_id_idx').on(t.orderId),
     index('order_status_events_user_id_idx').on(t.userId),
     index('order_status_events_till_id_idx').on(t.tillId),
+  ],
+);
+
+/** A modifier chosen on a line, snapshotting its group name, name and price. */
+export const orderItemModifiers = pgTable(
+  'order_item_modifiers',
+  {
+    ...pullableBase(),
+    orderItemId: fk<OrderItemId>('order_item_id', () => orderItems.id).notNull(),
+    modifierId: fk<ModifierId>('modifier_id', () => modifiers.id).notNull(),
+    groupName: requiredText('group_name'),
+    name: requiredText('name'),
+    unitPrice: nonNegativeMoney('unit_price').notNull(),
+    quantityMilli: quantityMilli('quantity_milli').notNull().default(1000),
+    amount: money('amount').notNull(),
+  },
+  (t) => [
+    v7Check('order_item_modifiers', t.id),
+    rowVersionIndex('order_item_modifiers', t.rowVersion),
+    nonNegative('order_item_modifiers', 'unit_price', t.unitPrice),
+    index('order_item_modifiers_order_item_id_idx').on(t.orderItemId),
+    index('order_item_modifiers_modifier_id_idx').on(t.modifierId),
+  ],
+);
+
+/**
+ * A discount applied to an order (`order_item_id` null) or one line, snapshotting its name, kind and value.
+ * Order level amounts are also allocated into each line's `line_discount` by core.
+ */
+export const orderDiscounts = pgTable(
+  'order_discounts',
+  {
+    ...pullableBase(),
+    orderId: fk<OrderId>('order_id', () => orders.id).notNull(),
+    orderItemId: fk<OrderItemId>('order_item_id', () => orderItems.id),
+    discountId: fk<DiscountId>('discount_id', () => discounts.id),
+    name: requiredText('name'),
+    kind: requiredText('kind'),
+    value: counter('value').notNull(),
+    amount: money('amount').notNull(),
+    approvedByUserId: fk<UserId>('approved_by_user_id', () => users.id),
+  },
+  (t) => [
+    v7Check('order_discounts', t.id),
+    rowVersionIndex('order_discounts', t.rowVersion),
+    index('order_discounts_order_id_idx').on(t.orderId),
+    index('order_discounts_order_item_id_idx').on(t.orderItemId),
+    index('order_discounts_discount_id_idx').on(t.discountId),
+    index('order_discounts_approved_by_user_id_idx').on(t.approvedByUserId),
   ],
 );

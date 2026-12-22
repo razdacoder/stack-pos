@@ -1,7 +1,7 @@
 // Setup: the one business, its branches, tills and invoice counters (spec 0003, Setup).
 import type { BranchId, TillId } from '@stackpos/core';
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, primaryKey, smallint, text, unique } from 'drizzle-orm/pg-core';
+import { boolean, check, index, jsonb, pgTable, primaryKey, smallint, text, unique } from 'drizzle-orm/pg-core';
 import {
   archivedAt,
   base,
@@ -90,5 +90,26 @@ export const invoiceCounters = pgTable(
   (t) => [
     primaryKey({ name: 'invoice_counters_pkey', columns: [t.branchId, t.series] }),
     check('invoice_counters_next_no_check', sql`${t.nextNo} >= 1`),
+  ],
+);
+
+/** Per module settings, business wide (`branch_id` null) or for one branch. */
+export const moduleSettings = pgTable(
+  'module_settings',
+  {
+    ...pullableBase(),
+    module: requiredText('module'),
+    branchId: fk<BranchId>('branch_id', () => branches.id),
+    enabled: boolean('enabled').notNull(),
+    settings: jsonb('settings')
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+  },
+  (t) => [
+    v7Check('module_settings', t.id),
+    rowVersionIndex('module_settings', t.rowVersion),
+    unique('module_settings_module_branch_id_key').on(t.module, t.branchId).nullsNotDistinct(),
+    index('module_settings_branch_id_idx').on(t.branchId),
   ],
 );

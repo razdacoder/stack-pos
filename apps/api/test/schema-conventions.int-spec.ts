@@ -4,6 +4,15 @@ import { cloneForWorker, query } from './support/test-database.js';
 
 /** Tables marked (p) in spec 0003: they carry row_version and feed till pulls. */
 const PULLABLE_TABLES = [
+  'branch_variants',
+  'customers',
+  'discounts',
+  'modifier_groups',
+  'modifiers',
+  'module_settings',
+  'order_discounts',
+  'order_item_modifiers',
+  'product_modifier_groups',
   'branches',
   'business',
   'categories',
@@ -22,7 +31,13 @@ const PULLABLE_TABLES = [
 ].toSorted();
 
 /** Append only tables: no updated_at; UPDATE, DELETE and TRUNCATE rejected. */
-const APPEND_ONLY_TABLES = ['audit_log', 'order_status_events'].toSorted();
+const APPEND_ONLY_TABLES = [
+  'audit_log',
+  'cash_movements',
+  'order_status_events',
+  'stock_movements',
+  'store_credit_entries',
+].toSorted();
 
 const TENANT_COLUMNS = ['tenant_id', 'business_id', 'org_id', 'organization_id', 'company_id'];
 const MONEY_COLUMN =
