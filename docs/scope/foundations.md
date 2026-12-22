@@ -34,7 +34,7 @@ spec [0002](../specs/0002-shared-types-ts-rust/index.md) · code in `packages/co
 - [x] Review it (fresh model): `/check review shared types across TypeScript and Rust`
 - [x] Document it: `/document shared types across TypeScript and Rust`
 
-### 4. Data model · in-progress · GA
+### 4. Data model · done · GA
 Core entities for one business with many branches: settings, branches, devices, users and roles, catalog, customers, orders, payments, shifts, sync receipts, jobs, audit log. Module data lives in module owned extension tables.
 **Done when:** the schema covers every later slice without a breaking migration; IDs can be generated on the client; money is integer minor units; past orders snapshot names and prices; no tenant column anywhere.
 spec [0003](../specs/0003-data-model/index.md) · code in `packages/db/src/schema/`, `packages/db/drizzle/`, `apps/api/test/schema*.int-spec.ts`
@@ -47,7 +47,7 @@ spec [0003](../specs/0003-data-model/index.md) · code in `packages/db/src/schem
 - [x] Verify it: `/check verify data model`
 - [x] Test it: `/test data model`
 - [x] Review it (fresh model): `/check review data model`
-- [ ] Document it: `/document data model`
+- [x] Document it: `/document data model`
 
 ### 5. Module system & core boundary · needs a decision
 How a vertical plugs in (workflow, pricing strategies, permissions, routes, tables, hooks) and how the core is kept free of vertical words.

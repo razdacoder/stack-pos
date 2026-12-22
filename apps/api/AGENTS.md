@@ -36,6 +36,7 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 - Spec 0001 governs this app: Fastify adapter, global prefix `/api`, URI versioning (`/api/v1`), one image with two roles picked by `APP_ROLE` (`api` serves HTTP and migrates on boot under an advisory lock; `jobs` runs jobs and serves only `/api/healthz` and `/api/readyz` on port 3001).
 - Env is validated with Zod in `src/config/env.ts` and injected as `@Inject(ENV)`. Add new variables there, and to `.env.example`.
 - This is the only service that touches Postgres (`src/database`, Drizzle on `pg`; schema and migrations live in `packages/db`).
+- Schema integration tests live in `test/schema*.int-spec.ts`. `test/support/seed.ts` has the seed helpers, and `freshMigratedDatabase()` gives a test file its own clone of the migrated template when it commits rows other files would trip over.
 - Error and crash reporting is undecided (feature 13), so NestJS Observe is not wired in.
 
 ## Agent skills
