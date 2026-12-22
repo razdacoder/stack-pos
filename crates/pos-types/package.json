@@ -1,0 +1,10 @@
+{
+  "name": "pos-types",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "gen": "cargo run -q -p pos-types-codegen",
+    "typecheck": "cargo clippy -p pos-types -p pos-types-codegen --all-targets -- -D warnings",
+    "test": "cargo test -p pos-types -p pos-types-codegen"
+  }
+}

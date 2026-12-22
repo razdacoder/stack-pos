@@ -30,7 +30,8 @@ export class AppModule {
             base: { role: env.APP_ROLE, version: env.APP_VERSION },
             redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
             autoLogging: { ignore: (req) => /\/(healthz|readyz)$/.test(req.url ?? '') },
-            transport: env.NODE_ENV === 'development' ? { target: 'pino-pretty', options: { singleLine: true } } : undefined,
+            transport:
+              env.NODE_ENV === 'development' ? { target: 'pino-pretty', options: { singleLine: true } } : undefined,
           },
         }),
         DatabaseModule.forRoot({ migrate: options.migrate ?? isApi }),

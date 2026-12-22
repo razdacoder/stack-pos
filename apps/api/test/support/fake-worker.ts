@@ -8,7 +8,9 @@ export interface FakeWorker {
 }
 
 /** A stand in for the Rust worker at the HTTP boundary. */
-export async function startFakeWorker(handler: (req: IncomingMessage, res: ServerResponse) => void): Promise<FakeWorker> {
+export async function startFakeWorker(
+  handler: (req: IncomingMessage, res: ServerResponse) => void,
+): Promise<FakeWorker> {
   const requests: IncomingMessage[] = [];
   const server: Server = createServer((req, res) => {
     requests.push(req);

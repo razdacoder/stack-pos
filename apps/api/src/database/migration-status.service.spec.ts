@@ -7,7 +7,7 @@ import type { Database } from './database.js';
 
 /** A fake Drizzle client answering the two readiness queries in order. */
 function fakeDb(answers: Array<{ rows: unknown[] } | Error>): Database {
-  const execute = vi.fn(async () => {
+  const execute = vi.fn<() => Promise<{ rows: unknown[] }>>(async () => {
     const next = answers.shift();
     if (!next) throw new Error('unexpected query');
     if (next instanceof Error) throw next;
@@ -18,7 +18,10 @@ function fakeDb(answers: Array<{ rows: unknown[] } | Error>): Database {
 
 describe('MigrationStatus.check', () => {
   it('is ready when every local migration is recorded as applied', async () => {
-    const db = fakeDb([{ rows: [{ exists: true }] }, { rows: [{ name: '20260101000000_first' }, { name: '20260102000000_second' }] }]);
+    const db = fakeDb([
+      { rows: [{ exists: true }] },
+      { rows: [{ name: '20260101000000_first' }, { name: '20260102000000_second' }] },
+    ]);
     await expect(new MigrationStatus(db).check()).resolves.toEqual({ ok: true });
   });
 
@@ -32,7 +35,10 @@ describe('MigrationStatus.check', () => {
 
   it('is not ready when the migrations table does not exist yet', async () => {
     const db = fakeDb([{ rows: [{ exists: false }] }]);
-    await expect(new MigrationStatus(db).check()).resolves.toEqual({ ok: false, detail: 'migrations have not run yet' });
+    await expect(new MigrationStatus(db).check()).resolves.toEqual({
+      ok: false,
+      detail: 'migrations have not run yet',
+    });
   });
 
   it('reports the database as unreachable instead of throwing', async () => {

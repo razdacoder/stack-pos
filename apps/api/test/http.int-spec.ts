@@ -100,7 +100,10 @@ describe('jobs role', () => {
   afterAll(async () => app?.close());
 
   it('serves health and readiness', async () => {
-    expect((await app.inject({ method: 'GET', url: '/api/healthz' })).json()).toMatchObject({ status: 'ok', role: 'jobs' });
+    expect((await app.inject({ method: 'GET', url: '/api/healthz' })).json()).toMatchObject({
+      status: 'ok',
+      role: 'jobs',
+    });
     const ready = await app.inject({ method: 'GET', url: '/api/readyz' });
     expect(ready.statusCode).toBe(200);
     expect(ready.json()).toEqual({ status: 'ready', role: 'jobs' });

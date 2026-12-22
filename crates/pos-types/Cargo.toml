@@ -1,0 +1,15 @@
+[package]
+name = "pos-types"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Types shared across TypeScript and Rust (spec 0002). Generated from packages/core contracts plus hand written value objects. No I/O, no DB driver."
+
+[dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["std"] }
+json-serde = "1.1.1"
+serde.workspace = true
+serde_json.workspace = true
+thiserror = "2.0.21"
+uuid = { version = "1.29.3", features = ["v7", "std"] }

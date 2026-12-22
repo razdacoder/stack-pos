@@ -39,7 +39,10 @@ describe('WorkerClient.health', () => {
 
   it('reports down with the status code when the worker answers an error', async () => {
     worker = await startFakeWorker((_req, res) => json(res, 503, { error: { code: 'overloaded' } }));
-    await expect(clientFor(worker.url).health()).resolves.toEqual({ status: 'down', detail: 'worker answered HTTP 503' });
+    await expect(clientFor(worker.url).health()).resolves.toEqual({
+      status: 'down',
+      detail: 'worker answered HTTP 503',
+    });
   });
 
   it('reports down when the body is not the health shape', async () => {

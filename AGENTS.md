@@ -22,7 +22,11 @@ pnpm db:create        # create the local `stackpos` database once (local Postgre
 pnpm dev              # api :3000, jobs :3001, dashboard :3100, worker :8080, hot reload
 pnpm dev:desktop      # Tauri till in dev mode
 pnpm build | pnpm typecheck | pnpm test   # across every workspace via Turborepo
+pnpm lint | pnpm format | pnpm format:check   # oxlint, Prettier + rustfmt, repo wide from the root
+pnpm check:rust       # clippy -D warnings + cargo test for the whole Cargo workspace
 pnpm openapi          # regenerate apps/api/openapi.json and packages/api-client (commit both)
+pnpm types:gen        # regenerate the contracts schema and crates/pos-types from the Zod contracts (commit both)
+pnpm check:contracts  # N−1 compatibility gate for till facing contracts (spec 0002)
 ```
 
 ## Specs
@@ -43,11 +47,11 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/index.md`. The build pla
 
 ## Tooling
 
-Chosen here, installed by `/develop tooling` (feature 2):
-- **Lint and format**: oxlint (type aware) + Prettier repo wide, lifted from `apps/api` to the root, with a rule that blocks `packages/db` imports in `apps/dashboard`; `rustfmt` + `clippy -D warnings` for Rust.
-- **Pre-commit**: lint + format on staged files (oxlint, Prettier, rustfmt) and a typecheck of touched packages.
+Installed by `/develop tooling` (feature 2); CI runs the same checks:
+- **Lint and format**: oxlint (type aware, `.oxlintrc.json`) + Prettier (`.prettierrc`, width 120) repo wide from the root, with a rule that blocks `packages/db` imports in `apps/dashboard`; `rustfmt` (`rustfmt.toml`, width 120) + `clippy -D warnings` for Rust. Markdown is left out of Prettier on purpose.
+- **Pre-commit**: lefthook (`lefthook.yml`, installed by `pnpm install`) runs Prettier, oxlint and rustfmt on staged files and a typecheck of touched workspaces.
 - **Testing gate**: Vitest unit tests beside the code (`*.spec.ts`), integration tests as `*.int-spec.ts` on a real Postgres 18 (never mocks) for anything touching SQL, `cargo test` for Rust. Playwright (dashboard) and `tauri-driver` (till) E2E come with later features. See `test-preferences.json`.
-- **CI**: GitHub Actions on push and PR as spec 0001 describes: lint, typecheck, Vitest with a `postgres:18` service container, `cargo test`, `clippy`, the OpenAPI drift check, and the `cargo tree -p worker` no DB driver check.
+- **CI**: GitHub Actions (`.github/workflows/ci.yml`, actions pinned to commit SHAs) on push and PR as spec 0001 describes: lint, typecheck, Vitest with a `postgres:18` service container, `cargo test`, `clippy`, the OpenAPI drift check, the contracts drift check and N−1 compat gate (spec 0002), and the `cargo tree -p worker` no DB driver check.
 
 ## Git
 
@@ -65,7 +69,7 @@ Project wide skills in `.claude/skills/`; framework skills are listed in each wo
 - [playwright-cli](.claude/skills/playwright-cli/): `microsoft/playwright-cli`, driving the dashboard in a browser and its E2E tests
 - [github-actions-hardening](.claude/skills/github-actions-hardening/): `github/awesome-copilot`, safe GitHub Actions workflow patterns for CI
 
-Declined: Drizzle skill (`drizzle-sql-pro.surge.sh`, untrusted host; use Drizzle's own docs), `antfu/skills@vite`, `supabase/agent-skills@supabase-postgres-best-practices`, any `*.surge.sh` hosted skill, TanStack docs MCP, Postgres MCP Pro, Tauri MCP, GitHub MCP
+Declined: Drizzle skill (`drizzle-sql-pro.surge.sh`, untrusted host; use Drizzle's own docs), `antfu/skills@vite`, `supabase/agent-skills@supabase-postgres-best-practices`, any `*.surge.sh` hosted skill, oxlint, Prettier and lefthook skills, TanStack docs MCP, Postgres MCP Pro, Tauri MCP, GitHub MCP
 
 ## Context files
 
@@ -73,6 +77,7 @@ Declined: Drizzle skill (`drizzle-sql-pro.surge.sh`, untrusted host; use Drizzle
 - [apps/dashboard/AGENTS.md](apps/dashboard/AGENTS.md) (TanStack Start back office, calls the API only)
 - [apps/pos-desktop/AGENTS.md](apps/pos-desktop/AGENTS.md) (Tauri v2 till: React UI plus Rust storage and outbox)
 - [packages/core/AGENTS.md](packages/core/AGENTS.md) (shared Zod schemas and domain logic for the API and till UI)
+- [crates/pos-types/AGENTS.md](crates/pos-types/AGENTS.md) (Rust types generated from the core contracts, plus hand written value objects and the codegen)
 - [packages/db/AGENTS.md](packages/db/AGENTS.md) (Drizzle schema and migrations, imported by apps/api only)
 - [packages/api-client/AGENTS.md](packages/api-client/AGENTS.md) (generated fetch client and TanStack Query hooks)
 - [packages/config/AGENTS.md](packages/config/AGENTS.md) (shared tsconfig bases)

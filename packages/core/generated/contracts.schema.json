@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AppInfo": {
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": ["version", "os", "arch"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "AppInfoArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "Currency": {
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/CurrencyCode"
+        },
+        "minorUnitDigits": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["code", "minorUnitDigits"],
+      "type": "object",
+      "x-boundary": "value",
+      "x-rust": "crate::Currency"
+    },
+    "CurrencyCode": {
+      "pattern": "^[A-Z]{3}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::CurrencyCode"
+    },
+    "ErrorBody": {
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/ErrorCode"
+        },
+        "details": {},
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": ["code", "message"],
+      "type": "object",
+      "x-boundary": "common"
+    },
+    "ErrorCode": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "type": "string",
+      "x-boundary": "common",
+      "x-rust": "crate::ErrorCode"
+    },
+    "ErrorResponse": {
+      "properties": {
+        "error": {
+          "$ref": "#/definitions/ErrorBody"
+        }
+      },
+      "required": ["error"],
+      "type": "object",
+      "x-boundary": "common"
+    },
+    "JobHeader": {
+      "properties": {
+        "jobId": {
+          "$ref": "#/definitions/JobId"
+        },
+        "jobType": {
+          "$ref": "#/definitions/JobType"
+        },
+        "params": {
+          "additionalProperties": {},
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": ["jobId", "jobType", "params"],
+      "type": "object",
+      "x-boundary": "worker"
+    },
+    "JobId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::JobId"
+    },
+    "JobType": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "type": "string",
+      "x-boundary": "worker",
+      "x-rust": "crate::JobType"
+    },
+    "Money": {
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991,
+      "type": "integer",
+      "x-boundary": "value",
+      "x-rust": "crate::Money"
+    },
+    "NonNegativeMoney": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer",
+      "x-boundary": "value",
+      "x-rust": "crate::NonNegativeMoney"
+    },
+    "SyncEnvelope": {
+      "properties": {
+        "protocolVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "sentAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "tillId": {
+          "$ref": "#/definitions/TillId"
+        }
+      },
+      "required": ["protocolVersion", "tillId", "sentAt"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "TillId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::TillId"
+    },
+    "Timestamp": {
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::Timestamp"
+    },
+    "WorkerHealth": {
+      "properties": {
+        "status": {
+          "const": "ok",
+          "title": "WorkerHealthStatus",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": ["status", "version"],
+      "type": "object",
+      "x-boundary": "worker"
+    }
+  },
+  "x-protocol-version": 1,
+  "x-tauri-commands": ["app_info"]
+}

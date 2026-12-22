@@ -6,7 +6,7 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "dev": "turbo run dev dev:jobs dev:worker",
+    "dev": "turbo run dev dev:jobs dev:worker dev:contracts",
     "dev:desktop": "pnpm --filter pos-desktop tauri dev",
     "db:create": "pnpm --filter api db:create",
     "db:docker:up": "docker compose -f deploy/compose.dev.yml --env-file .env up -d --wait",
@@ -14,9 +14,23 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "openapi": "turbo run build --filter=@stackpos/api-client"
+    "openapi": "turbo run build --filter=@stackpos/api-client",
+    "types:gen": "turbo run gen --filter=pos-types",
+    "check:contracts": "node scripts/check-contract-compat.mjs",
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
+    "format": "prettier --write . && cargo fmt --all",
+    "format:check": "prettier --check . && cargo fmt --all --check",
+    "check:rust": "cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "check:worker-no-db": "node scripts/check-worker-no-db.mjs",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
+    "lefthook": "2.3.3",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
     "turbo": "2.11.17"
   }
 }

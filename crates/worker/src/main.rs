@@ -26,7 +26,10 @@ async fn main() {
     });
     tracing::info!(addr = %config.addr, version = VERSION, max_concurrency = config.max_concurrency, "worker listening");
 
-    axum::serve(listener, router(&config)).with_graceful_shutdown(shutdown_signal()).await.expect("server error");
+    axum::serve(listener, router(&config))
+        .with_graceful_shutdown(shutdown_signal())
+        .await
+        .expect("server error");
 }
 
 async fn shutdown_signal() {

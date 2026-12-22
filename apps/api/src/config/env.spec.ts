@@ -31,11 +31,15 @@ describe('envSchema', () => {
   });
 
   it('accepts http and https for WORKER_URL and PUBLIC_URL', () => {
-    expect(envSchema.safeParse({ ...valid, WORKER_URL: 'http://worker:8080', PUBLIC_URL: 'https://shop.example' }).success).toBe(true);
+    expect(
+      envSchema.safeParse({ ...valid, WORKER_URL: 'http://worker:8080', PUBLIC_URL: 'https://shop.example' }).success,
+    ).toBe(true);
   });
 
   it('accepts both postgres:// and postgresql:// connection strings', () => {
-    expect(envSchema.safeParse({ ...valid, DATABASE_URL: 'postgresql://u:p@localhost:5432/stackpos' }).success).toBe(true);
+    expect(envSchema.safeParse({ ...valid, DATABASE_URL: 'postgresql://u:p@localhost:5432/stackpos' }).success).toBe(
+      true,
+    );
   });
 
   it.each([
@@ -98,7 +102,7 @@ describe('loadEnv', () => {
     }) as never);
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    expect(() => loadEnv({ ...valid, WORKER_TOKEN: 'sekret-short' })).toThrow();
+    expect(() => loadEnv({ ...valid, WORKER_TOKEN: 'sekret-short' })).toThrow('exit 1');
     expect(String(error.mock.calls[0]?.[0])).not.toContain('sekret-short');
   });
 });

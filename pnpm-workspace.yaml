@@ -2,11 +2,15 @@ packages:
   - apps/*
   - packages/*
   - crates/worker
+  - crates/pos-types
 
 # Dependency install scripts and bundled agent skills are opt in (pnpm 12).
 permissions:
   # swagger-ui-dist telemetry ping: never needed.
   '@scarf/scarf':
+    build: false
+  # Its postinstall only runs `lefthook install`; the root `prepare` script does that instead.
+  lefthook:
     build: false
   # Spec 0001 follow up: no Drizzle agent skill is installed until someone reviews one by hand.
   drizzle-kit:

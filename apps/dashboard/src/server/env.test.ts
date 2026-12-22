@@ -21,9 +21,12 @@ describe('serverEnv', () => {
     expect(serverEnv().API_INTERNAL_URL).toBe('http://api:3000');
   });
 
-  it.each(['api:3000', 'localhost:3000', 'ftp://api'])('throws on a non http(s) API_INTERNAL_URL like %s', async (value) => {
-    vi.stubEnv('API_INTERNAL_URL', value);
-    const serverEnv = await loadServerEnv();
-    expect(() => serverEnv()).toThrow(/Invalid dashboard environment/);
-  });
+  it.each(['api:3000', 'localhost:3000', 'ftp://api'])(
+    'throws on a non http(s) API_INTERNAL_URL like %s',
+    async (value) => {
+      vi.stubEnv('API_INTERNAL_URL', value);
+      const serverEnv = await loadServerEnv();
+      expect(() => serverEnv()).toThrow(/Invalid dashboard environment/);
+    },
+  );
 });

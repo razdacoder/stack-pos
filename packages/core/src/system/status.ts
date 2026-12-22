@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { timestampSchema } from '../values/timestamp.js';
 
 /** One dependency's health, as reported by the API status endpoint. */
 export const componentStatusSchema = z.object({
@@ -13,6 +14,6 @@ export const systemStatusSchema = z.object({
   api: componentStatusSchema,
   database: componentStatusSchema,
   worker: componentStatusSchema,
-  checkedAt: z.iso.datetime(),
+  checkedAt: timestampSchema,
 });
 export type SystemStatus = z.infer<typeof systemStatusSchema>;

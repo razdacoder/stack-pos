@@ -1,0 +1,2 @@
+# Matches the 120 column width Prettier uses for TypeScript.
+max_width = 120

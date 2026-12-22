@@ -1,6 +1,6 @@
 import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { systemStatusSchema, type SystemStatus } from '@stackpos/core';
+import { nowTimestamp, systemStatusSchema, type SystemStatus } from '@stackpos/core';
 import { z } from 'zod';
 import { ENV } from '../config/env.module.js';
 import type { Env } from '../config/env.js';
@@ -28,7 +28,7 @@ export class StatusController {
       api: { status: 'up', version: this.env.APP_VERSION },
       database: database.ok ? { status: 'up' } : { status: 'down', detail: database.detail },
       worker,
-      checkedAt: new Date().toISOString(),
+      checkedAt: nowTimestamp(),
     };
   }
 }

@@ -1,11 +1,6 @@
-import { invoke } from '@tauri-apps/api/core';
+import type { AppInfo } from '@stackpos/core';
 import { useEffect, useState } from 'react';
-
-interface AppInfo {
-  version: string;
-  os: string;
-  arch: string;
-}
+import { callCommand } from './lib/commands.js';
 
 // Placeholder shell: the selling screens arrive with feature 10 (first sale thread).
 // It proves the webview to Rust bridge works through a typed Tauri command.
@@ -14,7 +9,9 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    invoke<AppInfo>('app_info').then(setInfo, (reason: unknown) => setError(String(reason)));
+    callCommand('app_info').then(setInfo, (reason: unknown) =>
+      setError(reason instanceof Error ? reason.message : String(reason)),
+    );
   }, []);
 
   return (
