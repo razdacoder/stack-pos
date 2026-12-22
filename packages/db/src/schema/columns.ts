@@ -119,8 +119,8 @@ export function counter(name: string) {
 
 /**
  * A foreign key column typed as the referenced ID kind. Always `ON DELETE NO ACTION ON UPDATE NO ACTION`; Drizzle
- * cannot say `DEFERRABLE`, so each custom migration runs `stackpos_defer_foreign_keys()` to make every foreign key
- * `DEFERRABLE INITIALLY IMMEDIATE`, and a sweep test fails on one that is not.
+ * cannot say `DEFERRABLE`, so each custom migration ends with `stackpos_apply_conventions()`, which makes every
+ * foreign key `DEFERRABLE INITIALLY IMMEDIATE`, and a sweep test fails on one that is not.
  */
 export function fk<TId extends string>(name: string, ref: () => AnyPgColumn) {
   return uuid(name).$type<TId>().references(ref, { onDelete: 'no action', onUpdate: 'no action' });
