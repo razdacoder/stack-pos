@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-21
 **Status**: Accepted
-**Updated**: 2026-12-21, after verify and review: the compat gate baseline is now the newest release, the deviations accepted during the build are folded in (dispatch path, rustfmt in the codegen, `open_enum!`, rules 9 to 11, worker routing errors), `PartialEq` gets a build task with a per type trait table, the gate's verdicts are spelled out (release tags only, reachable from HEAD, a bump of exactly one), and the integer cap gap is recorded. Updated again the same day: `PartialEq` now comes from a per type `with_patch`, because typify 0.11's replacement setting cannot carry the trait table.
+**Updated**: 2026-12-23, emit path: spec 0004 moved the emit entry out of core into `packages/contracts-schema` (core may not import modules, and module contracts must be emitted too), so the schema now lives at `packages/contracts-schema/generated/contracts.schema.json`. The rules, `buildSchema` and `checkRules` stay in core. Earlier: 2026-12-21, after verify and review: the compat gate baseline is now the newest release, the deviations accepted during the build are folded in (dispatch path, rustfmt in the codegen, `open_enum!`, rules 9 to 11, worker routing errors), `PartialEq` gets a build task with a per type trait table, the gate's verdicts are spelled out (release tags only, reachable from HEAD, a bump of exactly one), and the integer cap gap is recorded. Updated again the same day: `PartialEq` now comes from a per type `with_patch`, because typify 0.11's replacement setting cannot carry the trait table.
 
 ## Summary
 
@@ -21,7 +21,7 @@ Reasoning, options weighed, and the current state sample: see [rationale.md](rat
 - As the operator of a deployment, I want a till that has not updated yet to keep syncing after the server updates.
 
 **Acceptance criteria**:
-- **AC-1**: Every schema registered in the contracts registry (`packages/core/src/contracts/`) is emitted to `packages/core/generated/contracts.schema.json` as one JSON Schema draft 07 document with sorted `definitions` (refs are `#/definitions/<Id>`), with no `allOf` left anywhere. Two runs in a row produce byte identical files.
+- **AC-1**: Every schema registered in the contracts registry (`packages/core/src/contracts/`) is emitted to `packages/contracts-schema/generated/contracts.schema.json` (with every module's contracts, spec 0004) as one JSON Schema draft 07 document with sorted `definitions` (refs are `#/definitions/<Id>`), with no `allOf` left anywhere. Two runs in a row produce byte identical files.
 - **AC-2**: `pnpm types:gen` writes `crates/pos-types/src/generated.rs` from that file. The output is rustfmt clean, passes `clippy -D warnings`, and is byte identical across runs.
 - **AC-3**: Renaming, removing or retyping a contract field in Zod without regenerating fails the CI drift check. After regenerating, any Rust code that still uses the old field fails `cargo build`.
 - **AC-4**: `Money` accepts integers from −(2^53 − 1) to 2^53 − 1 on both sides and rejects fractions, out of range values and strings. Rust `checked_add`, `checked_sub` and `checked_neg` return an error past that range. `NonNegativeMoney` rejects negatives on both sides. Rust's `i64` rejects `1.0` and `1e3`, while JavaScript reads them as integers. That is a known divergence where Rust is stricter, and it is kept out of valid fixtures. The emit step fails if any contract contains a non integer number (`type: number`), so no float can reach money or anything else on the wire.
@@ -34,7 +34,7 @@ Reasoning, options weighed, and the current state sample: see [rationale.md](rat
 - **AC-11**: `POST /v1/run/{job_type}` parses the first NDJSON line as `JobHeader`. A malformed header (including an empty body, a first line over 1 MiB, or a path `job_type` that fails `^[a-z][a-z0-9_]*$`) returns 400 with `{ "error": { "code": "invalid_job_header", ... } }`. A leading BOM and a trailing CR are tolerated, a header whose `jobType` differs from the path returns 400 `job_type_mismatch`, and an unknown job type returns 404 `unknown_job_type`. Every error body is built from the generated `ErrorResponse` type, including 404 `not_found` for an unknown path and 405 `method_not_allowed` for a wrong method. Error messages are cut to 512 bytes, so a message that quotes the caller's input stays small.
 - **AC-12**: The `app_info` Tauri command returns the generated `AppInfo`. The webview calls it only through the typed `callCommand('app_info')` wrapper, which parses the result with Zod. An oxlint rule bans importing `invoke` from `@tauri-apps/api/core` anywhere else. A Rust test fails if the till's registered command names differ from the contract's command list.
 - **AC-13**: `pnpm check:contracts` compares the sync contracts (with every type they reach) and the OpenAPI operations tagged `till` against the newest release tag reachable from HEAD (see *Compatibility rules*). With no release tag it reports against the merge base with `main` and passes. With a release tag it fails on any breaking change, unless `PROTOCOL_VERSION` is exactly one higher than at the baseline; in that case it passes, but prints a loud warning listing every breaking change. A protocol lower than the baseline's, or more than one higher, fails. A git failure (not a repository, missing history, an unresolvable ref) fails the gate rather than passing it.
-- **AC-14**: A commit that touches `packages/core/src/contracts/**` or `crates/pos-types/**` regenerates both generated files and stages them through lefthook. CI regenerates both and fails on any diff.
+- **AC-14**: A commit that touches any path in lefthook's `types-gen` glob (core contracts, values and system, `packages/contracts-schema`, each module's `src/domain`, `crates/pos-types`, the codegen) regenerates both generated files and stages them through lefthook. CI regenerates both and fails on any diff.
 - **AC-15**: The `SyncEnvelope` contract (`protocolVersion`, `tillId`, `sentAt`) passes its fixtures on both sides. The schema types `protocolVersion` as an integer ≥ 1, never as a literal, so a server can accept N and N−1. Senders fill it from `PROTOCOL_VERSION`, which starts at 1, is defined once in core, and is emitted into Rust as a generated `u64` constant.
 - **AC-16**: The emit step fails on a property name that is not camelCase, on an enum value that is not lowercase snake_case, on a discriminated union whose tag is not `type`, on any `null` type (`nullable` or `nullish`), and on an inline enum, union or object that Rust must name but that has no `title`.
 
@@ -52,9 +52,10 @@ Zod schemas in a contracts registry in `packages/core` define every type that cr
 
 ```
 packages/core/src/contracts/**   (Zod, registered with contract(...))
-        │  pnpm --filter @stackpos/core contracts:emit   (z.toJSONSchema + contract rules + prettier)
+packages/modules/<key>/src/domain (module contracts, spec 0004)
+        │  pnpm --filter @stackpos/contracts-schema contracts:emit   (z.toJSONSchema + contract rules + prettier)
         ▼
-packages/core/generated/contracts.schema.json            (committed)
+packages/contracts-schema/generated/contracts.schema.json (committed)
         │  cargo run -p pos-types-codegen                 (typify + x-rust replacements + open enums + fixture dispatch)
         ▼
 crates/pos-types/src/generated.rs                        (committed, rustfmt'd by the codegen)
@@ -69,7 +70,7 @@ packages/core/fixtures/contracts/<Id>/{valid,invalid,tolerated}/*.json
         └── cargo test -p pos-types     (serde parses them and round trips them)
 ```
 
-`pnpm types:gen` (root script) runs the whole chain: core build, `contracts:emit`, then the codegen, which formats its own output with rustfmt.
+`pnpm types:gen` (root script) runs the whole chain: the core and module builds, `contracts:emit` in `packages/contracts-schema`, then the codegen, which formats its own output with rustfmt.
 
 ### Wire format rules (every contract)
 
@@ -229,9 +230,9 @@ A small binary used only in development. It never ships and nothing depends on i
 - **Output**: a `// @generated by pos-types-codegen, do not edit` banner plus `#![allow(clippy::all, clippy::pedantic)]` scoped to the generated module. The codegen formats each file itself by piping it through `rustfmt --edition 2024`, run from the workspace root so the project's `rustfmt.toml` is the one formatting authority. A file is rewritten only when its content changed, so cargo does not rebuild on an identical write.
 - **Self tests**: `crates/pos-types-codegen/tests/` runs the codegen on an inline schema that holds an open enum, a tagged union and an `x-rust` replacement, and checks the generated text. Compiling and round tripping that output in a scratch crate is a follow-up; until then the `open_enum!` macro test in `pos-types` covers the Rust half of AC-9.
 
-### The emit step (`packages/core/src/contracts/emit.ts`, run by `scripts/emit-contracts.mjs`)
+### The emit step (`packages/core/src/contracts/emit.ts`, run by `packages/contracts-schema`)
 
-The logic lives in `src/contracts/emit.ts` (`buildSchema(registry)` and `checkRules(document)`), so Vitest can test it directly. The thin `scripts/emit-contracts.mjs` imports `dist/contracts/index.js` (the build runs first, so every contract has registered itself), calls `buildSchema`, writes the file and runs Prettier on it.
+The logic lives in `src/contracts/emit.ts` (`buildSchema(registry)` and `checkRules(document)`), so Vitest can test it directly. Core exports them as `@stackpos/core/emit`. The private workspace `packages/contracts-schema` runs them: `scripts/emit.mjs` imports `@stackpos/core` and every module's `./domain` from `dist` (the builds run first, so every contract has registered itself), and `emitContracts` in `src/emit-contracts.mjs` calls `buildSchema`, runs Prettier, and writes the file only when it changed. Core itself no longer has `contracts:emit` or `dev:contracts` scripts; it only exports `./emit`.
 
 `buildSchema` calls `z.toJSONSchema(contracts, { target: 'draft-7', io: 'input', unrepresentable: 'throw' })`. It then post processes the result:
 - It loops over the registry and sets `x-boundary`, `x-open-enum` and `x-rust` on each definition by id, deleting any bare `boundary`, `open` and `rust` keys that Zod copied from the metadata.
@@ -332,7 +333,7 @@ The gate guards contracts that cross versions: `x-boundary: sync`, and OpenAPI o
 | What | Where |
 |---|---|
 | Contract rules (casing, integers only, no null, tag name, no strict objects) | The emit script throws (AC-16), and it runs inside `types:gen`, lefthook and CI |
-| TS and Rust in step | CI step "Contracts drift check": `pnpm types:gen && git diff --exit-code packages/core/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs` |
+| TS and Rust in step | CI step "Contracts drift check": `pnpm types:gen && git diff --exit-code packages/contracts-schema/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs` |
 | Rust uses the new shape | `cargo build` / `clippy` on worker and till against the regenerated `generated.rs` |
 | Value objects agree | Fixture suites in Vitest (`packages/core/src/contracts/fixtures.spec.ts`) and `cargo test -p pos-types` (`tests/fixtures.rs`) |
 | N−1 compatibility | CI step "Contract compatibility" (`pnpm check:contracts`) |
@@ -344,11 +345,11 @@ The gate guards contracts that cross versions: `x-boundary: sync`, and OpenAPI o
 
 ### Turbo, lefthook and dev
 
-- `@stackpos/core` gets `contracts:emit` (`node scripts/emit-contracts.mjs`), and Turbo runs it after `build` with `outputs: ["generated/**"]`.
-- `crates/pos-types/package.json` (shaped like the worker's) gets `gen`, which runs `cargo run -q -p pos-types-codegen` (the codegen formats its own output). In Turbo, `pos-types#gen` depends on `@stackpos/core#contracts:emit`, with `inputs: ["../../packages/core/generated/**", "../pos-types-codegen/src/**", "../pos-types-codegen/Cargo.toml"]` and `outputs: ["src/generated.rs", "src/open.rs", "tests/support/generated_dispatch.rs"]`, so a cache hit never restores a stale file. `worker#build`, `worker#typecheck`, `worker#test` and the `pos-desktop` Rust tasks depend on `pos-types#gen`.
+- `@stackpos/contracts-schema` has `contracts:emit` (`node scripts/emit.mjs`), and Turbo runs it after `^build` with `outputs: ["generated/**"]`.
+- `crates/pos-types/package.json` (shaped like the worker's) gets `gen`, which runs `cargo run -q -p pos-types-codegen` (the codegen formats its own output). In Turbo, `pos-types#gen` depends on `@stackpos/contracts-schema#contracts:emit`, with `inputs: ["../../packages/contracts-schema/generated/**", "../pos-types-codegen/src/**", "../pos-types-codegen/Cargo.toml", "../../rustfmt.toml"]` and `outputs: ["src/generated.rs", "src/open.rs", "tests/support/generated_dispatch.rs"]`, so a cache hit never restores a stale file. `worker#build`, `worker#typecheck`, `worker#test` and the `pos-desktop` Rust tasks depend on `pos-types#gen`.
 - Root `types:gen` is `turbo run gen --filter=pos-types`.
-- lefthook: drop the top level `parallel: true`. The first job is `types-gen`, gated by the glob `{packages/core/src/contracts/**,packages/core/src/values/**,packages/core/src/system/**,packages/core/scripts/**,crates/pos-types/**,crates/pos-types-codegen/**}`. It runs `pnpm types:gen && git add packages/core/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs`. After it comes one `group: { parallel: true, jobs: [...] }` holding the existing prettier, oxlint, rustfmt and typecheck jobs. A comment notes that generation reads the working tree, so a partially staged contract (`git add -p`) regenerates from the unstaged version too.
-- `pnpm dev`: core gets a persistent `dev:contracts` task, `node scripts/types-gen-watch.mjs`. It watches `dist/contracts` and `dist/values` with `fs.watch`, debounces for 300 ms, then runs emit and codegen. Since unchanged files are not rewritten, nothing downstream rebuilds needlessly. The worker's `dev:worker` `cargo watch` gains `-w ../pos-types/src` so it picks up the new `generated.rs`.
+- lefthook: drop the top level `parallel: true`. The first job is `types-gen`, gated by the glob `{packages/core/src/contracts/**,packages/core/src/values/**,packages/core/src/system/**,packages/contracts-schema/**,packages/modules/*/src/domain/**,crates/pos-types/**,crates/pos-types-codegen/**}`. It runs `pnpm types:gen && git add packages/contracts-schema/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs`. After it comes one `group: { parallel: true, jobs: [...] }` holding the existing prettier, oxlint, rustfmt and typecheck jobs. A comment notes that generation reads the working tree, so a partially staged contract (`git add -p`) regenerates from the unstaged version too.
+- `pnpm dev`: `packages/contracts-schema` has a persistent `dev:contracts` task, `node scripts/types-gen-watch.mjs`. It watches core's `dist/contracts` and `dist/values` plus each module's `dist/domain` with `fs.watch`, debounces for 300 ms, then runs emit and codegen. Since unchanged files are not rewritten, nothing downstream rebuilds needlessly. The worker's `dev:worker` `cargo watch` gains `-w ../pos-types/src` so it picks up the new `generated.rs`.
 
 ### Replaces
 
@@ -459,7 +460,7 @@ Tracer Bullet: first prove one real type crossing end to end (Zod → JSON Schem
 
 **Milestone 1: thin thread (worker health end to end)**
 1. Add `packages/core/src/contracts/registry.ts` (`contracts`, `contract()`), `contracts/index.ts`, and `workerHealthSchema` in `contracts/worker/health.ts`. Satisfies **AC-1**, **AC-10**.
-2. Write `src/contracts/emit.ts` (`buildSchema`: `toJSONSchema`, the metadata post process, `allOf` unwrapping, the draft 07 `definitions` document with sorted keys) and the thin `scripts/emit-contracts.mjs` with the Prettier pass and the `contracts:emit` script. Commit `generated/contracts.schema.json`. Satisfies **AC-1**.
+2. Write `src/contracts/emit.ts` (`buildSchema`: `toJSONSchema`, the metadata post process, `allOf` unwrapping, the draft 07 `definitions` document with sorted keys) and the thin `scripts/emit-contracts.mjs` with the Prettier pass and the `contracts:emit` script. Commit `generated/contracts.schema.json`. Satisfies **AC-1**. (Spec 0004 later moved this entry and the schema to `packages/contracts-schema`: `scripts/emit.mjs` and `src/emit-contracts.mjs` do this job now.)
 3. Create `crates/pos-types` (lib, `generated.rs`, boundary re-export modules) and `crates/pos-types-codegen` (typify, rustfmt on the output, write only when the content changed), and add both to the Cargo workspace. Add `crates/pos-types/package.json` with `gen`, plus the root `types:gen`. Satisfies **AC-2**.
 4. Switch the worker's `healthz` to `pos_types::worker::WorkerHealth` and Nest's `WorkerClient` to core's `workerHealthSchema`. Delete both hand written copies. Satisfies **AC-10**.
 5. Add the CI "Contracts drift check" step and the Turbo wiring (`pos-types#gen` with its inputs and outputs, before the worker tasks). Satisfies **AC-3**, **AC-14**.
@@ -479,7 +480,7 @@ Tracer Bullet: first prove one real type crossing end to end (Zod → JSON Schem
 
 **Milestone 4: compatibility gate and developer flow**
 15. Write `scripts/check-contract-compat.mjs` with the rule table, the baseline lookup, report only mode and the version bump override. Give it `node:test` tests over pairs of schema files (`pnpm test:scripts`; the script sits outside any package, so no Vitest setup), and add the CI step with `fetch-depth: 0`. Satisfies **AC-13**.
-16. Restructure lefthook (`types-gen` first, then the parallel group), add the core `dev:contracts` watch task, and add `-w ../pos-types/src` to the worker's `dev:worker`. Satisfies **AC-14**.
+16. Restructure lefthook (`types-gen` first, then the parallel group), add the core `dev:contracts` watch task (now in `packages/contracts-schema`, spec 0004), and add `-w ../pos-types/src` to the worker's `dev:worker`. Satisfies **AC-14**.
 17. Run all of it locally: `pnpm types:gen`, `pnpm check:contracts`, `pnpm check:rust`, `pnpm test` and `pnpm lint`. Satisfies **AC-1** to **AC-16**.
 
 **Milestone 5: fixes from verify and review**
@@ -518,4 +519,6 @@ Tracer Bullet: first prove one real type crossing end to end (Zod → JSON Schem
 - [ ] Not now, later: no Agent Skill or MCP server search was run for typify or the codegen setup. If you want one later, a skill would teach typify's settings and limits.
 - [ ] Before feature 9 adds its first count or sequence field: add a `SafeCount` value object (an integer from 0 to 2^53 − 1, checked on both sides, `x-rust: crate::SafeCount`), move new unbounded integer fields onto it, and tighten rule 9 so an unbounded integer outside a value object fails. Decide then whether `protocolVersion` moves too.
 - [ ] From the fresh model review (`docs/reviews/2026-12-21-feat-shared-types-ts-rust.md`), not decided yet: a timeout on reading the worker header line (duration and status code to choose), widening the oxlint `invoke` ban to the whole `@tauri-apps/api` module and `__TAURI_INTERNALS__`, compiling the codegen's output in its self tests, and replacing Zod's `_idmap` with a map kept by `contract()`.
+- [ ] When the first module contract lands (feature 7 or 8): its fixtures live at `packages/modules/<key>/fixtures/contracts/<Id>/{valid,invalid,tolerated}/`, a `packages/contracts-schema` test fails when a module contract has no valid fixture (core's fixture test cannot import modules), and `crates/pos-types/tests/fixtures.rs` reads both the core and the module fixture roots.
+- [ ] The N−1 gate reads `packages/contracts-schema/generated/contracts.schema.json`. No release tag has that file yet, so it counts as empty and the gate compares nothing until the first release tag after spec 0004 exists.
 - [ ] `/sync` after the build: add `crates/pos-types` (and the codegen) to the root `AGENTS.md` context files, the `types:gen` and `check:contracts` commands, and the wire format rules to `packages/core/AGENTS.md`.
