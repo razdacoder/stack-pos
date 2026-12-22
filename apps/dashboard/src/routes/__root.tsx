@@ -1,6 +1,7 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { getEnabledModules } from '../module-host/enabled';
+import { enabledModuleKeys } from '../module-host/enabled';
+import { getModules } from '../module-host/modules-api';
 import { ModuleNav } from '../module-host/ModuleNav';
 import appCss from '../styles.css?url';
 
@@ -13,7 +14,8 @@ export const Route = createRootRoute({
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
-  loader: () => getEnabledModules().catch(() => [] as string[]),
+  // Business wide until the dashboard has branch selection (features 10 and 14).
+  loader: async () => enabledModuleKeys(await getModules().catch(() => null), null),
   component: RootComponent,
 });
 

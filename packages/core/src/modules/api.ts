@@ -5,8 +5,14 @@ import { z } from 'zod';
  * plain objects here; each module's own schema checks them on the server.
  */
 
-/** Settings as sent or stored: a flat object of values. */
-export const settingsObjectSchema = z.record(z.string(), z.unknown());
+const settingPrimitive = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+
+/**
+ * Settings as sent or stored: a flat object (spec 0004, settings rules), each value a JSON primitive
+ * or an array of primitives. Not recursive, so it emits plain OpenAPI and crosses server functions.
+ */
+export const settingsObjectSchema = z.record(z.string(), z.union([settingPrimitive, z.array(settingPrimitive)]));
+export type JsonSettings = z.infer<typeof settingsObjectSchema>;
 
 /** `PUT /api/v1/modules/:key` and the branch variant: both fields optional. */
 export const moduleUpdateSchema = z.object({

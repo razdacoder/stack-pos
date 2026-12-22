@@ -3,9 +3,10 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   branchIdSchema,
-  isPlainObject,
+  settingsObjectSchema,
   moduleErrorCodes,
   storedSettingsSchema,
+  type JsonSettings,
   type ModuleDefinition,
   type ModulesResponse,
   type ModuleUpdate,
@@ -34,8 +35,10 @@ function issuesOf(error: z.ZodError) {
   return { issues: error.issues.map((i) => ({ path: i.path.map(String), message: i.message })) };
 }
 
-function settingsOf(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? value : {};
+/** Settings as JSON for the API view; anything else (never written by this API) reads as `{}`. */
+function settingsOf(value: unknown): JsonSettings {
+  const parsed = settingsObjectSchema.safeParse(value);
+  return parsed.success ? parsed.data : {};
 }
 
 /**
@@ -220,7 +223,7 @@ export class ModuleSettingsService {
       primary,
       enabled: primary || (business?.enabled ?? false),
       loaded: this.state.bootLoaded().includes(definition.key),
-      settings: state.effectiveSettings(definition, null),
+      settings: settingsOf(state.effectiveSettings(definition, null)),
       branches: own
         .filter((r): r is typeof r & { branchId: string } => r.branchId !== null)
         .map((r) => ({ branchId: r.branchId, enabled: r.enabled, settings: settingsOf(r.settings) })),

@@ -1,5 +1,6 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router';
-import { getEnabledModules } from '../module-host/enabled';
+import { enabledModuleKeys } from '../module-host/enabled';
+import { getModules } from '../module-host/modules-api';
 import { moduleKeyOf } from '../module-host/modules';
 import { ModuleOff } from '../module-host/ModuleOff';
 
@@ -7,7 +8,7 @@ import { ModuleOff } from '../module-host/ModuleOff';
 export const Route = createFileRoute('/_modules')({
   beforeLoad: async ({ location }) => {
     const moduleKey = moduleKeyOf(location.pathname);
-    const enabled = await getEnabledModules().catch(() => [] as string[]);
+    const enabled = enabledModuleKeys(await getModules().catch(() => null), null);
     return { moduleKey, moduleOn: enabled.includes(moduleKey) };
   },
   component: ModulesLayout,

@@ -12,6 +12,11 @@ export function ModuleNav({ enabled }: { enabled: readonly string[] }) {
             Status
           </Link>
         </li>
+        <li>
+          <Link to="/settings/modules" className="font-medium hover:underline" activeProps={{ 'aria-current': 'page' }}>
+            Modules
+          </Link>
+        </li>
         {items.map((item) => (
           <li key={item.to}>
             <a href={item.to} className="font-medium hover:underline">

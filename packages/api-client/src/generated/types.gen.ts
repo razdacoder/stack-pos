@@ -23,13 +23,13 @@ export type ModulesControllerListV1Responses = {
             enabled: boolean;
             loaded: boolean;
             settings: {
-                [key: string]: unknown;
+                [key: string]: string | number | boolean | null | Array<string | number | boolean | null>;
             };
             branches: Array<{
                 branchId: string;
                 enabled: boolean;
                 settings: {
-                    [key: string]: unknown;
+                    [key: string]: string | number | boolean | null | Array<string | number | boolean | null>;
                 };
             }>;
         }>;
@@ -44,7 +44,7 @@ export type ModulesControllerUpdateBusinessV1Data = {
     body: {
         enabled?: boolean;
         settings?: {
-            [key: string]: unknown;
+            [key: string]: string | number | boolean | null | Array<string | number | boolean | null>;
         };
     };
     path: {
@@ -66,13 +66,13 @@ export type ModulesControllerUpdateBusinessV1Responses = {
             enabled: boolean;
             loaded: boolean;
             settings: {
-                [key: string]: unknown;
+                [key: string]: string | number | boolean | null | Array<string | number | boolean | null>;
             };
             branches: Array<{
                 branchId: string;
                 enabled: boolean;
                 settings: {
-                    [key: string]: unknown;
+                    [key: string]: string | number | boolean | null | Array<string | number | boolean | null>;
                 };
             }>;
         };
@@ -86,7 +86,7 @@ export type ModulesControllerUpdateBranchV1Data = {
     body: {
         enabled?: boolean;
         settings?: {
-            [key: string]: unknown;
+            [key: string]: string | number | boolean | null | Array<string | number | boolean | null>;
         };
     };
     path: {
@@ -109,13 +109,13 @@ export type ModulesControllerUpdateBranchV1Responses = {
             enabled: boolean;
             loaded: boolean;
             settings: {
-                [key: string]: unknown;
+                [key: string]: string | number | boolean | null | Array<string | number | boolean | null>;
             };
             branches: Array<{
                 branchId: string;
                 enabled: boolean;
                 settings: {
-                    [key: string]: unknown;
+                    [key: string]: string | number | boolean | null | Array<string | number | boolean | null>;
                 };
             }>;
         };

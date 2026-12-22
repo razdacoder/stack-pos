@@ -1,6 +1,8 @@
 import { Inject, Injectable, Logger, Module, type DynamicModule, type OnApplicationBootstrap } from '@nestjs/common';
 import { AppEventsListener } from './app-events.listener.js';
 import type { BootModules } from './boot.js';
+import { EventBus } from './event-bus.js';
+import { GuardRunner } from './guard-runner.js';
 import { ModuleBranchGuard } from './module-route.js';
 import { ModuleSettingsService } from './module-settings.service.js';
 import { ModuleStateService } from './module-state.service.js';
@@ -9,6 +11,7 @@ import { ProcessLifecycle } from './process-lifecycle.js';
 import { RestartService } from './restart.service.js';
 import { SystemController } from './system.controller.js';
 import { BOOT_MODULES } from './tokens.js';
+import { UnitOfWork } from './unit-of-work.js';
 
 /** Logs what boot loaded, once the app logger exists (spec 0004, boot step 5). */
 @Injectable()
@@ -65,8 +68,12 @@ export class ModuleSystemModule {
         ProcessLifecycle,
         AppEventsListener,
         ModuleBranchGuard,
+        EventBus,
+        UnitOfWork,
+        GuardRunner,
       ],
-      exports: [BOOT_MODULES, ModuleStateService, ProcessLifecycle, ModuleBranchGuard],
+      // EventBus stays private: events are emitted only through UnitOfWork, inside a transaction.
+      exports: [BOOT_MODULES, ModuleStateService, ProcessLifecycle, ModuleBranchGuard, UnitOfWork, GuardRunner],
     };
   }
 }
