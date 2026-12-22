@@ -11,11 +11,11 @@ const keys = readdirSync(path.join(root, 'packages/modules')).sort();
 
 const moduleBans = (key) => [
   {
-    group: ['@stackpos/module-*', `!@stackpos/module-${key}`, `!@stackpos/module-${key}/*`],
+    group: ['@stackpos/module-*', '@stackpos/module-*/**', `!@stackpos/module-${key}`, `!@stackpos/module-${key}/**`],
     message: 'Modules never import each other (spec 0004).',
   },
   {
-    group: ['@stackpos/db', '@stackpos/db/*'],
+    group: ['@stackpos/db', '@stackpos/db/**'],
     message: `Database code lives in apps/api/src/modules/${key} (spec 0004).`,
   },
 ];

@@ -75,7 +75,7 @@
             ],
             "patterns": [
               {
-                "group": ["@stackpos/db/*", "drizzle-orm/*", "postgres", "pg-*"],
+                "group": ["@stackpos/db/**", "drizzle-orm/**", "postgres", "postgres/**", "pg-*"],
                 "message": "The dashboard holds no data access (spec 0001 rule 2)."
               }
             ]
@@ -114,7 +114,7 @@
           {
             "patterns": [
               {
-                "group": ["@stackpos/module-*"],
+                "group": ["@stackpos/module-*", "@stackpos/module-*/**"],
                 "message": "Core never imports a module (spec 0004). Move shared logic into core without vertical words."
               }
             ]
@@ -130,11 +130,16 @@
           {
             "patterns": [
               {
-                "group": ["@stackpos/module-*", "!@stackpos/module-laundry", "!@stackpos/module-laundry/*"],
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-laundry",
+                  "!@stackpos/module-laundry/**"
+                ],
                 "message": "Modules never import each other (spec 0004)."
               },
               {
-                "group": ["@stackpos/db", "@stackpos/db/*"],
+                "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/laundry (spec 0004)."
               }
             ]
@@ -151,11 +156,16 @@
           {
             "patterns": [
               {
-                "group": ["@stackpos/module-*", "!@stackpos/module-laundry", "!@stackpos/module-laundry/*"],
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-laundry",
+                  "!@stackpos/module-laundry/**"
+                ],
                 "message": "Modules never import each other (spec 0004)."
               },
               {
-                "group": ["@stackpos/db", "@stackpos/db/*"],
+                "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/laundry (spec 0004)."
               },
               {
@@ -175,11 +185,16 @@
           {
             "patterns": [
               {
-                "group": ["@stackpos/module-*", "!@stackpos/module-restaurant", "!@stackpos/module-restaurant/*"],
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-restaurant",
+                  "!@stackpos/module-restaurant/**"
+                ],
                 "message": "Modules never import each other (spec 0004)."
               },
               {
-                "group": ["@stackpos/db", "@stackpos/db/*"],
+                "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/restaurant (spec 0004)."
               }
             ]
@@ -196,11 +211,16 @@
           {
             "patterns": [
               {
-                "group": ["@stackpos/module-*", "!@stackpos/module-restaurant", "!@stackpos/module-restaurant/*"],
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-restaurant",
+                  "!@stackpos/module-restaurant/**"
+                ],
                 "message": "Modules never import each other (spec 0004)."
               },
               {
-                "group": ["@stackpos/db", "@stackpos/db/*"],
+                "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/restaurant (spec 0004)."
               },
               {
@@ -220,11 +240,16 @@
           {
             "patterns": [
               {
-                "group": ["@stackpos/module-*", "!@stackpos/module-retail", "!@stackpos/module-retail/*"],
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-retail",
+                  "!@stackpos/module-retail/**"
+                ],
                 "message": "Modules never import each other (spec 0004)."
               },
               {
-                "group": ["@stackpos/db", "@stackpos/db/*"],
+                "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/retail (spec 0004)."
               }
             ]
@@ -241,11 +266,16 @@
           {
             "patterns": [
               {
-                "group": ["@stackpos/module-*", "!@stackpos/module-retail", "!@stackpos/module-retail/*"],
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-retail",
+                  "!@stackpos/module-retail/**"
+                ],
                 "message": "Modules never import each other (spec 0004)."
               },
               {
-                "group": ["@stackpos/db", "@stackpos/db/*"],
+                "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/retail (spec 0004)."
               },
               {
