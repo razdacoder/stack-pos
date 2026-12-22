@@ -43,8 +43,8 @@ spec [0003](../specs/0003-data-model/index.md) · code in `packages/db/src/schem
   - [x] Thin thread: new ID kinds, column helpers, first sale tables, convention triggers, migration 1, integration and schema sweep tests, drift check (AC-1 to AC-9, AC-11, AC-13, AC-17 to AC-19)
   - [x] Rest of the core: catalog extras, customers and credit ledger, shifts, stock ledger, sync conflicts, jobs, migration 2 and its tests (AC-5, AC-10, AC-12)
   - [x] Exports and type proofs: `pullColumns`, `personalDataColumns`, money and ID column type tests (AC-14 to AC-16)
-- [ ] Verify it: `/check verify data model`
-- [ ] Test it: `/test data model`
+- [x] Verify it: `/check verify data model`
+- [x] Test it: `/test data model`
 - [ ] Review it (fresh model): `/check review data model`
 - [ ] Document it: `/document data model`
 
