@@ -1,5 +1,6 @@
 // Spec 0003 conventions, swept from the live catalog so every later table (core or module) is checked too.
 import { inject } from 'vitest';
+import { personalDataColumns, pullColumns } from '@stackpos/db';
 import { cloneForWorker, query } from './support/test-database.js';
 
 /** Tables marked (p) in spec 0003: they carry row_version and feed till pulls. */
@@ -170,6 +171,7 @@ describe('schema conventions (sweep)', () => {
 
   it('gives exactly the pullable tables row_version, its index, the pullable touch_row and the delete guard (AC-6)', async () => {
     expect(tablesWith('row_version')).toEqual(PULLABLE_TABLES);
+    expect(Object.keys(pullColumns).toSorted()).toEqual(PULLABLE_TABLES);
     const problems: string[] = [];
     for (const table of PULLABLE_TABLES) {
       const column = columnsOf(table).find((c) => c.column_name === 'row_version');
@@ -224,5 +226,16 @@ describe('schema conventions (sweep)', () => {
       (fk) => !fk.deferrable || fk.deferred || fk.on_delete !== 'a' || fk.on_update !== 'a' || !fk.indexed,
     );
     expect(bad).toEqual([]);
+  });
+
+  it('keeps email and phone columns in customers and users only, and every personal data column exists (AC-15)', () => {
+    const stray = columns.filter(
+      (c) => ['email', 'phone', 'phone_e164'].includes(c.column_name) && !['customers', 'users'].includes(c.table_name),
+    );
+    expect(stray.map((c) => `${c.table_name}.${c.column_name}`)).toEqual([]);
+    const missing = personalDataColumns.filter(
+      ({ table, column }) => !columns.some((c) => c.table_name === table && c.column_name === column),
+    );
+    expect(missing).toEqual([]);
   });
 });
