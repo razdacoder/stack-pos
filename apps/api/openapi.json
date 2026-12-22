@@ -38,7 +38,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Health of the API, the database and the worker.",
+            "description": "Health of the API, the database and the worker, and the modules this process loaded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -110,6 +110,49 @@
                       ],
                       "additionalProperties": false
                     },
+                    "modules": {
+                      "type": "object",
+                      "properties": {
+                        "loaded": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "skippedUnknown": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "gateDenied": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "loadFailed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "restartRequired": {
+                          "type": "boolean"
+                        },
+                        "primaryUnknown": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "loaded",
+                        "skippedUnknown",
+                        "gateDenied",
+                        "loadFailed",
+                        "restartRequired"
+                      ],
+                      "additionalProperties": false
+                    },
                     "checkedAt": {
                       "type": "string",
                       "format": "date-time",
@@ -120,6 +163,7 @@
                     "api",
                     "database",
                     "worker",
+                    "modules",
                     "checkedAt"
                   ],
                   "additionalProperties": false
@@ -130,6 +174,20 @@
         },
         "tags": [
           "status"
+        ]
+      }
+    },
+    "/api/v1/retail/info": {
+      "get": {
+        "operationId": "RetailController_info_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The retail module is wired in."
+          }
+        },
+        "tags": [
+          "retail"
         ]
       }
     }

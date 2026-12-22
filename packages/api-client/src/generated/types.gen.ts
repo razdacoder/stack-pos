@@ -48,7 +48,7 @@ export type StatusControllerStatusV1Data = {
 
 export type StatusControllerStatusV1Responses = {
     /**
-     * Health of the API, the database and the worker.
+     * Health of the API, the database and the worker, and the modules this process loaded.
      */
     200: {
         api: {
@@ -66,8 +66,30 @@ export type StatusControllerStatusV1Responses = {
             version?: string;
             detail?: string;
         };
+        modules: {
+            loaded: Array<string>;
+            skippedUnknown: Array<string>;
+            gateDenied: Array<string>;
+            loadFailed: Array<string>;
+            restartRequired: boolean;
+            primaryUnknown?: string;
+        };
         checkedAt: string;
     };
 };
 
 export type StatusControllerStatusV1Response = StatusControllerStatusV1Responses[keyof StatusControllerStatusV1Responses];
+
+export type RetailControllerInfoV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/retail/info';
+};
+
+export type RetailControllerInfoV1Responses = {
+    /**
+     * The retail module is wired in.
+     */
+    200: unknown;
+};

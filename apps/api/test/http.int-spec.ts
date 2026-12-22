@@ -136,8 +136,8 @@ describe('api role on a database that is unreachable', () => {
   let app: NestFastifyApplication;
 
   beforeAll(async () => {
-    // migrate: false so boot does not need the database; readiness must then report it.
-    app = await bootApp(testEnv({ DATABASE_URL: 'postgres://nobody@127.0.0.1:9/none' }), { migrate: false });
+    // No database at boot (core only); readiness must then report it.
+    app = await bootApp(testEnv({ DATABASE_URL: 'postgres://nobody@127.0.0.1:9/none' }), { source: { kind: 'none' } });
   });
   afterAll(async () => app?.close());
 

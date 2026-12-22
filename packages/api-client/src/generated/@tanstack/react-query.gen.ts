@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { healthControllerHealthz, healthControllerReadyz, type Options, statusControllerStatusV1 } from '../sdk.gen.js';
-import type { HealthControllerHealthzData, HealthControllerReadyzData, StatusControllerStatusV1Data, StatusControllerStatusV1Response } from '../types.gen.js';
+import { healthControllerHealthz, healthControllerReadyz, type Options, retailControllerInfoV1, statusControllerStatusV1 } from '../sdk.gen.js';
+import type { HealthControllerHealthzData, HealthControllerReadyzData, RetailControllerInfoV1Data, StatusControllerStatusV1Data, StatusControllerStatusV1Response } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -82,4 +82,19 @@ export const statusControllerStatusV1Options = (options?: Options<StatusControll
         return data;
     },
     queryKey: statusControllerStatusV1QueryKey(options)
+});
+
+export const retailControllerInfoV1QueryKey = (options?: Options<RetailControllerInfoV1Data>) => createQueryKey('retailControllerInfoV1', options);
+
+export const retailControllerInfoV1Options = (options?: Options<RetailControllerInfoV1Data>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof retailControllerInfoV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await retailControllerInfoV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: retailControllerInfoV1QueryKey(options)
 });

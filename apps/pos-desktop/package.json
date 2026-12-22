@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@stackpos/core": "workspace:*",
+    "@stackpos/module-retail": "workspace:*",
     "@tauri-apps/api": "2.13.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

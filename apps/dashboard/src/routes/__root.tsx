@@ -1,5 +1,7 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { getEnabledModules } from '../module-host/enabled';
+import { ModuleNav } from '../module-host/ModuleNav';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
@@ -11,12 +13,15 @@ export const Route = createRootRoute({
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
+  loader: () => getEnabledModules().catch(() => [] as string[]),
   component: RootComponent,
 });
 
 function RootComponent() {
+  const enabled = Route.useLoaderData();
   return (
     <RootDocument>
+      <ModuleNav enabled={enabled} />
       <Outlet />
     </RootDocument>
   );

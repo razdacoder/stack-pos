@@ -35,6 +35,11 @@ pre-commit:
             run: cargo fmt --all
             stage_fixed: true
 
+          # Core boundary (spec 0004): package graph, import rules and vertical words in core areas.
+          - name: boundaries
+            glob: '*.{ts,tsx,mts,mjs,js,rs,json}'
+            run: pnpm check:boundaries
+
           # Typecheck only the workspaces touched since the last commit (worker typecheck is clippy).
           - name: typecheck
             glob: '*.{ts,tsx,rs}'

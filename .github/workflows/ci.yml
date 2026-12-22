@@ -107,8 +107,11 @@ jobs:
           git diff --exit-code -- apps/api/openapi.json packages/api-client/src/generated \
             || { echo "::error::openapi.json or the generated client is stale. Run pnpm openapi and commit the result."; exit 1; }
 
-      - name: Script tests (contract compatibility rules)
+      - name: Script tests (contract compatibility and boundary rules)
         run: pnpm test:scripts
+
+      - name: Core boundary (spec 0004)
+        run: pnpm check:boundaries
 
       - name: Contract compatibility, N−1 (spec 0002)
         run: pnpm check:contracts

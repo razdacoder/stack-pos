@@ -2,7 +2,11 @@
 //! the outbox and hardware, reached only through typed commands (spec 0001 rule 4).
 //! Command args and results are generated contracts from `pos-types` (spec 0002).
 
-use pos_types::tauri::AppInfo;
+use pos_types::tauri::{AppInfo, ModuleState};
+
+// Feature 9 (the till store) is the first caller of the module seam.
+#[allow(dead_code)]
+mod modules;
 
 #[tauri::command]
 fn app_info() -> AppInfo {
@@ -10,6 +14,17 @@ fn app_info() -> AppInfo {
         version: env!("CARGO_PKG_VERSION").to_owned(),
         os: std::env::consts::OS.to_owned(),
         arch: std::env::consts::ARCH.to_owned(),
+    }
+}
+
+/// The `business` and `module_settings` rows this till holds; the webview resolves which modules
+/// run (spec 0004). Empty until feature 9 builds the till store, so the till runs core only.
+#[tauri::command]
+fn module_state() -> ModuleState {
+    ModuleState {
+        primary_module: None,
+        branch_id: None,
+        rows: Vec::new(),
     }
 }
 
@@ -27,7 +42,7 @@ macro_rules! commands {
     };
 }
 
-commands!(app_info);
+commands!(app_info, module_state);
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

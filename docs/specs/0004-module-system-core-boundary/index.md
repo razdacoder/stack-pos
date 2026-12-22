@@ -1,7 +1,7 @@
 # 0004. Module system and core boundary
 
 **Date**: 2026-12-22
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

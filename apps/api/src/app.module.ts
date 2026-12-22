@@ -4,21 +4,19 @@ import { EnvModule } from './config/env.module.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import type { BootModules } from './module-system/boot.js';
+import { ModuleSystemModule } from './module-system/module-system.module.js';
 import { StatusModule } from './status/status.module.js';
-
-export interface AppModuleOptions {
-  /** Override the role default (api migrates, jobs never does). `openapi:emit` turns it off. */
-  migrate?: boolean;
-}
 
 /**
  * One Nest image, two roles (spec 0001, Process roles):
- * - `api`: REST under /api/v1, migrations on boot, status page.
+ * - `api`: REST under /api/v1, status page.
  * - `jobs`: job runner and scheduler (features 21+), health endpoints only.
+ * Both wire in core plus the modules the boot step loaded (spec 0004).
  */
 @Module({})
 export class AppModule {
-  static forRole(env: Env, options: AppModuleOptions = {}): DynamicModule {
+  static forRole(env: Env, boot: BootModules): DynamicModule {
     const isApi = env.APP_ROLE === 'api';
     return {
       module: AppModule,
@@ -34,7 +32,8 @@ export class AppModule {
               env.NODE_ENV === 'development' ? { target: 'pino-pretty', options: { singleLine: true } } : undefined,
           },
         }),
-        DatabaseModule.forRoot({ migrate: options.migrate ?? isApi }),
+        DatabaseModule.forRoot(),
+        ModuleSystemModule.forRoot(boot),
         HealthModule,
         ...(isApi ? [StatusModule] : []),
       ],

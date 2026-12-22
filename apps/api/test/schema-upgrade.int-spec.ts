@@ -51,7 +51,7 @@ describe('upgrading a database with sales to migration 3', () => {
     await query(
       url,
       `INSERT INTO business (name, primary_module, currency_code, currency_minor_unit_digits, timezone)
-       VALUES ('Shop', 'retail', 'NGN', 2, 'Africa/Lagos')`,
+       VALUES ('Shop', 'core', 'NGN', 2, 'Africa/Lagos')`,
     );
     const branch = await query<{ id: string }>(
       url,

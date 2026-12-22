@@ -105,6 +105,67 @@
       "rules": {
         "no-restricted-imports": "off"
       }
+    },
+    {
+      "files": ["packages/core/**", "packages/db/**", "packages/api-client/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@stackpos/module-*"],
+                "message": "Core never imports a module (spec 0004). Move shared logic into core without vertical words."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/modules/retail/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@stackpos/module-*", "!@stackpos/module-retail", "!@stackpos/module-retail/*"],
+                "message": "Modules never import each other (spec 0004)."
+              },
+              {
+                "group": ["@stackpos/db", "@stackpos/db/*"],
+                "message": "Database code lives in apps/api/src/modules/retail (spec 0004)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/modules/retail/src/domain/**"],
+      "excludeFiles": ["packages/modules/retail/src/domain/**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@stackpos/module-*", "!@stackpos/module-retail", "!@stackpos/module-retail/*"],
+                "message": "Modules never import each other (spec 0004)."
+              },
+              {
+                "group": ["@stackpos/db", "@stackpos/db/*"],
+                "message": "Database code lives in apps/api/src/modules/retail (spec 0004)."
+              },
+              {
+                "group": ["react", "react/*", "@tauri-apps/*", "node:*"],
+                "message": "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004)."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

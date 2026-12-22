@@ -24,13 +24,15 @@
     "format:check": "prettier --check . && cargo fmt --all --check",
     "check:rust": "cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
     "check:worker-no-db": "node scripts/check-worker-no-db.mjs",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "check:boundaries": "node scripts/check-boundaries.mjs"
   },
   "devDependencies": {
     "lefthook": "2.3.3",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",
-    "turbo": "2.11.17"
+    "turbo": "2.11.17",
+    "typescript": "6.0.3"
   }
 }

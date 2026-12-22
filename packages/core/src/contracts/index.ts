@@ -13,4 +13,5 @@ export * from './worker/job-header.js';
 export * from './sync/protocol.js';
 export * from './sync/envelope.js';
 export * from './tauri/app-info.js';
+export * from './tauri/module-state.js';
 export * from './tauri/commands.js';

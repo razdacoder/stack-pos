@@ -5,11 +5,21 @@ import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
 import { buildOpenApiDocument, configureApp } from './bootstrap.js';
 import { loadEnv, portFor } from './config/env.js';
+import { BootError, bootSourceFor, prepareModules } from './module-system/boot.js';
+import { serverModules } from './modules/registry.js';
 
 const env = loadEnv();
 
+// Spec 0004 boot step: migrations (api) or waiting for them (jobs), then the module state.
+const boot = await prepareModules(env, { registry: serverModules, source: bootSourceFor(env) }).catch(
+  (error: unknown) => {
+    console.error(error instanceof BootError ? error.message : error);
+    process.exit(1);
+  },
+);
+
 const app = await NestFactory.create<NestFastifyApplication>(
-  AppModule.forRole(env),
+  AppModule.forRole(env, boot),
   // trustProxy: the real client IP reaches logs and rate limits behind Caddy.
   new FastifyAdapter({ trustProxy: true }),
   { bufferLogs: true },
