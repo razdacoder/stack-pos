@@ -34,6 +34,7 @@ cargo clippy -p pos-types -p pos-types-codegen --all-targets -- -D warnings
 - Rust is never the source for a shape. A new value object is written on both sides, registered with an `x-rust` path, and covered by fixtures.
 - Every generated type derives `PartialEq` through a per type typify patch; the codegen fails if one does not. Value objects must keep the traits `tests/derives.rs` asserts.
 - Consumers import from the boundary modules (`pos_types::worker`, `sync`, `tauri`, `common`, `value`).
+- A contract a module registers lands in `pos_types::modules::<key>` (spec 0004). The codegen reads `packages/contracts-schema/generated/contracts.schema.json`.
 
 ## Related specs
 

@@ -22,17 +22,19 @@ pnpm types:gen                          # after any contract change: emit the sc
 | File | Owns |
 |---|---|
 | `src/contracts/registry.ts` | The contracts registry (`contract()`); every type that crosses to Rust is registered here |
-| `src/contracts/emit.ts` | `buildSchema` and `checkRules` (the contract rules), run by `scripts/emit-contracts.mjs` |
+| `src/contracts/emit.ts` | `buildSchema` and `checkRules` (the contract rules), exported as `@stackpos/core/emit` and run by `packages/contracts-schema` |
 | `src/contracts/sync/protocol.ts` | `PROTOCOL_VERSION`, the one place the till sync protocol version lives |
 | `src/contracts/tauri/commands.ts` | `tauriCommands`, the commands the till webview may call |
 | `src/values/` | Value objects (`Money`, IDs, `Timestamp`, `Currency`, codes, `openEnum`) |
 | `fixtures/contracts/<Id>/{valid,invalid,tolerated}/` | Shared JSON fixtures both Vitest and `cargo test` run |
-| `generated/contracts.schema.json` | Emitted schema (generated, committed) |
+| `src/modules/` | The module contract (spec 0004): `defineModule`, `resolveModuleState`, `runGuards`, hook points, the module management API schemas |
+| `../contracts-schema/generated/contracts.schema.json` | Emitted schema (generated, committed); its emit entry moved to `packages/contracts-schema` |
 
 ## Conventions
 
 - Follows the root `## Rules`; this is where DDD value objects and domain rules live.
 - No I/O of any kind (no network, no database, no file system), and no vertical words (retail, laundry, restaurant).
+- Core never imports a module package. Words a module declares in its `stackpos.vocabulary` are banned here too; `pnpm check:boundaries` scans identifiers, strings and file names (not comments).
 - Money is integer minor units. Relative imports end in `.js`.
 - Consumers import from `dist/`, so rebuild (or run `pnpm dev`, which watches it) after a change.
 - Zod is the only source for any shape that crosses to Rust (spec 0002). Register it with `contract()`, give every inline enum, union or object `.meta({ title: "PascalName" })`, use camelCase properties, snake_case enum values, integers only (no `z.number()`), no `null`, and plain `z.object` (never strict or loose). The emit step fails on a broken rule.
@@ -42,5 +44,6 @@ pnpm types:gen                          # after any contract change: emit the sc
 ## Related specs
 
 - [0002 Shared types across TypeScript and Rust](../../docs/specs/0002-shared-types-ts-rust/index.md)
+- [0004 Module system and core boundary](../../docs/specs/0004-module-system-core-boundary/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
