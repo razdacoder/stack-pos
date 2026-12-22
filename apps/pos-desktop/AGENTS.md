@@ -13,7 +13,8 @@ Tauri 2.13, React 19, Vite 8, Tailwind CSS v4 (UI in `src/`); Rust in `src-tauri
 | File | Owns |
 |---|---|
 | `src/main.tsx`, `src/App.tsx` | UI entry |
-| `src-tauri/src/lib.rs` | Tauri builder and the typed commands the UI may call |
+| `src-tauri/src/lib.rs` | Tauri builder and the typed commands the UI may call (`commands!` list) |
+| `src/lib/commands.ts` | `callCommand`, the only place the webview calls `invoke()`; parses every result with its Zod contract |
 | `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | App config and permissions |
 
 ## Commands
@@ -29,6 +30,7 @@ cargo clippy -p pos-desktop --all-targets -- -D warnings
 
 - Follows the root `## Rules`.
 - The webview never opens SQLite; it calls typed Tauri commands (spec 0001 rule 4). Rust stores and sends but never reimplements prices, totals or allowed transitions.
+- A new command needs its contract in `packages/core` (`tauriCommands`) and a matching entry in the Rust `commands!` list; a test fails when they differ. oxlint bans importing `invoke` outside `src/lib/commands.ts`.
 - The SQLite key lives in the OS keychain, never in env or config.
 - Every request carries `X-Client-Version`; a 426 from the server means "update required" and the till keeps selling offline.
 
@@ -40,5 +42,6 @@ cargo clippy -p pos-desktop --all-targets -- -D warnings
 ## Related specs
 
 - [0001 Stack and runtime architecture](../../docs/specs/0001-stack-architecture/index.md)
+- [0002 Shared types across TypeScript and Rust](../../docs/specs/0002-shared-types-ts-rust/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
