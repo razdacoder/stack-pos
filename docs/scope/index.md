@@ -18,7 +18,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Shared types across TypeScript and Rust | Foundation | done |
-| 4 | Data model | Foundation | planned |
+| 4 | Data model | Foundation | in-progress |
 | 5 | Module system & core boundary | Foundation | planned |
 | 6 | Design system & UI foundation | Foundation | planned |
 | 7 | Pricing & totals engine | Slice 1 | planned |
