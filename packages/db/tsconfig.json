@@ -1,8 +1,8 @@
 {
   "extends": "@stackpos/config/tsconfig.lib.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist"
+    "noEmit": true,
+    "types": ["node", "vitest/globals"]
   },
-  "include": ["src"]
+  "include": ["src", "test", "vitest.config.ts", "drizzle.config.ts"]
 }

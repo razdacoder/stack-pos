@@ -22,6 +22,24 @@
       "type": "object",
       "x-boundary": "tauri"
     },
+    "BranchId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::BranchId"
+    },
+    "CashMovementId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::CashMovementId"
+    },
+    "CategoryId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::CategoryId"
+    },
     "Currency": {
       "properties": {
         "code": {
@@ -43,6 +61,18 @@
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::CurrencyCode"
+    },
+    "CustomerId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::CustomerId"
+    },
+    "DiscountId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::DiscountId"
     },
     "ErrorBody": {
       "properties": {
@@ -106,6 +136,18 @@
       "x-boundary": "worker",
       "x-rust": "crate::JobType"
     },
+    "ModifierGroupId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::ModifierGroupId"
+    },
+    "ModifierId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::ModifierId"
+    },
     "Money": {
       "maximum": 9007199254740991,
       "minimum": -9007199254740991,
@@ -119,6 +161,48 @@
       "type": "integer",
       "x-boundary": "value",
       "x-rust": "crate::NonNegativeMoney"
+    },
+    "OrderId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::OrderId"
+    },
+    "OrderItemId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::OrderItemId"
+    },
+    "PaymentId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::PaymentId"
+    },
+    "PaymentProviderId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::PaymentProviderId"
+    },
+    "ProductId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::ProductId"
+    },
+    "RoleId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::RoleId"
+    },
+    "ShiftId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::ShiftId"
     },
     "SyncEnvelope": {
       "properties": {
@@ -138,6 +222,18 @@
       "type": "object",
       "x-boundary": "sync"
     },
+    "SyncEventId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::SyncEventId"
+    },
+    "TaxRateId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::TaxRateId"
+    },
     "TillId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -150,6 +246,18 @@
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::Timestamp"
+    },
+    "UserId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::UserId"
+    },
+    "VariantId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::VariantId"
     },
     "WorkerHealth": {
       "properties": {

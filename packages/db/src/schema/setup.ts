@@ -1,0 +1,94 @@
+// Setup: the one business, its branches, tills and invoice counters (spec 0003, Setup).
+import type { BranchId, TillId } from '@stackpos/core';
+import { sql } from 'drizzle-orm';
+import { check, index, pgTable, primaryKey, smallint, text, unique } from 'drizzle-orm/pg-core';
+import {
+  archivedAt,
+  base,
+  counter,
+  createdAt,
+  fk,
+  flag,
+  pullableBase,
+  requiredText,
+  rowVersionIndex,
+  timestamptz,
+  updatedAt,
+  v7Check,
+} from './columns.js';
+
+/** The single business this deployment serves. One row only; currency locks after the first completed order. */
+export const business = pgTable(
+  'business',
+  {
+    ...pullableBase(),
+    singleton: flag('singleton', true),
+    name: requiredText('name'),
+    primaryModule: requiredText('primary_module'),
+    currencyCode: requiredText('currency_code'),
+    currencyMinorUnitDigits: smallint('currency_minor_unit_digits').notNull(),
+    currencyLockedAt: timestamptz('currency_locked_at'),
+    timezone: requiredText('timezone'),
+  },
+  (t) => [
+    v7Check('business', t.id),
+    rowVersionIndex('business', t.rowVersion),
+    unique('business_singleton_key').on(t.singleton),
+    check('business_singleton_check', sql`${t.singleton}`),
+    check('business_currency_code_check', sql`${t.currencyCode} ~ '^[A-Z]{3}$'`),
+    check('business_currency_minor_unit_digits_check', sql`${t.currencyMinorUnitDigits} BETWEEN 0 AND 4`),
+  ],
+);
+
+/** A shop location. Its `code` appears on printed numbers, so it stays unique forever. */
+export const branches = pgTable(
+  'branches',
+  {
+    ...pullableBase<BranchId>(),
+    name: requiredText('name'),
+    code: requiredText('code'),
+    address: text('address'),
+    phoneNumber: text('phone_number'),
+    timezone: text('timezone'),
+    receiptFooter: text('receipt_footer'),
+    archivedAt: archivedAt(),
+  },
+  (t) => [v7Check('branches', t.id), rowVersionIndex('branches', t.rowVersion), unique('branches_code_key').on(t.code)],
+);
+
+/** A paired desktop till. A re paired till gets a new row and code, so its order counter can never collide. */
+export const tills = pgTable(
+  'tills',
+  {
+    ...base<TillId>(),
+    branchId: fk<BranchId>('branch_id', () => branches.id).notNull(),
+    code: requiredText('code'),
+    name: requiredText('name'),
+    tokenHash: text('token_hash'),
+    pairedAt: timestamptz('paired_at'),
+    revokedAt: timestamptz('revoked_at'),
+    lastSeenAt: timestamptz('last_seen_at'),
+  },
+  (t) => [
+    v7Check('tills', t.id),
+    unique('tills_code_key').on(t.code),
+    unique('tills_token_hash_key').on(t.tokenHash),
+    index('tills_branch_id_idx').on(t.branchId),
+  ],
+);
+
+/** Gapless invoice numbers per branch and series. The `sale` row is created by trigger when a branch is inserted. */
+export const invoiceCounters = pgTable(
+  'invoice_counters',
+  {
+    branchId: fk<BranchId>('branch_id', () => branches.id).notNull(),
+    series: text('series').notNull().default('sale'),
+    nextNo: counter('next_no').notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ name: 'invoice_counters_pkey', columns: [t.branchId, t.series] }),
+    check('invoice_counters_next_no_check', sql`${t.nextNo} >= 1`),
+  ],
+);
