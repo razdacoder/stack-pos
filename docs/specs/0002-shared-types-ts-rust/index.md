@@ -1,7 +1,7 @@
 # 0002. Shared types across TypeScript and Rust
 
 **Date**: 2026-12-21
-**Status**: In Progress
+**Status**: Accepted
 **Updated**: 2026-12-21, after verify and review: the compat gate baseline is now the newest release, the deviations accepted during the build are folded in (dispatch path, rustfmt in the codegen, `open_enum!`, rules 9 to 11, worker routing errors), `PartialEq` gets a build task with a per type trait table, the gate's verdicts are spelled out (release tags only, reachable from HEAD, a bump of exactly one), and the integer cap gap is recorded. Updated again the same day: `PartialEq` now comes from a per type `with_patch`, because typify 0.11's replacement setting cannot carry the trait table.
 
 ## Summary

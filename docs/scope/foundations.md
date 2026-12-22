@@ -18,7 +18,7 @@ code in `.oxlintrc.json`, `.prettierrc`, `rustfmt.toml`, `lefthook.yml`, `.githu
 - [x] Capture conventions + tooling choices: `/audit`
 - [x] Install tooling: `/develop tooling` (all CI steps pass locally; first green run on GitHub still owed)
 
-### 3. Shared types across TypeScript and Rust · in-progress · GA
+### 3. Shared types across TypeScript and Rust · done · GA
 One source of truth for money, IDs and sync payloads, so the server, worker and desktop never drift.
 **Done when:** money, IDs and sync payload types are defined once and generated for the other language; a change on one side breaks the build on the other; no floats for money anywhere.
 spec [0002](../specs/0002-shared-types-ts-rust/index.md) · code in `packages/core/src/contracts`, `packages/core/src/values`, `crates/pos-types`, `crates/pos-types-codegen`, `scripts/check-contract-compat.mjs`
