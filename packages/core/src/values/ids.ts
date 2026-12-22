@@ -28,3 +28,75 @@ export type TillId = z.infer<typeof tillIdSchema>;
 /** A background job run by the worker. */
 export const jobIdSchema = defineId('Job');
 export type JobId = z.infer<typeof jobIdSchema>;
+
+/** A shop location of the business. */
+export const branchIdSchema = defineId('Branch');
+export type BranchId = z.infer<typeof branchIdSchema>;
+
+/** A named set of staff permissions. */
+export const roleIdSchema = defineId('Role');
+export type RoleId = z.infer<typeof roleIdSchema>;
+
+/** A staff member who signs in to the dashboard or a till. */
+export const userIdSchema = defineId('User');
+export type UserId = z.infer<typeof userIdSchema>;
+
+/** A catalog category (may nest). */
+export const categoryIdSchema = defineId('Category');
+export type CategoryId = z.infer<typeof categoryIdSchema>;
+
+/** A catalog product; its variants carry the prices. */
+export const productIdSchema = defineId('Product');
+export type ProductId = z.infer<typeof productIdSchema>;
+
+/** A sellable variant of a product (size, colour, or the default). */
+export const variantIdSchema = defineId('Variant');
+export type VariantId = z.infer<typeof variantIdSchema>;
+
+/** A tax rate applied to products. */
+export const taxRateIdSchema = defineId('TaxRate');
+export type TaxRateId = z.infer<typeof taxRateIdSchema>;
+
+/** A group of modifiers offered on a product. */
+export const modifierGroupIdSchema = defineId('ModifierGroup');
+export type ModifierGroupId = z.infer<typeof modifierGroupIdSchema>;
+
+/** An option within a modifier group (extra cheese, starch). */
+export const modifierIdSchema = defineId('Modifier');
+export type ModifierId = z.infer<typeof modifierIdSchema>;
+
+/** A reusable discount definition. */
+export const discountIdSchema = defineId('Discount');
+export type DiscountId = z.infer<typeof discountIdSchema>;
+
+/** A customer of the business. */
+export const customerIdSchema = defineId('Customer');
+export type CustomerId = z.infer<typeof customerIdSchema>;
+
+/** A sale or return recorded at a till. */
+export const orderIdSchema = defineId('Order');
+export type OrderId = z.infer<typeof orderIdSchema>;
+
+/** One line of an order. */
+export const orderItemIdSchema = defineId('OrderItem');
+export type OrderItemId = z.infer<typeof orderItemIdSchema>;
+
+/** Money in or out against an order (negative is a refund). */
+export const paymentIdSchema = defineId('Payment');
+export type PaymentId = z.infer<typeof paymentIdSchema>;
+
+/** A configured payment method provider. */
+export const paymentProviderIdSchema = defineId('PaymentProvider');
+export type PaymentProviderId = z.infer<typeof paymentProviderIdSchema>;
+
+/** A cashier's shift on one till. */
+export const shiftIdSchema = defineId('Shift');
+export type ShiftId = z.infer<typeof shiftIdSchema>;
+
+/** Cash paid into or out of a till drawer during a shift. */
+export const cashMovementIdSchema = defineId('CashMovement');
+export type CashMovementId = z.infer<typeof cashMovementIdSchema>;
+
+/** An event a till pushed through sync, keyed by the till. */
+export const syncEventIdSchema = defineId('SyncEvent');
+export type SyncEventId = z.infer<typeof syncEventIdSchema>;

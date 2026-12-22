@@ -4,6 +4,11 @@
 //! fn takes_job(_: pos_types::ids::JobId) {}
 //! takes_job(pos_types::ids::TillId::new());
 //! ```
+//!
+//! ```compile_fail,E0308
+//! fn takes_branch(_: pos_types::ids::BranchId) {}
+//! takes_branch(pos_types::ids::TillId::new());
+//! ```
 
 use uuid::{Uuid, Variant};
 
@@ -80,6 +85,79 @@ define_id!(
 define_id!(
     /// A background job run by the worker.
     JobId
+);
+
+define_id!(
+    /// A shop location of the business.
+    BranchId
+);
+define_id!(
+    /// A named set of staff permissions.
+    RoleId
+);
+define_id!(
+    /// A staff member who signs in to the dashboard or a till.
+    UserId
+);
+define_id!(
+    /// A catalog category (may nest).
+    CategoryId
+);
+define_id!(
+    /// A catalog product; its variants carry the prices.
+    ProductId
+);
+define_id!(
+    /// A sellable variant of a product (size, colour, or the default).
+    VariantId
+);
+define_id!(
+    /// A tax rate applied to products.
+    TaxRateId
+);
+define_id!(
+    /// A group of modifiers offered on a product.
+    ModifierGroupId
+);
+define_id!(
+    /// An option within a modifier group (extra cheese, starch).
+    ModifierId
+);
+define_id!(
+    /// A reusable discount definition.
+    DiscountId
+);
+define_id!(
+    /// A customer of the business.
+    CustomerId
+);
+define_id!(
+    /// A sale or return recorded at a till.
+    OrderId
+);
+define_id!(
+    /// One line of an order.
+    OrderItemId
+);
+define_id!(
+    /// Money in or out against an order (negative is a refund).
+    PaymentId
+);
+define_id!(
+    /// A configured payment method provider.
+    PaymentProviderId
+);
+define_id!(
+    /// A cashier's shift on one till.
+    ShiftId
+);
+define_id!(
+    /// Cash paid into or out of a till drawer during a shift.
+    CashMovementId
+);
+define_id!(
+    /// An event a till pushed through sync, keyed by the till.
+    SyncEventId
 );
 
 #[cfg(test)]

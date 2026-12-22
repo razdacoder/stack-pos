@@ -16,18 +16,21 @@
     "drizzle"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@stackpos/core": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6"
   },
   "devDependencies": {
     "@stackpos/config": "workspace:*",
     "@types/node": "26.6.12",
     "drizzle-kit": "1.0.0-rc.6",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }

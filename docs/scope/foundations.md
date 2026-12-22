@@ -34,10 +34,20 @@ spec [0002](../specs/0002-shared-types-ts-rust/index.md) · code in `packages/co
 - [x] Review it (fresh model): `/check review shared types across TypeScript and Rust`
 - [x] Document it: `/document shared types across TypeScript and Rust`
 
-### 4. Data model · needs a decision · GA
+### 4. Data model · done · GA
 Core entities for one business with many branches: settings, branches, devices, users and roles, catalog, customers, orders, payments, shifts, sync receipts, jobs, audit log. Module data lives in module owned extension tables.
 **Done when:** the schema covers every later slice without a breaking migration; IDs can be generated on the client; money is integer minor units; past orders snapshot names and prices; no tenant column anywhere.
-- [ ] Design it (spec): `/architect data model`
+spec [0003](../specs/0003-data-model/index.md) · code in `packages/db/src/schema/`, `packages/db/drizzle/`, `apps/api/test/schema*.int-spec.ts`
+- [x] Design it (spec): `/architect data model`
+- [x] Build it: `/develop data model`
+  - [x] Thin thread: new ID kinds, column helpers, first sale tables, convention triggers, migration 1, integration and schema sweep tests, drift check (AC-1 to AC-9, AC-11, AC-13, AC-17 to AC-19)
+  - [x] Rest of the core: catalog extras, customers and credit ledger, shifts, stock ledger, sync conflicts, jobs, migration 2 and its tests (AC-5, AC-10, AC-12)
+  - [x] Exports and type proofs: `pullColumns`, `personalDataColumns`, money and ID column type tests (AC-14 to AC-16)
+  - [x] Invoice lock rule and pull epoch: migration 3 (partial invoice index, `business.pull_epoch`), `guard_order_keys`, completion race and key column tests (AC-6, AC-8, AC-20)
+- [x] Verify it: `/check verify data model`
+- [x] Test it: `/test data model`
+- [x] Review it (fresh model): `/check review data model`
+- [x] Document it: `/document data model`
 
 ### 5. Module system & core boundary · needs a decision
 How a vertical plugs in (workflow, pricing strategies, permissions, routes, tables, hooks) and how the core is kept free of vertical words.

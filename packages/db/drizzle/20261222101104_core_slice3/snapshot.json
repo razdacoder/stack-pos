@@ -1,0 +1,135 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e9680324-c349-4b32-b5ab-26bedce3ef98",
+  "prevIds": [
+    "440f2bfe-a3ac-4329-88bd-424d0cf30381"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "orders"
+      ],
+      "writes": [
+        "s|uq|public.orders.orders_branch_id_invoice_series_invoice_no_key",
+        "n|uq|public.orders.orders_branch_id_invoice_series_invoice_no_key",
+        "e|uq|public.orders.orders_branch_id_invoice_series_invoice_no_key",
+        "n|con|public.orders.orders_branch_id_invoice_series_invoice_no_key",
+        "n|rel|public.orders_branch_id_invoice_series_invoice_no_key"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "e|col|public.orders.branch_id",
+        "e|col|public.orders.invoice_series",
+        "e|col|public.orders.invoice_no"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.orders.branch_id.invoice_no.invoice_series"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business",
+        "pull_epoch"
+      ],
+      "writes": [
+        "s|col|public.business.pull_epoch",
+        "n|col|public.business.pull_epoch",
+        "e|col|public.business.pull_epoch"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "orders",
+        "orders_invoice_no_key"
+      ],
+      "writes": [
+        "s|idx|public.orders_invoice_no_key",
+        "n|idx|public.orders_invoice_no_key",
+        "e|idx|public.orders_invoice_no_key",
+        "n|rel|public.orders_invoice_no_key"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.branch_id",
+        "n|col|public.orders.invoice_series",
+        "n|col|public.orders.invoice_no"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "pull_epoch",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_invoice_no_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invoice_series",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invoice_no",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"invoice_no\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"orders\",\"orders_branch_id_invoice_series_invoice_no_key\"]"
+    }
+  ]
+}

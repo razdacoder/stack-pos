@@ -144,27 +144,45 @@ export function workerDatabaseName(runId: string, suffix?: string): string {
   return `${PREFIX}${runId}_w${workerSlot()}${suffix ? `_${suffix}` : ''}`;
 }
 
+/** Copies the template to `name`, one clone at a time across workers (Postgres refuses while it is in use). */
+async function cloneTemplate(client: pg.Client, name: string): Promise<void> {
+  await client.query('SELECT pg_advisory_lock($1)', [CLONE_LOCK_KEY]);
+  try {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        await client.query(`CREATE DATABASE ${quoteIdent(name)} TEMPLATE ${quoteIdent(TEMPLATE_DB)}`);
+        return;
+      } catch (error) {
+        // 55006: "source database is being accessed by other users"
+        if ((error as { code?: string }).code !== '55006' || attempt >= 10) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 100 * attempt));
+      }
+    }
+  } finally {
+    await client.query('SELECT pg_advisory_unlock($1)', [CLONE_LOCK_KEY]);
+  }
+}
+
 /** Clone the template for this worker (once), one clone at a time across workers. Returns its URL. */
 export async function cloneForWorker(provided: ProvidedTestDatabase): Promise<string> {
   const name = workerDatabaseName(provided.runId);
   await withClient(provided.maintenanceUrl, async (client) => {
     const exists = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [name]);
     if (exists.rowCount) return;
-    await client.query('SELECT pg_advisory_lock($1)', [CLONE_LOCK_KEY]);
-    try {
-      for (let attempt = 1; ; attempt += 1) {
-        try {
-          await client.query(`CREATE DATABASE ${quoteIdent(name)} TEMPLATE ${quoteIdent(TEMPLATE_DB)}`);
-          return;
-        } catch (error) {
-          // 55006: "source database is being accessed by other users"
-          if ((error as { code?: string }).code !== '55006' || attempt >= 10) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 100 * attempt));
-        }
-      }
-    } finally {
-      await client.query('SELECT pg_advisory_unlock($1)', [CLONE_LOCK_KEY]);
-    }
+    await cloneTemplate(client, name);
+  });
+  return urlFor(provided.maintenanceUrl, name);
+}
+
+/**
+ * A fresh clone of the migrated template under its own name, for a test file that commits rows another file
+ * would trip over (the single `business` row, say). Dropped with the run.
+ */
+export async function freshMigratedDatabase(provided: ProvidedTestDatabase, suffix: string): Promise<string> {
+  const name = workerDatabaseName(provided.runId, suffix);
+  await withClient(provided.maintenanceUrl, async (client) => {
+    await client.query(`DROP DATABASE IF EXISTS ${quoteIdent(name)} WITH (FORCE)`);
+    await cloneTemplate(client, name);
   });
   return urlFor(provided.maintenanceUrl, name);
 }
