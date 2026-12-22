@@ -72,15 +72,16 @@ jobs:
       - name: Format check (Prettier + rustfmt)
         run: pnpm format:check
 
-      - name: Lint (oxlint)
-        run: pnpm lint
-
       - name: Worker has no database driver (spec 0001 rule 1)
         run: pnpm check:worker-no-db
 
       # Builds every TS package and the till UI (Tauri needs its dist to compile). The worker builds in its tests.
       - name: Build
         run: pnpm turbo run build --filter='!worker'
+
+      # After Build: type aware lint resolves workspace packages (e.g. @stackpos/core) through their built dist.
+      - name: Lint (oxlint)
+        run: pnpm lint
 
       - name: Typecheck (tsc, and clippy for the worker)
         run: pnpm typecheck
