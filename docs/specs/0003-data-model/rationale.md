@@ -29,7 +29,7 @@ Build only the tables features 7 to 11 need, as plain rows. Stock levels and cre
 
 ### Option 2: State tables plus append only ledgers, a global change counter, and full core now (chosen)
 
-Orders, items and payments are normal rows with snapshots. Stock and store credit are append only ledgers with caches kept by triggers. Every pullable table carries a `row_version` from one shared sequence, deletes are refused on them, and every core table is built now so later features only expand.
+Orders, items and payments are normal rows with snapshots. Stock and store credit are append only ledgers with caches kept by triggers. Every pullable table carries a `row_version` holding the ID of the transaction that last wrote it, deletes are refused on them, and every core table is built now so later features only expand.
 
 **Pros**:
 - Offline sales merge without conflicts: ledger deltas just add up, IDs and order numbers never collide.
@@ -62,6 +62,30 @@ The force that decides this design is offline concurrency. Tills sell without th
 The second force is the expand only rule. Because rollback swaps images and keeps data, any convention adopted late has to be added to tables that already hold sales. So the conventions (v7 checks, `row_version`, append only guards, `timestamptz(3)`, archive instead of delete) are fixed now, and the engineer chose to build every core table in this feature rather than only the first sale ones, sliced as a Tracer Bullet: a thin thread that proves the conventions and triggers end to end, then one expand only migration for the rest. The sweep tests make the conventions self enforcing for every table added later, including module tables.
 
 Several smaller calls follow from these forces. A database counter was chosen over `updated_at` because it never depends on clocks. The first draft used a shared sequence, but the cross check showed the flaw every sequence or timestamp feed has: a value is taken when the row is written, not when the transaction commits, so a transaction holding a lower value can commit after a till has already pulled past it, and that row is skipped for good. The fix keeps the engineer's choice of one database counter but makes it the writing transaction's ID (`xid8`), and moves the cursor to the snapshot's `xmin`, the oldest transaction still running at the pull. Everything below it had finished and was visible; everything at or above it is read again next time. The price is a few repeated rows, which the till's upsert absorbs. Foreign keys are deferrable for a similar reason: a till's batch arrives in event order, not table order, and deferring the checks to commit is simpler and safer than making feature 9 sort every batch. Triggers set `row_version`, `updated_at` and the three caches because a single missed write path (an import, a manual fix, a future feature) would otherwise silently hide a change from every till or skew a balance; they hold storage integrity only, while business rules stay in `packages/core` as AGENTS.md requires. Totals are stored rather than derived, against the usual advice, because an order's totals are a legal record of what the till printed, are computed by the same core code on both sides, and never change after completion; the server recheck turns any drift into a visible conflict. Text status columns validated by core's open enums beat Postgres enums and `CHECK` lists because modules add states without a core migration. Integer thousandths for quantity keep the no floats rule for per kg laundry and weighed goods without a decimal type in JavaScript and Rust. Provider secrets sit encrypted in the database (an exception to the general rule against secrets in a database) because owners must configure terminals and gateways from the dashboard, the key stays in the environment, and backups then hold only ciphertext. Customer phone numbers are not unique because two offline tills adding the same person must both sync; a later merge handles it with offsetting ledger entries so the ledger stays append only.
+
+### Locking and build findings (update, 2026-12-22)
+
+Building and reviewing this spec turned up five facts the first draft got wrong or left out. They are recorded in the build spec; the reasoning is here.
+
+**Weakest lock on the parent.** The draft had `recompute_paid_total()` lock the order `FOR UPDATE`. Every payment insert already holds `FOR KEY SHARE` on its order (the foreign key check takes it), and `FOR UPDATE` conflicts with that, so two concurrent payments each held a key share lock and waited for the other: the concurrency test deadlocked. `FOR NO KEY UPDATE` still makes two recomputes take turns but does not conflict with key share, so the test went green.
+
+**Cache triggers that survive a deferred batch.** With foreign keys deferred, a sync batch can insert a payment before its order. A plain `AFTER` trigger fires then, finds no order, and updates nothing; the cache stays wrong after commit. Making the two parent cache triggers `CONSTRAINT TRIGGER ... DEFERRABLE INITIALLY IMMEDIATE` lets `SET CONSTRAINTS ALL DEFERRED` move them to commit too. A mutation test confirmed the deferred credit test catches a plain trigger (balance 0 instead of 800).
+
+**One function applies the conventions.** Drizzle cannot emit `DEFERRABLE` foreign keys or triggers, so the planned `fk()` helper could not exist. `stackpos_apply_conventions()` reads the catalog and attaches the triggers by column presence and makes every foreign key deferrable; it is idempotent, so every custom migration calls it last and new tables get the conventions for free. The sweeps catch a miss.
+
+**One snapshot per pull.** The cursor proof assumes the rows and the cursor come from the same snapshot. Under `READ COMMITTED` each statement gets its own, so the rule now names `REPEATABLE READ`.
+
+**AC-19 split.** "Every line on a return order is negative" compares a line with its order, which a row `CHECK` cannot do, and a trigger for it would be a business rule in SQL. The database keeps the per line sign check; core owns the cross row rule.
+
+#### Invoice number lock rule: options
+
+Review found that completing an order (set `invoice_series` and `invoice_no`) can deadlock with a payment arriving for the same order. Both columns sat in a plain unique constraint, so the update was a key update and took `FOR UPDATE` on the order, which waits on any payment insert's key share lock while that insert waits for the recompute lock. A scratch experiment reproduced it in 5 of 5 runs.
+
+- **Option A, partial unique index (chosen).** Replace the constraint with the same unique index `WHERE invoice_no IS NOT NULL`. Postgres does not treat partial unique indexes as keys, so the update takes only `FOR NO KEY UPDATE`. In the experiment: no deadlock in 5 of 5 runs, `paid_total` correct, duplicate numbers still rejected. Cost: one forward migration and a rule that the other key columns of `orders` are never updated, which a sweep checks. Uniqueness is unchanged, because rows with a null number were never compared anyway.
+- **Option B, lock first.** Completion takes `FOR UPDATE` on the order before anything else, so payments queue behind it. It works, but it is a rule every future writer must remember, it serialises payments behind completion, and nothing in the schema enforces it.
+- **Option C, retry only.** Accept `40P01` and retry the transaction. Postgres resolves the deadlock, but only after `deadlock_timeout`, and every sync apply path then needs retry logic for a failure the schema causes.
+
+Option A removes the cause in the schema, costs nothing at run time, and is checked by a test, so it wins. Option C stays as a general safety net (any serialisation failure is retryable) but is not the fix.
 
 ### Till ownership reasoning
 
