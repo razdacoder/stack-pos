@@ -25,6 +25,7 @@ import {
   pgTable,
   text,
   unique,
+  uniqueIndex,
   type AnyPgColumn,
   type ExtraConfigColumn,
 } from 'drizzle-orm/pg-core';
@@ -90,7 +91,11 @@ export const orders = pgTable(
     v7Check('orders', t.id),
     rowVersionIndex('orders', t.rowVersion),
     unique('orders_till_id_order_seq_key').on(t.tillId, t.orderSeq),
-    unique('orders_branch_id_invoice_series_invoice_no_key').on(t.branchId, t.invoiceSeries, t.invoiceNo),
+    // Partial on purpose: setting invoice_no at completion must not be a key update, or it would take
+    // FOR UPDATE on the order and deadlock with a concurrent payment insert (spec 0003, AC-20).
+    uniqueIndex('orders_invoice_no_key')
+      .on(t.branchId, t.invoiceSeries, t.invoiceNo)
+      .where(sql`${t.invoiceNo} IS NOT NULL`),
     check('orders_invoice_pair_check', sql`(${t.invoiceSeries} IS NULL) = (${t.invoiceNo} IS NULL)`),
     check('orders_order_seq_check', sql`${t.orderSeq} >= 1`),
     check('orders_return_original_check', sql`${t.kind} <> 'return' OR ${t.originalOrderId} IS NOT NULL`),

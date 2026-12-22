@@ -104,6 +104,12 @@ describe('schema conventions (sweep)', () => {
     expect(bad.map((c) => `${c.table_name}.${c.column_name}`)).toEqual([]);
   });
 
+  // touch_row compares NEW IS NOT DISTINCT FROM OLD, which needs an equality operator for every column type.
+  it('has no json or xml column, only jsonb (spec 0003, JSON columns)', () => {
+    const bad = columns.filter((c) => ['json', 'xml'].includes(c.data_type));
+    expect(bad.map((c) => `${c.table_name}.${c.column_name} ${c.data_type}`)).toEqual([]);
+  });
+
   it('gives every id a uuidv7() default, a primary key and the v7 check (AC-2)', async () => {
     const { rows } = await query<{ table_name: string; checks: string[]; is_pk: boolean }>(
       url,

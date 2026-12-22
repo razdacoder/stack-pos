@@ -1,6 +1,6 @@
 // Spec 0003: the smaller database rules (checks, partial unique indexes) and trigger edges the main suites skip.
 import { inject } from 'vitest';
-import { customerIdSchema, newId } from '@stackpos/core';
+import { customerIdSchema, newId, paymentIdSchema } from '@stackpos/core';
 import { schema } from '@stackpos/db';
 import { eq } from 'drizzle-orm';
 import {
@@ -101,12 +101,100 @@ describe('core schema constraints', () => {
     it('rejects a second order with the same invoice number in one branch and series, but not in another series', async () => {
       const other = await seedShop(t.db);
       await seedOrder(t.db, other, { invoiceSeries: 'sale', invoiceNo: 7 });
-      expect((await pgError(seedOrder(t.db, other, { invoiceSeries: 'sale', invoiceNo: 7 }))).code).toBe('23505');
+      const duplicate = await pgError(seedOrder(t.db, other, { invoiceSeries: 'sale', invoiceNo: 7 }));
+      expect(duplicate.code).toBe('23505');
+      expect(duplicate.message).toContain('orders_invoice_no_key');
       await seedOrder(t.db, other, { invoiceSeries: 'credit_note', invoiceNo: 7 });
     });
 
     it('rejects an order_seq below 1', async () => {
       expect((await pgError(seedOrder(t.db, shop, { orderSeq: 0 }))).message).toContain('orders_order_seq_check');
+    });
+  });
+
+  describe('completing an order while a payment arrives (AC-20)', () => {
+    const insertPayment = `INSERT INTO payments (id, order_id, method, amount, status, occurred_at)
+      VALUES ($1, $2, 'cash', $3, 'succeeded', now())`;
+
+    /** Polls until the backend with this pid is waiting on a lock. */
+    async function waitUntilBlocked(pid: number): Promise<void> {
+      for (let attempt = 0; attempt < 200; attempt += 1) {
+        const { rows } = await t.pool.query<{ wait_event_type: string | null }>(
+          'SELECT wait_event_type FROM pg_stat_activity WHERE pid = $1',
+          [pid],
+        );
+        if (rows[0]?.wait_event_type === 'Lock') return;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      throw new Error(`backend ${pid} never waited on a lock`);
+    }
+
+    it('commits both transactions with no deadlock, 10 times in a row', async () => {
+      const raceShop = await seedShop(t.db);
+      for (let round = 1; round <= 10; round += 1) {
+        const orderId = await seedOrder(t.db, raceShop);
+        const a = await t.pool.connect();
+        const b = await t.pool.connect();
+        try {
+          await a.query('BEGIN');
+          await a.query(insertPayment, [newId(paymentIdSchema), orderId, 100]);
+          await b.query('BEGIN');
+          const pidB = (await b.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0]!.pid;
+          // B's payment takes a key share lock on the order, then waits for A's paid_total lock.
+          const paymentB = b.query(insertPayment, [newId(paymentIdSchema), orderId, 50]);
+          await waitUntilBlocked(pidB);
+          await a.query(`UPDATE orders SET invoice_series = 'sale', invoice_no = $2 WHERE id = $1`, [orderId, round]);
+          await a.query('COMMIT');
+          await paymentB;
+          await b.query('COMMIT');
+        } finally {
+          await a.query('ROLLBACK').catch(() => undefined);
+          await b.query('ROLLBACK').catch(() => undefined);
+          a.release();
+          b.release();
+        }
+        const [order] = await t.db.select().from(schema.orders).where(eq(schema.orders.id, orderId));
+        expect(order).toMatchObject({ paidTotal: 150, invoiceSeries: 'sale', invoiceNo: round });
+      }
+      const duplicate = await pgError(seedOrder(t.db, raceShop, { invoiceSeries: 'sale', invoiceNo: 1 }));
+      expect(duplicate.code).toBe('23505');
+    });
+
+    it('keeps the primary key and (till_id, order_seq) as the only full unique indexes on orders', async () => {
+      const { rows } = await query<{ name: string }>(
+        url,
+        `SELECT i.indexrelid::regclass::text AS name
+           FROM pg_index i
+          WHERE i.indrelid = 'orders'::regclass AND i.indisunique AND i.indpred IS NULL AND i.indexprs IS NULL
+          ORDER BY 1`,
+      );
+      expect(rows.map((r) => r.name)).toEqual(['orders_pkey', 'orders_till_id_order_seq_key']);
+    });
+
+    it('rejects a change to an order id, till_id or order_seq, and allows setting them to their own values', async () => {
+      const orderId = await seedOrder(t.db, shop);
+      const other = await seedShop(t.db);
+      for (const change of [
+        `UPDATE orders SET order_seq = order_seq + 100000 WHERE id = $1`,
+        `UPDATE orders SET till_id = '${other.tillId}' WHERE id = $1`,
+        `UPDATE orders SET id = uuidv7() WHERE id = $1`,
+      ]) {
+        expect((await pgError(query(url, change, [orderId]))).message).toContain('stackpos: order_key_immutable');
+      }
+      const same = await query(url, `UPDATE orders SET till_id = till_id, order_seq = order_seq WHERE id = $1`, [
+        orderId,
+      ]);
+      expect(same.rowCount).toBe(1);
+    });
+  });
+
+  describe('pull epoch (AC-6)', () => {
+    it('gives the business a v7 pull_epoch', async () => {
+      const { rows } = await query<{ version: number }>(
+        url,
+        'SELECT uuid_extract_version(pull_epoch) AS version FROM business',
+      );
+      expect(rows).toEqual([{ version: 7 }]);
     });
   });
 

@@ -1,7 +1,7 @@
 // Setup: the one business, its branches, tills and invoice counters (spec 0003, Setup).
 import type { BranchId, TillId } from '@stackpos/core';
 import { sql } from 'drizzle-orm';
-import { boolean, check, index, jsonb, pgTable, primaryKey, smallint, text, unique } from 'drizzle-orm/pg-core';
+import { boolean, check, index, jsonb, pgTable, primaryKey, smallint, text, unique, uuid } from 'drizzle-orm/pg-core';
 import {
   archivedAt,
   base,
@@ -29,6 +29,10 @@ export const business = pgTable(
     currencyMinorUnitDigits: smallint('currency_minor_unit_digits').notNull(),
     currencyLockedAt: timestamptz('currency_locked_at'),
     timezone: requiredText('timezone'),
+    /** Changes when a restore resets the transaction counter, so tills drop their pull cursor (spec 0003, Pull cursor rule). */
+    pullEpoch: uuid('pull_epoch')
+      .notNull()
+      .default(sql`uuidv7()`),
   },
   (t) => [
     v7Check('business', t.id),

@@ -64,6 +64,7 @@ export const pullColumns = {
     currencyMinorUnitDigits: PULL,
     currencyLockedAt: PULL,
     timezone: PULL,
+    pullEpoch: PULL,
   }),
   categories: decide(schema.categories, {
     id: PULL,
