@@ -33,6 +33,11 @@ describe('pullColumns (AC-14)', () => {
     expect(forbidden).toEqual([]);
     expect(pullColumns.users).toContain('pin_hash');
   });
+
+  // The till compares the epoch on every pull to spot a restore (spec 0003, Pull cursor rule).
+  it('sends business.pull_epoch to tills (AC-6)', () => {
+    expect(pullColumns.business).toContain('pull_epoch');
+  });
 });
 
 describe('personalDataColumns (AC-15)', () => {

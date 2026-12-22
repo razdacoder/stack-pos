@@ -44,8 +44,8 @@ spec [0003](../specs/0003-data-model/index.md) · code in `packages/db/src/schem
   - [x] Rest of the core: catalog extras, customers and credit ledger, shifts, stock ledger, sync conflicts, jobs, migration 2 and its tests (AC-5, AC-10, AC-12)
   - [x] Exports and type proofs: `pullColumns`, `personalDataColumns`, money and ID column type tests (AC-14 to AC-16)
   - [x] Invoice lock rule and pull epoch: migration 3 (partial invoice index, `business.pull_epoch`), `guard_order_keys`, completion race and key column tests (AC-6, AC-8, AC-20)
-- [ ] Verify it: `/check verify data model`
-- [ ] Test it: `/test data model`
+- [x] Verify it: `/check verify data model`
+- [x] Test it: `/test data model`
 - [x] Review it (fresh model): `/check review data model`
 - [ ] Document it: `/document data model`
 

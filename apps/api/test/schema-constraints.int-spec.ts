@@ -107,6 +107,29 @@ describe('core schema constraints', () => {
       await seedOrder(t.db, other, { invoiceSeries: 'credit_note', invoiceNo: 7 });
     });
 
+    it('rejects completing an order with an invoice number already used in its branch and series (AC-8)', async () => {
+      const other = await seedShop(t.db);
+      await seedOrder(t.db, other, { invoiceSeries: 'sale', invoiceNo: 41 });
+      const open = await seedOrder(t.db, other);
+      const duplicate = await pgError(
+        query(url, `UPDATE orders SET invoice_series = 'sale', invoice_no = 41 WHERE id = $1`, [open]),
+      );
+      expect(duplicate.code).toBe('23505');
+      expect(duplicate.message).toContain('orders_invoice_no_key');
+    });
+
+    it('allows any number of open orders with no invoice number in one branch (AC-8)', async () => {
+      const other = await seedShop(t.db);
+      await seedOrder(t.db, other);
+      await seedOrder(t.db, other);
+      const { rows } = await query<{ open: string }>(
+        url,
+        'SELECT count(*) AS open FROM orders WHERE branch_id = $1 AND invoice_no IS NULL',
+        [other.branchId],
+      );
+      expect(rows[0]?.open).toBe('2');
+    });
+
     it('rejects an order_seq below 1', async () => {
       expect((await pgError(seedOrder(t.db, shop, { orderSeq: 0 }))).message).toContain('orders_order_seq_check');
     });
