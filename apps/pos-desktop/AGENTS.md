@@ -16,6 +16,8 @@ Tauri 2.13, React 19, Vite 8, Tailwind CSS v4 (UI in `src/`); Rust in `src-tauri
 | `src-tauri/src/lib.rs` | Tauri builder and the typed commands the UI may call (`commands!` list) |
 | `src/lib/commands.ts` | `callCommand`, the only place the webview calls `invoke()`; parses every result with its Zod contract |
 | `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | App config and permissions |
+| `src/module-host/` | `ModuleHost` and `ModuleScreens`: mounts the modules on for this branch, applies a change only at a safe point (spec 0004) |
+| `src/modules/registry.ts`, `src-tauri/src/modules/` | The only lists of the till's modules (UI and Rust) |
 
 ## Commands
 
@@ -33,6 +35,8 @@ cargo clippy -p pos-desktop --all-targets -- -D warnings
 - A new command needs its contract in `packages/core` (`tauriCommands`) and a matching entry in the Rust `commands!` list; a test fails when they differ. oxlint bans importing `invoke` outside `src/lib/commands.ts`.
 - The SQLite key lives in the OS keychain, never in env or config.
 - Every request carries `X-Client-Version`; a 426 from the server means "update required" and the till keeps selling offline.
+- The `module_state` command returns empty rows until feature 9 builds the till store, so the real till runs core only for now.
+- Tests are `*.spec.{ts,tsx}`; a component test opts into jsdom with a `// @vitest-environment jsdom` first line (Testing Library).
 
 ## Agent skills
 
@@ -43,5 +47,6 @@ cargo clippy -p pos-desktop --all-targets -- -D warnings
 
 - [0001 Stack and runtime architecture](../../docs/specs/0001-stack-architecture/index.md)
 - [0002 Shared types across TypeScript and Rust](../../docs/specs/0002-shared-types-ts-rust/index.md)
+- [0004 Module system and core boundary](../../docs/specs/0004-module-system-core-boundary/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

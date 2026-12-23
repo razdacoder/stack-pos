@@ -98,7 +98,7 @@ jobs:
       - name: Contracts drift check (spec 0002)
         run: |
           pnpm types:gen
-          git diff --exit-code -- packages/core/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs \
+          git diff --exit-code -- packages/contracts-schema/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs crates/pos-types/tests/support/generated_dispatch.rs \
             || { echo "::error::The contracts schema or pos-types generated code is stale. Run pnpm types:gen and commit the result."; exit 1; }
 
       - name: OpenAPI drift check
@@ -107,8 +107,11 @@ jobs:
           git diff --exit-code -- apps/api/openapi.json packages/api-client/src/generated \
             || { echo "::error::openapi.json or the generated client is stale. Run pnpm openapi and commit the result."; exit 1; }
 
-      - name: Script tests (contract compatibility rules)
+      - name: Script tests (contract compatibility and boundary rules)
         run: pnpm test:scripts
+
+      - name: Core boundary (spec 0004)
+        run: pnpm check:boundaries
 
       - name: Contract compatibility, N−1 (spec 0002)
         run: pnpm check:contracts

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { moduleKeySchema } from '../modules/key.js';
 import type { ContractMeta } from './registry.js';
 
 /** A JSON Schema node as emitted (draft 07). */
@@ -70,11 +71,12 @@ export function buildSchema(registry: z.core.$ZodRegistry<ContractMeta>, extras:
     const meta = registry.get(schema);
     const raw = emitted.schemas[id];
     if (!meta || !raw) throw new Error(`contract ${id} was registered but not emitted`);
-    const { $schema: _s, $id: _i, boundary: _b, open: _o, rust: _r, ...rest } = raw;
+    const { $schema: _s, $id: _i, boundary: _b, open: _o, rust: _r, module: _m, ...rest } = raw;
     const node = unwrapRefs(rest) as SchemaNode;
     node['x-boundary'] = meta.boundary;
     if (meta.rust) node['x-rust'] = meta.rust;
     if (meta.open) node['x-open-enum'] = true;
+    if (meta.module !== undefined) node['x-module'] = meta.module;
     definitions[id] = node;
   }
 
@@ -95,6 +97,11 @@ export function checkRules(document: ContractsDocument): void {
     const handWritten = typeof definition['x-rust'] === 'string';
     const open = definition['x-open-enum'] === true;
     const fail = (path: string, rule: string) => violations.push(`${id}${path}: ${rule}`);
+    // 12. a module contract names a valid module key (spec 0004)
+    const moduleKey = definition['x-module'];
+    if (moduleKey !== undefined && !moduleKeySchema.safeParse(moduleKey).success) {
+      fail('', 'rule 12: `module` must be a valid module key');
+    }
 
     const walk = (node: unknown, path: string, parentKey: string | undefined, isRoot: boolean): void => {
       if (Array.isArray(node)) {

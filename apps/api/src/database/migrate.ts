@@ -1,4 +1,4 @@
-import type { Logger } from '@nestjs/common';
+import type { LoggerService } from '@nestjs/common';
 import { migrationsFolder } from '@stackpos/db';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
@@ -11,7 +11,7 @@ export const MIGRATION_LOCK_KEY = 7_362_001;
  * Forward migrations on boot, holding a session advisory lock so two Nest processes never
  * migrate at once (spec 0001: api role only, expand then contract).
  */
-export async function runMigrations(pool: pg.Pool, db: NodePgDatabase, logger: Logger): Promise<void> {
+export async function runMigrations(pool: pg.Pool, db: NodePgDatabase, logger: LoggerService): Promise<void> {
   const lockClient = await pool.connect();
   try {
     logger.log('Waiting for the migration lock');

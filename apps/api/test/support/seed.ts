@@ -42,12 +42,12 @@ export function unique(prefix: string): string {
 }
 
 /** Inserts the single business row (call once per database). */
-export async function seedBusiness(db: NodePgDatabase) {
+export async function seedBusiness(db: NodePgDatabase, primaryModule = 'core') {
   const [row] = await db
     .insert(schema.business)
     .values({
       name: 'Test shop',
-      primaryModule: 'core',
+      primaryModule,
       currencyCode: 'NGN',
       currencyMinorUnitDigits: 2,
       timezone: 'Africa/Lagos',

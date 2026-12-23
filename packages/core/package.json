@@ -7,13 +7,15 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./emit": {
+      "types": "./dist/contracts/emit.d.ts",
+      "default": "./dist/contracts/emit.js"
     }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "contracts:emit": "node scripts/emit-contracts.mjs",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "dev:contracts": "node scripts/types-gen-watch.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

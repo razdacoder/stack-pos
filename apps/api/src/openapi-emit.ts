@@ -4,10 +4,13 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import { AppModule } from './app.module.js';
 import { buildOpenApiDocument, configureApp } from './bootstrap.js';
 import { loadEnv } from './config/env.js';
+import { prepareModules } from './module-system/boot.js';
+import { serverModules } from './modules/registry.js';
 
 // Boots the api role without touching a database and writes apps/api/openapi.json,
 // which @stackpos/api-client is generated from (spec 0001, OpenAPI and the generated client).
-// The pg pool connects lazily, so placeholder values are never dialed.
+// The pg pool connects lazily, so placeholder values are never dialed. Every module is wired in,
+// so the client always has every module's routes (spec 0004, AC-4).
 const env = loadEnv({
   NODE_ENV: 'test',
   APP_ROLE: 'api',
@@ -20,11 +23,10 @@ const env = loadEnv({
   PUBLIC_URL: 'http://localhost',
 });
 
-const app = await NestFactory.create<NestFastifyApplication>(
-  AppModule.forRole(env, { migrate: false }),
-  new FastifyAdapter(),
-  { logger: ['error', 'warn'] },
-);
+const boot = await prepareModules(env, { registry: serverModules, source: { kind: 'all' } });
+const app = await NestFactory.create<NestFastifyApplication>(AppModule.forRole(env, boot), new FastifyAdapter(), {
+  logger: ['error', 'warn'],
+});
 configureApp(app, env);
 const document = buildOpenApiDocument(app, env);
 const out = new URL('../openapi.json', import.meta.url);

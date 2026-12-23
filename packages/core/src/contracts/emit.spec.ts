@@ -36,6 +36,13 @@ describe('buildSchema', () => {
     expect(doc.definitions['Outer']?.['x-boundary']).toBe('sync');
   });
 
+  it('marks module contracts with x-module and rejects a bad key (spec 0004)', () => {
+    const doc = emitOne(z.object({ a: z.int() }), { module: 'sample' });
+    expect(doc.definitions['Probe']?.['x-module']).toBe('sample');
+    expect(doc.definitions['Probe']).not.toHaveProperty('module');
+    expect(() => emitOne(z.object({ a: z.int() }), { module: 'Not A Key' })).toThrow(ContractRuleError);
+  });
+
   it('emits open enums with the open marker', () => {
     const registry = z.registry<ContractMeta>();
     const method = openEnum('Method', 'sync', ['cash', 'card'], registry);

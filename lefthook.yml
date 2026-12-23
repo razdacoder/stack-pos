@@ -2,7 +2,7 @@
 # Skip once in an emergency with `LEFTHOOK=0 git commit ...`; CI runs the same checks anyway.
 pre-commit:
   jobs:
-    # Runs first: regenerates the contracts schema and pos-types when a contract changes (spec 0002).
+    # Runs first: regenerates the contracts schema and pos-types when a contract changes (specs 0002, 0004).
     # It reads the working tree, so a partially staged contract (`git add -p`) regenerates from the
     # unstaged version too.
     - name: types-gen
@@ -10,12 +10,13 @@ pre-commit:
         - 'packages/core/src/contracts/**'
         - 'packages/core/src/values/**'
         - 'packages/core/src/system/**'
-        - 'packages/core/scripts/**'
+        - 'packages/contracts-schema/**'
+        - 'packages/modules/*/src/domain/**'
         - 'crates/pos-types/**'
         - 'crates/pos-types-codegen/**'
       run: >-
         pnpm types:gen &&
-        git add packages/core/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs
+        git add packages/contracts-schema/generated crates/pos-types/src/generated.rs crates/pos-types/src/open.rs
         crates/pos-types/tests/support/generated_dispatch.rs
 
     - group:
@@ -34,6 +35,11 @@ pre-commit:
             glob: '*.rs'
             run: cargo fmt --all
             stage_fixed: true
+
+          # Core boundary (spec 0004): package graph, import rules and vertical words in core areas.
+          - name: boundaries
+            glob: '*.{ts,tsx,mts,mjs,js,rs,json}'
+            run: pnpm check:boundaries
 
           # Typecheck only the workspaces touched since the last commit (worker typecheck is clippy).
           - name: typecheck

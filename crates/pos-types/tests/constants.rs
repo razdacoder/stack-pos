@@ -1,4 +1,4 @@
-//! The generated constants and types come from the one schema core emits (spec 0002, AC-12, AC-15).
+//! The generated constants and types come from the one emitted schema (spec 0002, AC-12, AC-15).
 
 #[allow(dead_code)] // only CONTRACT_IDS is used here
 #[path = "support/generated_dispatch.rs"]
@@ -10,7 +10,8 @@ use pos_types::sync::SyncEnvelope;
 use pos_types::{PROTOCOL_VERSION, TAURI_COMMANDS};
 
 fn schema() -> serde_json::Value {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/core/generated/contracts.schema.json");
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/contracts-schema/generated/contracts.schema.json");
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     serde_json::from_str(&text).unwrap()
 }

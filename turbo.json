@@ -38,14 +38,14 @@
       "outputs": ["dist/**", "src/generated/**"]
     },
     "contracts:emit": {
-      "dependsOn": ["build"],
+      "dependsOn": ["^build"],
       "outputs": ["generated/**"]
     },
     "gen": {},
     "pos-types#gen": {
-      "dependsOn": ["@stackpos/core#contracts:emit"],
+      "dependsOn": ["@stackpos/contracts-schema#contracts:emit"],
       "inputs": [
-        "../../packages/core/generated/**",
+        "../../packages/contracts-schema/generated/**",
         "../pos-types-codegen/src/**",
         "../pos-types-codegen/Cargo.toml",
         "../../rustfmt.toml"
@@ -68,9 +68,12 @@
       "dependsOn": ["^build", "pos-types#gen"]
     },
     "dev:contracts": {
-      "dependsOn": ["build"],
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
+    },
+    "@stackpos/contracts-schema#test": {
+      "dependsOn": ["^build", "pos-types#gen"]
     }
   }
 }

@@ -75,7 +75,7 @@
             ],
             "patterns": [
               {
-                "group": ["@stackpos/db/*", "drizzle-orm/*", "postgres", "pg-*"],
+                "group": ["@stackpos/db/**", "drizzle-orm/**", "postgres", "postgres/**", "pg-*"],
                 "message": "The dashboard holds no data access (spec 0001 rule 2)."
               }
             ]
@@ -104,6 +104,187 @@
       "files": ["apps/pos-desktop/src/lib/commands.ts"],
       "rules": {
         "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["packages/core/**", "packages/db/**", "packages/api-client/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@stackpos/module-*", "@stackpos/module-*/**"],
+                "message": "Core never imports a module (spec 0004). Move shared logic into core without vertical words."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/modules/laundry/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-laundry",
+                  "!@stackpos/module-laundry/**"
+                ],
+                "message": "Modules never import each other (spec 0004)."
+              },
+              {
+                "group": ["@stackpos/db", "@stackpos/db/**"],
+                "message": "Database code lives in apps/api/src/modules/laundry (spec 0004)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/modules/laundry/src/domain/**"],
+      "excludeFiles": ["packages/modules/laundry/src/domain/**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-laundry",
+                  "!@stackpos/module-laundry/**"
+                ],
+                "message": "Modules never import each other (spec 0004)."
+              },
+              {
+                "group": ["@stackpos/db", "@stackpos/db/**"],
+                "message": "Database code lives in apps/api/src/modules/laundry (spec 0004)."
+              },
+              {
+                "group": ["react", "react/**", "@tauri-apps/**", "node:*", "node:*/**"],
+                "message": "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/modules/restaurant/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-restaurant",
+                  "!@stackpos/module-restaurant/**"
+                ],
+                "message": "Modules never import each other (spec 0004)."
+              },
+              {
+                "group": ["@stackpos/db", "@stackpos/db/**"],
+                "message": "Database code lives in apps/api/src/modules/restaurant (spec 0004)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/modules/restaurant/src/domain/**"],
+      "excludeFiles": ["packages/modules/restaurant/src/domain/**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-restaurant",
+                  "!@stackpos/module-restaurant/**"
+                ],
+                "message": "Modules never import each other (spec 0004)."
+              },
+              {
+                "group": ["@stackpos/db", "@stackpos/db/**"],
+                "message": "Database code lives in apps/api/src/modules/restaurant (spec 0004)."
+              },
+              {
+                "group": ["react", "react/**", "@tauri-apps/**", "node:*", "node:*/**"],
+                "message": "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/modules/retail/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-retail",
+                  "!@stackpos/module-retail/**"
+                ],
+                "message": "Modules never import each other (spec 0004)."
+              },
+              {
+                "group": ["@stackpos/db", "@stackpos/db/**"],
+                "message": "Database code lives in apps/api/src/modules/retail (spec 0004)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/modules/retail/src/domain/**"],
+      "excludeFiles": ["packages/modules/retail/src/domain/**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@stackpos/module-*",
+                  "@stackpos/module-*/**",
+                  "!@stackpos/module-retail",
+                  "!@stackpos/module-retail/**"
+                ],
+                "message": "Modules never import each other (spec 0004)."
+              },
+              {
+                "group": ["@stackpos/db", "@stackpos/db/**"],
+                "message": "Database code lives in apps/api/src/modules/retail (spec 0004)."
+              },
+              {
+                "group": ["react", "react/**", "@tauri-apps/**", "node:*", "node:*/**"],
+                "message": "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004)."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

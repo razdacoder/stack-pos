@@ -71,6 +71,39 @@ fn writes_a_dispatch_arm_per_contract() {
     assert!(out.dispatch.contains("pos_types::open::Method"));
 }
 
+fn with_module(key: &str) -> serde_json::Value {
+    let mut doc = document();
+    doc["definitions"]["SampleNote"] = json!({
+        "type": "object", "x-boundary": "common", "x-module": key,
+        "properties": { "text": { "type": "string" } }, "required": ["text"]
+    });
+    doc
+}
+
+#[test]
+fn places_module_contracts_under_modules_key() {
+    // covers: spec 0004 AC-17
+    let out = generate(&with_module("sample")).expect("generates");
+    assert!(out.generated.contains("pub mod modules {"));
+    assert!(out.generated.contains("pub mod sample {"));
+    assert!(out.generated.contains("pub use crate::SampleNote as SampleNote;"));
+    assert!(out.dispatch.contains("\"SampleNote\" => rt::<"));
+}
+
+#[test]
+fn writes_no_modules_namespace_without_module_contracts() {
+    let out = generate(&document()).expect("generates");
+    assert!(!out.generated.contains("pub mod modules"));
+}
+
+#[test]
+fn rejects_an_invalid_module_key() {
+    for bad in ["Sample", "s", "9lives", "has-dash"] {
+        let err = generate(&with_module(bad)).expect_err(bad);
+        assert!(err.contains("invalid x-module"), "{err}");
+    }
+}
+
 #[test]
 fn rejects_bad_documents() {
     let mut doc = document();

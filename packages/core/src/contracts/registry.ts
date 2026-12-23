@@ -12,6 +12,11 @@ export interface ContractMeta {
   open?: boolean;
   /** Hand written Rust type that replaces the generated one, e.g. `crate::Money`. */
   rust?: string;
+  /**
+   * Set by a module package for its own contracts (spec 0004): the module key. The codegen places
+   * the type under `pos_types::modules::<key>`. Core contracts leave it unset.
+   */
+  module?: string;
 }
 
 /** Every schema that crosses into Rust. Only registered schemas are emitted and generated. */

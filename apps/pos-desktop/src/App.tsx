@@ -1,6 +1,7 @@
 import type { AppInfo } from '@stackpos/core';
 import { useEffect, useState } from 'react';
 import { callCommand } from './lib/commands.js';
+import { ModuleHostProvider, ModuleScreens } from './module-host/ModuleHostProvider.js';
 
 // Placeholder shell: the selling screens arrive with feature 10 (first sale thread).
 // It proves the webview to Rust bridge works through a typed Tauri command.
@@ -23,6 +24,9 @@ export function App() {
         </p>
       )}
       {error && <p className="text-sm text-red-700">Could not reach the till core: {error}</p>}
+      <ModuleHostProvider>
+        <ModuleScreens />
+      </ModuleHostProvider>
     </main>
   );
 }

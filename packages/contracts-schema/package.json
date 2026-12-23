@@ -1,0 +1,24 @@
+{
+  "name": "@stackpos/contracts-schema",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Emits generated/contracts.schema.json from the core contracts plus every module's contracts (specs 0002, 0004). Dev only, never shipped.",
+  "exports": {
+    ".": "./src/emit-contracts.mjs"
+  },
+  "scripts": {
+    "contracts:emit": "node scripts/emit.mjs",
+    "dev:contracts": "node scripts/types-gen-watch.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@stackpos/core": "workspace:*",
+    "@stackpos/module-laundry": "workspace:*",
+    "@stackpos/module-restaurant": "workspace:*",
+    "@stackpos/module-retail": "workspace:*"
+  },
+  "devDependencies": {
+    "zod": "4.6.7"
+  }
+}

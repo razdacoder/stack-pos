@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { compareContracts, compareOpenApi, pickBaseline, verdict } from './contract-compat.mjs';
 
-const CONTRACTS = 'packages/core/generated/contracts.schema.json';
+const CONTRACTS = 'packages/contracts-schema/generated/contracts.schema.json';
 const OPENAPI = 'apps/api/openapi.json';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();

@@ -148,6 +148,30 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::ModifierId"
     },
+    "ModuleState": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "primaryModule": {
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/definitions/TillModuleSetting"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["rows"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "ModuleStateArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "Money": {
       "maximum": 9007199254740991,
       "minimum": -9007199254740991,
@@ -240,6 +264,23 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::TillId"
     },
+    "TillModuleSetting": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "module": {
+          "type": "string"
+        },
+        "settings": {}
+      },
+      "required": ["module", "enabled", "settings"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "Timestamp": {
       "format": "date-time",
       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
@@ -276,5 +317,5 @@
     }
   },
   "x-protocol-version": 1,
-  "x-tauri-commands": ["app_info"]
+  "x-tauri-commands": ["app_info", "module_state"]
 }

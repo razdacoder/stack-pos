@@ -38,6 +38,9 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 - This is the only service that touches Postgres (`src/database`, Drizzle on `pg`; schema and migrations live in `packages/db`).
 - Schema integration tests live in `test/schema*.int-spec.ts`. `test/support/seed.ts` has the seed helpers, and `freshMigratedDatabase()` gives a test file its own clone of the migrated template when it commits rows other files would trip over.
 - Error and crash reporting is undecided (feature 13), so NestJS Observe is not wired in.
+- One error shape: throw `ApiError` (`src/errors/api-error.ts`); the global `ApiErrorFilter` answers `{ error: { code, message, details? } }`. Request bodies are checked by the global `StandardSchemaValidationPipe`.
+- The module system (spec 0004) lives in `src/module-system`: `prepareModules` runs before `NestFactory` and decides the loaded set, `ModuleStateService` keeps the live state (5 s refresh plus `LISTEN app_events`), and `POST /api/v1/system/restart` makes both roles exit 0. A module's server half lives in `src/modules/<key>`, listed only in `src/modules/registry.ts`; its routes use `@ModuleRoute(key, { branch })`.
+- In dev nothing restarts a process that exited, so after a restart (or the setup wizard's restart) run `pnpm dev` again. If a module ever blocks boot, switch it off by hand: `UPDATE module_settings SET enabled = false WHERE module = '<key>' AND branch_id IS NULL;`
 
 ## Agent skills
 

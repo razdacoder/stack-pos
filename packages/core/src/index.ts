@@ -1,4 +1,5 @@
 // Shared domain code for the API and the till UI: Zod schemas, pricing and workflow.
-// It must stay free of vertical words (retail, laundry, restaurant) and of any I/O.
+// It must stay free of vertical words and of any I/O (spec 0004 enforces the first).
 export * from './contracts/index.js';
 export * from './system/status.js';
+export * from './modules/index.js';
