@@ -21,7 +21,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 4 | Data model | Foundation | done |
 | 5 | Module system & core boundary | Foundation | done |
 | 6 | Design system & UI foundation | Foundation | done |
-| 7 | Pricing & totals engine | Slice 1 | planned |
+| 7 | Pricing & totals engine | Slice 1 | in-progress |
 | 8 | Order workflow engine | Slice 1 | planned |
 | 9 | Device pairing & offline sync | Slice 1 | planned |
 | 10 | First sale thread | Slice 1 | planned |
