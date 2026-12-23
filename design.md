@@ -172,20 +172,77 @@ Every icon is from Lucide (`lucide-react`), imported one by one. Astryx's built 
 
 Import everything from `@stackpos/ui`. To add an Astryx component, add one export line to `packages/ui/src/components/index.ts` plus a story.
 
+Each component has stories for its states in every color mode and in the density it is meant for, and every story runs as a test with the axe check.
+
+### Actions and inputs
+
 | Component | When to use it | States | Keyboard |
 |---|---|---|---|
 | `Button` | Any action. One `primary` per area, for the main action; `secondary` for the rest. | default, hover, pressed, focus, disabled, loading | Tab to focus, Enter or Space to press |
+| `IconButton` | An action shown only as an icon (add, delete). Always give it a `label`; it is the spoken name and the tooltip. | default, focus, disabled, loading | As `Button` |
 | `TextInput` | One line of text with a visible label. | empty, filled, focus, invalid with message, disabled | Tab to focus; the whole box focuses the field |
+| `NumberInput` | A plain number that is not money (a quantity in a form). For money use `MoneyInput`. | empty, filled, entry error, disabled | Type a number; it commits on Enter or blur |
+| `MoneyInput` | Every money entry. Value is integer minor units or `null`. | empty, filled, refused keystroke (says why), error, disabled | Type or paste digits and one decimal point (the locale's or `.`) |
 | `Selector` | Pick one of a short list. | closed, open, selected, focus, disabled | Enter, Space or arrows open it; arrows move; Enter picks; Escape closes |
+| `CheckboxInput` | An on or off choice that takes effect when a form is saved. | unchecked, checked, indeterminate, disabled | Space toggles |
+| `Switch` | An on or off setting that takes effect at once. | off, on, loading, disabled | Space toggles |
 | `FileInput` | Upload a file, such as the logo. | empty, chosen, focus, disabled with a visible reason | Tab to the button, Enter or Space opens the file picker |
+| `Field`, `FieldLabel` | Label and describe a custom control that has no label of its own. | | |
+
+### Till keypads
+
+| Component | When to use it | States | Keyboard |
+|---|---|---|---|
+| `PinPad` | Staff PIN entry, 4 to 8 digits (default 4). Calls `onComplete(pin)` when full and clears itself; checking the PIN and lockout belong to the caller. | empty, part filled, wrong PIN message, disabled | Digits from the top row or the numeric keypad; Backspace deletes one; Delete clears; Tab walks the keys |
+| `TillKeypad` | Quantities and amounts on the till. Edits a plain entry string; parse it with core (`parseMoneyInput`). Options: decimal key (the locale's separator), `00` key, confirm key. | each layout, disabled | Digits, `.` or `,`, Backspace, Delete (clear), Enter (confirm) |
+
+Both keypads show large keys at the `lg` control size of the density (56px on the till), take physical keys only while mounted, and leave keys alone when you are typing in a text field elsewhere or holding Ctrl, Alt or Meta. `PinPad` shows entered digits only as filled dots, and screen readers hear "3 of 4 digits entered", never the digits.
+
+### Feedback and status
+
+| Component | When to use it | States | Keyboard |
+|---|---|---|---|
+| `StatusChip` | A short state on a row or card ("Paid", "Waiting to sync"). Roles: `neutral`, `info`, `success`, `warning`, `danger`, each with an icon. | each role | Not focusable |
+| `Badge` | A small label or count that is not a state (New, a tag). | each variant | Not focusable |
 | `Banner` | A message about the whole page or section (info, success, warning, error). | each status, dismissible or not | Its actions are buttons |
+| `OfflineBanner` | The till's sync state: "Offline, 3 sales waiting to sync", or "Update required, still selling offline". A polite live region. | offline (any count), update required | Not focusable |
+| `Toast` via `useToast()` | Brief confirmation of something that just happened ("Sale held"). Never for errors that block work; use `Banner`. The provider holds the toast region. | info, error, with an action, auto hiding or not | F6 jumps to the newest toast; its close button is a real button |
+| `Spinner` | Work in progress under a second or two. Give it an `aria-label` that says what is loading. | | |
+| `Skeleton` | Where content is about to appear. Decorative. | | |
+| `EmptyState` | A list or page with nothing in it yet, with what to do next. | with or without actions | Its actions are buttons |
+
+### Overlays
+
+| Component | When to use it | States | Keyboard |
+|---|---|---|---|
+| `Dialog`, `DialogHeader` | A focused task that needs its own space (hold a sale, edit a line). | open, closed | Focus moves in on open; Tab stays inside; Escape closes and focus returns to the opener |
+| `AlertDialog` | Confirm something destructive or final (void a sale). The action button names the action. | open, closed, action loading | As `Dialog` |
+
+### Layout, data and type
+
+| Component | When to use it | States | Keyboard |
+|---|---|---|---|
+| `AppShell` | The page frame: navigation plus a main landmark, with a skip link first. | | Tab reaches "Skip to content" first |
+| `SideNav`, `SideNavHeading`, `SideNavSection`, `SideNavItem` | The dashboard's navigation. Mark the current page with `isSelected`. | item, selected item | Items are links in order |
+| `Table` and its parts | Rows of records. Number columns use tabular numerals and align to the end. | | Its links and buttons follow the reading order |
+| `Card` | One discrete item on a page. | | |
+| `Divider` | A visual break between groups. Decorative. | | |
+| `Kbd` | Show a keyboard shortcut (`mod+k`). | | |
 | `Heading`, `Text` | All type. Pick the `size` and `type` props, never a pixel size. | | |
-| `HStack`, `VStack` | Layout rows and columns with theme gaps. | | |
+| `Stack`, `HStack`, `VStack`, `StackItem` | Layout rows and columns with theme gaps. | | |
+| `Icon` | A Lucide icon inside text or a control. | | |
+| `VisuallyHidden` | Text only screen readers read. | | |
+| `Theme` | Only for a nested preview (such as `ThemePreview`). Apps never render it; `StackposUiProvider` does. | | |
+
+### Brand and money
+
+| Component | When to use it | States | Keyboard |
+|---|---|---|---|
 | `MoneyText` | Every money amount. Takes integer minor units, formats with the business currency, digits and locale, tabular numerals. | | |
 | `BrandMark` | The business logo, or its name when there is none. | logo, name fallback (missing or failing logo) | Not focusable |
 | `ThemePreview` | The light, dark and high contrast preview tiles on the branding page. | | |
 
-The rest of the inventory in spec 0005 (`IconButton`, `NumberInput`, `Field`, `Checkbox`, `Switch`, `Dialog`, `AlertDialog`, `Toast`, `Table`, `Badge`, `EmptyState`, `Spinner`, `Skeleton`, `Kbd`, `AppShell`, `SideNav`, `MoneyInput`, `PinPad`, `TillKeypad`, `StatusChip`, `OfflineBanner`, and the keyboard components) arrives in the next slices of feature 6. Add each one to this table as it lands.
+The keyboard components of spec 0005 (`ShortcutScope`, `ShortcutHelp`, `useShortcut`, `ScannerProvider`, `useScan`) arrive in the next slice of feature 6. Add each one to this section as it lands.
 
 ## Keyboard and scanner model
 

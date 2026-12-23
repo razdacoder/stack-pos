@@ -3,6 +3,7 @@ export * from './registry.js';
 export * from '../values/errors.js';
 export * from '../values/money.js';
 export * from '../values/money-format.js';
+export * from '../values/money-input.js';
 export * from '../values/ids.js';
 export * from '../values/timestamp.js';
 export * from '../values/currency.js';

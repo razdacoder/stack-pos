@@ -104,16 +104,35 @@ export const Display: Story = {
   },
 };
 
-/** Figtree comes from the bundle (AC-4): loaded, and no font request leaves the origin. */
+/** Every `@font-face` source the page's stylesheets declare, resolved to absolute URLs. */
+function fontFaceSources(document: Document): string[] {
+  const sources: string[] = [];
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSFontFaceRule) {
+        for (const match of rule.style.getPropertyValue('src').matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+          if (match[1]) sources.push(new URL(match[1], rule.parentStyleSheet?.href ?? document.baseURI).href);
+        }
+      } else if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) {
+        visit(rule.cssRules);
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) visit(sheet.cssRules);
+  return sources;
+}
+
+/**
+ * Figtree comes from the bundle (AC-4): it loads, and every font the stylesheets declare is served by
+ * this origin. Reads the stylesheets rather than resource timing, whose buffer can fill on a cold run.
+ */
 export const FigtreeBundled: Story = {
   play: async ({ canvasElement }) => {
     const document = canvasElement.ownerDocument;
     await document.fonts.ready;
     await waitFor(() => expect(document.fonts.check('16px "Figtree Variable"')).toBe(true));
-    const fontRequests = performance
-      .getEntriesByType('resource')
-      .filter((entry) => /\.(woff2?|ttf|otf)(\?|$)/.test(entry.name));
-    await expect(fontRequests.length).toBeGreaterThan(0);
-    for (const entry of fontRequests) await expect(new URL(entry.name).origin).toBe(location.origin);
+    const sources = fontFaceSources(document);
+    await expect(sources.some((source) => /figtree/i.test(source))).toBe(true);
+    for (const source of sources) await expect(new URL(source).origin).toBe(location.origin);
   },
 };

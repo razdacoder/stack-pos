@@ -1,3 +1,4 @@
+import { LayerProvider } from '@astryxdesign/core/Layer';
 import { Theme } from '@astryxdesign/core/theme';
 import { DEFAULT_BRANDING, deriveAccent, type Branding } from '@stackpos/core';
 import { useEffect, useMemo, type ReactNode } from 'react';
@@ -21,7 +22,7 @@ const THEMES = { compact: stackposTheme, touch: stackposTouchTheme, display: sta
 
 /**
  * The one root every Stackpos screen renders inside: the theme for the app's density, the color mode,
- * the high contrast marker and the business brand. Apps never render Astryx `Theme` themselves.
+ * the high contrast marker, the business brand and the toast region. Apps never render Astryx `Theme` themselves.
  *
  * `contrast` is Astryx dark plus `data-contrast="high"`; `system` adds `data-contrast="system"`, so the
  * OS's prefers-contrast applies the same overlay. The marker is also copied to `<html>`, as Astryx does
@@ -49,7 +50,10 @@ export function StackposUiProvider({
       <style data-stackpos-brand="">{css}</style>
       {/* `display: contents` adds no box, but its custom properties still reach every descendant. */}
       <div data-contrast={contrast} style={{ display: 'contents' }}>
-        <BrandingProvider branding={branding}>{children}</BrandingProvider>
+        <BrandingProvider branding={branding}>
+          {/* The toast region and overlay layer for every `useToast()` and portaled layer below. */}
+          <LayerProvider>{children}</LayerProvider>
+        </BrandingProvider>
       </div>
     </Theme>
   );
