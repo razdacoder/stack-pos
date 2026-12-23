@@ -1,1 +1,6 @@
-@import 'tailwindcss';
+/* First line, always: it declares the cascade layer order (spec 0005). */
+@import '@stackpos/ui/styles.css';
+
+@source '.';
+/* Module dashboard screens live in workspace packages, which automatic scanning skips. */
+@source '../../../packages/modules/*/src';

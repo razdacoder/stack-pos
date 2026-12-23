@@ -39,7 +39,7 @@ const importScanned = files.filter(
     !f.endsWith('.d.ts') &&
     !/(^|\/)(generated|dist|node_modules)\//.test(f) &&
     !f.endsWith('routeTree.gen.ts') &&
-    /^(apps\/[^/]+\/(src|test)|packages\/(core|db|api-client|config)|packages\/modules\/[^/]+\/src)\//.test(f),
+    /^(apps\/[^/]+\/(src|test)|packages\/(core|db|api-client|config|ui)|packages\/modules\/[^/]+\/src)\//.test(f),
 );
 for (const file of importScanned) failures.push(...importFailures(file, importsOf(read(file), file)));
 

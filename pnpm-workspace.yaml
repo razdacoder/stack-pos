@@ -13,6 +13,14 @@ permissions:
   # Its postinstall only runs `lefthook install`; the root `prepare` script does that instead.
   lefthook:
     build: false
+  # Both postinstalls only print an `astryx init` nudge; init is run by hand in packages/ui (spec 0005).
+  '@astryxdesign/core':
+    build: false
+  '@astryxdesign/cli':
+    build: false
+  # Storybook's esbuild: the postinstall only checks its platform binary, which comes from an optional dependency.
+  esbuild:
+    build: false
   # Spec 0001 follow up: no Drizzle agent skill is installed until someone reviews one by hand.
   drizzle-kit:
     skills: false

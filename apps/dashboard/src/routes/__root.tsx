@@ -1,3 +1,4 @@
+import { StackposUiProvider } from '@stackpos/ui';
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { enabledModuleKeys } from '../module-host/enabled';
@@ -36,7 +37,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body className="bg-neutral-50 text-neutral-900 antialiased">
-        {children}
+        <StackposUiProvider density="compact">{children}</StackposUiProvider>
         <Scripts />
       </body>
     </html>

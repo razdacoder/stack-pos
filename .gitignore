@@ -10,3 +10,8 @@ target/
 !.env.example
 coverage/
 files/
+
+# Playwright and Storybook output
+**/test-results/
+**/playwright-report/
+**/storybook-static/

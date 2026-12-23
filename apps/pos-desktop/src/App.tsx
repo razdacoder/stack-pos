@@ -1,4 +1,5 @@
 import type { AppInfo } from '@stackpos/core';
+import { Heading, Text } from '@stackpos/ui';
 import { useEffect, useState } from 'react';
 import { callCommand } from './lib/commands.js';
 import { ModuleHostProvider, ModuleScreens } from './module-host/ModuleHostProvider.js';
@@ -17,11 +18,11 @@ export function App() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-neutral-50 p-8 text-neutral-900">
-      <h1 className="text-2xl font-semibold">Stackpos Till</h1>
+      <Heading level={1}>Stackpos Till</Heading>
       {info && (
-        <p className="text-sm text-neutral-600">
+        <Text as="p" color="secondary">
           Core {info.version} on {info.os} ({info.arch})
-        </p>
+        </Text>
       )}
       {error && <p className="text-sm text-red-700">Could not reach the till core: {error}</p>}
       <ModuleHostProvider>

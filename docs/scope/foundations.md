@@ -65,10 +65,10 @@ spec [0004](../specs/0004-module-system-core-boundary/index.md) · code in `pack
 ### 6. Design system & UI foundation · in-progress
 Shared visual language and base components for the back office dashboard and the desktop till (keyboard first, touch friendly, readable on a kitchen screen).
 **Done when:** `design.md` covers type, color, spacing and components; base components are shared by dashboard and desktop and handle focus and keyboard.
-spec [0005](../specs/0005-design-system-ui-foundation/index.md)
+spec [0005](../specs/0005-design-system-ui-foundation/index.md) · code in `packages/ui`, `scripts/boundaries.mjs`
 - [x] Design it (spec): `/architect design system & UI foundation`
 - [ ] Build it: `/develop design system & UI foundation`
-  - [ ] Thin thread: `packages/ui` on pinned Astryx in both apps, layer order and theming exit checks, import bans, Storybook story tests in CI (AC-1, AC-11, AC-13)
+  - [x] Thin thread: `packages/ui` on pinned Astryx in both apps, layer order and theming exit checks, import bans, Storybook story tests in CI (AC-1, AC-11, AC-13)
   - [ ] Branding end to end: migration, core `deriveAccent`, branding API, SSR theme and accent, Branding & region page, logo upload to S3 compatible storage, till `branding_state` (AC-14 to AC-22)
   - [ ] Themes and `design.md`: touch and display densities, high contrast, contrast pair test, Figtree and Lucide (AC-2 to AC-4)
   - [ ] Components and keyboard: Astryx core set, money, keypads, status and offline banner, shortcut layer and scanner guard (AC-5 to AC-10)

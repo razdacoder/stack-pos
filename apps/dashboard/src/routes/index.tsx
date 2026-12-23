@@ -1,5 +1,6 @@
 import { statusControllerStatusV1 } from '@stackpos/api-client';
 import { systemStatusSchema, type ComponentStatus } from '@stackpos/core';
+import { Heading, Text } from '@stackpos/ui';
 import { createFileRoute } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { apiForRequest } from '../server/api';
@@ -22,8 +23,10 @@ function StatusPage() {
 
   return (
     <main className="mx-auto max-w-xl p-8">
-      <h1 className="text-2xl font-semibold">Stackpos</h1>
-      <p className="mt-1 text-sm text-neutral-600">Deployment status</p>
+      <Heading level={1}>Stackpos</Heading>
+      <Text as="p" color="secondary">
+        Deployment status
+      </Text>
       {result.ok ? (
         <ul className="mt-6 divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
           <StatusRow name="API" status={result.status.api} />

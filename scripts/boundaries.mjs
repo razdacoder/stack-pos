@@ -4,7 +4,13 @@ import path from 'node:path';
 import ts from 'typescript';
 
 /** Packages that are core: they may never depend on a module package. */
-export const CORE_PACKAGES = ['@stackpos/core', '@stackpos/db', '@stackpos/api-client', '@stackpos/config'];
+export const CORE_PACKAGES = [
+  '@stackpos/core',
+  '@stackpos/db',
+  '@stackpos/api-client',
+  '@stackpos/config',
+  '@stackpos/ui',
+];
 export const MODULE_PREFIX = '@stackpos/module-';
 
 /**
@@ -15,6 +21,8 @@ export const CORE_AREAS = [
   { root: 'packages/core', exclude: ['generated', 'fixtures', 'dist', 'node_modules'] },
   { root: 'packages/db/src', exclude: ['schema/modules'] },
   { root: 'packages/api-client/src', exclude: ['generated'] },
+  // The shared UI kit is core (spec 0005): one kit for every vertical.
+  { root: 'packages/ui', exclude: ['dist', 'node_modules', 'storybook-static'] },
   { root: 'apps/api/src', exclude: ['modules'] },
   { root: 'apps/api/test', exclude: ['modules'] },
   { root: 'apps/pos-desktop/src', exclude: ['modules'] },
@@ -229,7 +237,7 @@ function appPlace(file) {
 export function importFailures(file, imports) {
   const failures = [];
   const fail = (line, rule, message) => failures.push({ file, line, rule, message });
-  const coreMatch = /^packages\/(core|db|api-client|config)\//.exec(file);
+  const coreMatch = /^packages\/(core|db|api-client|config|ui)\//.exec(file);
   const modulePkg = /^packages\/modules\/([^/]+)\/src\/(.*)$/.exec(file);
   const place = appPlace(file);
 
@@ -261,7 +269,12 @@ export function importFailures(file, imports) {
       if (
         rest.startsWith('domain/') &&
         !/\.(spec|test)\.[jt]sx?$/.test(rest) &&
-        (spec === 'react' || spec.startsWith('react/') || spec.startsWith('@tauri-apps/') || spec.startsWith('node:'))
+        (spec === 'react' ||
+          spec.startsWith('react/') ||
+          spec.startsWith('@tauri-apps/') ||
+          spec.startsWith('node:') ||
+          spec === '@stackpos/ui' ||
+          spec.startsWith('@stackpos/ui/'))
       ) {
         fail(
           line,

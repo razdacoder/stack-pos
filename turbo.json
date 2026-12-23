@@ -74,6 +74,11 @@
     },
     "@stackpos/contracts-schema#test": {
       "dependsOn": ["^build", "pos-types#gen"]
+    },
+    "test:stories": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$"],
+      "outputs": []
     }
   }
 }

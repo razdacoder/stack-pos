@@ -182,3 +182,20 @@ void test('package graph rules', () => {
   ]);
   assert.deepEqual(bannedWords(packages), ['garment', 'laundry', 'shop']);
 });
+
+void test('packages/ui is a core area: word scan applies and it may not import a module (spec 0005)', () => {
+  assert.equal(inCoreArea('packages/ui/src/components/index.ts'), true);
+  assert.equal(inCoreArea('packages/ui/dist/index.js'), false);
+  assert.deepEqual(rules(importFailures('packages/ui/src/a.ts', [{ spec: '@stackpos/module-retail', line: 1 }])), [
+    'core-imports-module',
+  ]);
+  assert.deepEqual(rules(packageFailures({ '@stackpos/ui': { dependencies: { '@stackpos/module-retail': '*' } } })), [
+    'core-depends-on-module',
+  ]);
+});
+
+void test("a module's till may import the UI kit, its domain may not (spec 0005)", () => {
+  const ui = [{ spec: '@stackpos/ui', line: 1 }];
+  assert.deepEqual(importFailures('packages/modules/retail/src/till/index.tsx', ui), []);
+  assert.deepEqual(rules(importFailures('packages/modules/retail/src/domain/index.ts', ui)), ['domain-not-pure']);
+});

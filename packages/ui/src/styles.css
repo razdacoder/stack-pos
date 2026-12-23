@@ -1,0 +1,22 @@
+/*
+ * @stackpos/ui shared stylesheet (spec 0005). Each app imports it as the FIRST line of its own
+ * styles.css, so the layer order below is the first one the page sees. A stylesheet loaded before
+ * this one silently breaks theming: keep it first.
+ *
+ * Layer order: brand overrides beat the base theme, high contrast beats the brand, and Tailwind
+ * utilities stay last so a className can still override a component on purpose.
+ */
+@layer reset, theme, base, astryx-base, astryx-theme, stackpos-brand, stackpos-contrast, components, utilities;
+
+/* Astryx's "add to an app that already uses Tailwind" form. Sources are listed explicitly below
+   and by each app, so scanning never depends on which folder Vite was started from. */
+@import 'tailwindcss' source(none);
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import './theme/generated/stackpos.css';
+/* Bridge: utility names such as bg-surface, text-primary and border-border read theme tokens. */
+@import '@astryxdesign/core/tailwind-theme.css';
+/* Figtree, bundled with the app: no network font request (AC-4). */
+@import '@fontsource-variable/figtree';
+
+@source '.';

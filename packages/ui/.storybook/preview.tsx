@@ -1,0 +1,47 @@
+import type { Preview } from '@storybook/react-vite';
+import '../src/styles.css';
+import { StackposUiProvider } from '../src/providers/StackposUiProvider';
+import { COLOR_MODES, DENSITIES, type ColorMode, type Density } from '../src/theme/modes';
+
+function isColorMode(value: unknown): value is ColorMode {
+  return COLOR_MODES.some((mode) => mode === value);
+}
+
+function isDensity(value: unknown): value is Density {
+  return DENSITIES.some((density) => density === value);
+}
+
+const preview: Preview = {
+  // Every story renders inside the real provider, in the color mode and density picked in the toolbar
+  // (or pinned by the story through `globals`).
+  globalTypes: {
+    mode: {
+      description: 'Color mode',
+      toolbar: { title: 'Mode', icon: 'contrast', items: ['light', 'dark', 'contrast'], dynamicTitle: true },
+    },
+    density: {
+      description: 'Density',
+      toolbar: { title: 'Density', icon: 'component', items: [...DENSITIES], dynamicTitle: true },
+    },
+  },
+  initialGlobals: { mode: 'light', density: 'compact' },
+  decorators: [
+    (Story, { globals }) => (
+      <StackposUiProvider
+        density={isDensity(globals.density) ? globals.density : 'compact'}
+        mode={isColorMode(globals.mode) ? globals.mode : 'light'}
+      >
+        <Story />
+      </StackposUiProvider>
+    ),
+  ],
+  parameters: {
+    // Any axe violation fails the story test, so it fails CI (AC-5, AC-13).
+    a11y: {
+      test: 'error',
+      options: { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } },
+    },
+  },
+};
+
+export default preview;

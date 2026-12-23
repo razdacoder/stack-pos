@@ -17,7 +17,8 @@
     "**/gen/**",
     "**/src/generated/**",
     "**/routeTree.gen.ts",
-    "**/coverage/**"
+    "**/coverage/**",
+    "packages/ui/src/theme/generated/**"
   ],
   "rules": {
     "typescript/no-explicit-any": "error",
@@ -37,7 +38,18 @@
         "allowWithDecorator": true
       }
     ],
-    "import/no-named-as-default-member": "off"
+    "import/no-named-as-default-member": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+            "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {
@@ -47,7 +59,9 @@
         "**/*.config.mts",
         "**/*.config.js",
         "**/*.config.mjs",
-        "apps/dashboard/src/routes/**"
+        "apps/dashboard/src/routes/**",
+        "**/*.stories.tsx",
+        "**/.storybook/**"
       ],
       "rules": {
         "import/no-default-export": "off"
@@ -77,6 +91,10 @@
               {
                 "group": ["@stackpos/db/**", "drizzle-orm/**", "postgres", "postgres/**", "pg-*"],
                 "message": "The dashboard holds no data access (spec 0001 rule 2)."
+              },
+              {
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
               }
             ]
           }
@@ -95,6 +113,12 @@
                 "importNames": ["invoke"],
                 "message": "Call Tauri commands through callCommand in src/lib/commands.ts, which parses results with the Zod contracts (spec 0002)."
               }
+            ],
+            "patterns": [
+              {
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
+              }
             ]
           }
         ]
@@ -103,11 +127,21 @@
     {
       "files": ["apps/pos-desktop/src/lib/commands.ts"],
       "rules": {
-        "no-restricted-imports": "off"
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
+              }
+            ]
+          }
+        ]
       }
     },
     {
-      "files": ["packages/core/**", "packages/db/**", "packages/api-client/src/**"],
+      "files": ["packages/core/**", "packages/db/**", "packages/api-client/src/**", "packages/ui/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -141,6 +175,10 @@
               {
                 "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/laundry (spec 0004)."
+              },
+              {
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
               }
             ]
           }
@@ -169,7 +207,19 @@
                 "message": "Database code lives in apps/api/src/modules/laundry (spec 0004)."
               },
               {
-                "group": ["react", "react/**", "@tauri-apps/**", "node:*", "node:*/**"],
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
+              },
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "@tauri-apps/**",
+                  "node:*",
+                  "node:*/**",
+                  "@stackpos/ui",
+                  "@stackpos/ui/**"
+                ],
                 "message": "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004)."
               }
             ]
@@ -196,6 +246,10 @@
               {
                 "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/restaurant (spec 0004)."
+              },
+              {
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
               }
             ]
           }
@@ -224,7 +278,19 @@
                 "message": "Database code lives in apps/api/src/modules/restaurant (spec 0004)."
               },
               {
-                "group": ["react", "react/**", "@tauri-apps/**", "node:*", "node:*/**"],
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
+              },
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "@tauri-apps/**",
+                  "node:*",
+                  "node:*/**",
+                  "@stackpos/ui",
+                  "@stackpos/ui/**"
+                ],
                 "message": "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004)."
               }
             ]
@@ -251,6 +317,10 @@
               {
                 "group": ["@stackpos/db", "@stackpos/db/**"],
                 "message": "Database code lives in apps/api/src/modules/retail (spec 0004)."
+              },
+              {
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
               }
             ]
           }
@@ -279,7 +349,19 @@
                 "message": "Database code lives in apps/api/src/modules/retail (spec 0004)."
               },
               {
-                "group": ["react", "react/**", "@tauri-apps/**", "node:*", "node:*/**"],
+                "group": ["@astryxdesign/*", "@astryxdesign/**", "@stylexjs/*", "@stylexjs/**"],
+                "message": "Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005)."
+              },
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "@tauri-apps/**",
+                  "node:*",
+                  "node:*/**",
+                  "@stackpos/ui",
+                  "@stackpos/ui/**"
+                ],
                 "message": "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004)."
               }
             ]
