@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // covers: spec 0004 AC-13 (navigation only for modules that are on) on the dashboard.
+// covers: spec 0005 AC-12 (ModuleNav inside the kit's SideNav, named groups, aria-current).
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -79,7 +80,7 @@ describe('ModuleNav', () => {
     expect(linkNames().map(([name]) => name)).toEqual(['Status', 'Modules', 'Branding & region', 'Alpha']);
   });
 
-  it('groups the links under named sections and marks the current page', () => {
+  it('AC-12: groups the links under named sections and marks the current page', () => {
     renderNav(['alpha']);
 
     const nav = screen.getByRole('navigation', { name: 'Main' });
@@ -89,7 +90,7 @@ describe('ModuleNav', () => {
     expect(within(nav).getByRole('link', { name: 'Status' }).getAttribute('aria-current')).toBeNull();
   });
 
-  it('leaves out the module section when no module is on', () => {
+  it('AC-12: leaves out the module section when no module is on', () => {
     renderNav([]);
 
     expect(screen.queryByRole('group', { name: 'Modules' })).toBeNull();

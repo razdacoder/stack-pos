@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+// covers: spec 0005 AC-1 (the dashboard renders kit components through SSR with no hydration warning).
 
 // React reports a server and client markup difference on the console (dev) or as error #418/#423 (prod).
 const HYDRATION = /hydrat|did not match|#418|#423/i;

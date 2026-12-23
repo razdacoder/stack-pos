@@ -1,4 +1,4 @@
-// Render smoke test of the till placeholder in a real browser with the real stylesheet (spec 0005, AC-1).
+// covers: spec 0005 AC-1, AC-12 (the till placeholder renders on the kit in a real browser with the real stylesheet).
 // Outside Tauri the core command fails, so the screen must still render and say so.
 import { StackposUiProvider } from '@stackpos/ui';
 import { StrictMode } from 'react';

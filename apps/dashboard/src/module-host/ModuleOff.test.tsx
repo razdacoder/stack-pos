@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // covers: spec 0004 AC-13 (a direct URL to a module that is off shows "this module is off", not an error).
+// covers: spec 0005 AC-12 (the off page on kit components, inside the shell's main landmark).
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ModuleOff } from './ModuleOff';
@@ -20,7 +21,7 @@ describe('ModuleOff', () => {
     expect(screen.getByText(/An owner can turn it on in settings/)).toBeDefined();
   });
 
-  it('renders as a region named by its heading (the shell owns the main landmark) and shows no error alert', () => {
+  it('AC-12: renders as a region named by its heading (the shell owns the main landmark) and shows no error alert', () => {
     render(<ModuleOff moduleKey="beta" />);
 
     expect(screen.getByRole('region', { name: 'This module is off' })).toBeDefined();

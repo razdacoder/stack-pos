@@ -74,4 +74,4 @@ spec [0005](../specs/0005-design-system-ui-foundation/index.md) · code in `pack
   - [x] Components and keyboard: Astryx core set, money, keypads, status and offline banner, shortcut layer and scanner guard (AC-5 to AC-10)
   - [x] Existing screens moved onto the kit and the raw style scan (AC-11, AC-12)
 - [ ] Verify it: `/check verify design system & UI foundation`
-- [ ] Test it: `/test design system & UI foundation`
+- [x] Test it: `/test design system & UI foundation`
