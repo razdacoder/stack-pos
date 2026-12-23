@@ -1,13 +1,12 @@
 // Astryx components, reexported under their own names. Apps and modules import UI only from
 // `@stackpos/ui` (spec 0005, AC-11). Adding one is an export line here plus a story.
-export { AlertDialog, type AlertDialogProps } from '@astryxdesign/core/AlertDialog';
 export { AppShell } from '@astryxdesign/core/AppShell';
 export { Badge, type BadgeProps, type BadgeVariant } from '@astryxdesign/core/Badge';
 export { Banner, type BannerProps } from '@astryxdesign/core/Banner';
 export { Button, type ButtonProps } from '@astryxdesign/core/Button';
 export { Card, type CardProps } from '@astryxdesign/core/Card';
 export { CheckboxInput, type CheckboxInputProps } from '@astryxdesign/core/CheckboxInput';
-export { Dialog, DialogHeader, type DialogHeaderProps } from '@astryxdesign/core/Dialog';
+export { DialogHeader, type DialogHeaderProps } from '@astryxdesign/core/Dialog';
 export { Divider, type DividerProps } from '@astryxdesign/core/Divider';
 export { EmptyState, type EmptyStateProps } from '@astryxdesign/core/EmptyState';
 export { Field, FieldLabel, type FieldLabelProps, type FieldProps } from '@astryxdesign/core/Field';
@@ -62,7 +61,8 @@ export { Theme } from '@astryxdesign/core/theme';
 export { Toast, useToast, type ToastProps } from '@astryxdesign/core/Toast';
 export { VisuallyHidden, type VisuallyHiddenProps } from '@astryxdesign/core/VisuallyHidden';
 
-// Stackpos components.
+// Stackpos components. `Dialog` and `AlertDialog` wrap Astryx's to push a shortcut scope while open.
+export { AlertDialog, Dialog, type AlertDialogProps, type DialogProps } from './Dialog/Dialog.js';
 export { BrandMark, type BrandMarkProps } from './BrandMark/BrandMark.js';
 export { MoneyInput, type MoneyInputProps } from './MoneyInput/MoneyInput.js';
 export { MoneyText, type MoneyTextProps } from './MoneyText/MoneyText.js';

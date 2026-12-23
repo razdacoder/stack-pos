@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { isTextField } from '../../keyboard/text-field.js';
 
 /** A key a keypad understands, from a touch press or a physical keyboard. */
 export type KeypadKey =
@@ -7,16 +8,6 @@ export type KeypadKey =
   | { kind: 'backspace' }
   | { kind: 'clear' }
   | { kind: 'confirm' };
-
-const NON_TEXT_INPUTS = new Set(['button', 'checkbox', 'radio', 'submit', 'reset', 'file', 'range', 'color']);
-
-/** True for a field that takes typed text, where keys belong to the field, not to a keypad. */
-export function isTextField(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  if (target instanceof HTMLTextAreaElement) return true;
-  return target instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(target.type);
-}
 
 /**
  * Reads a physical key as a keypad key: the top row digits and the numeric keypad (with or without

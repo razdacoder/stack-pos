@@ -215,7 +215,7 @@ Both keypads show large keys at the `lg` control size of the density (56px on th
 
 | Component | When to use it | States | Keyboard |
 |---|---|---|---|
-| `Dialog`, `DialogHeader` | A focused task that needs its own space (hold a sale, edit a line). | open, closed | Focus moves in on open; Tab stays inside; Escape closes and focus returns to the opener |
+| `Dialog`, `DialogHeader` | A focused task that needs its own space (hold a sale, edit a line). Pushes its own shortcut scope while open. | open, closed | Focus moves in on open; Tab stays inside; Escape closes and focus returns to the opener |
 | `AlertDialog` | Confirm something destructive or final (void a sale). The action button names the action. | open, closed, action loading | As `Dialog` |
 
 ### Layout, data and type
@@ -242,20 +242,29 @@ Both keypads show large keys at the `lg` control size of the density (56px on th
 | `BrandMark` | The business logo, or its name when there is none. | logo, name fallback (missing or failing logo) | Not focusable |
 | `ThemePreview` | The light, dark and high contrast preview tiles on the branding page. | | |
 
-The keyboard components of spec 0005 (`ShortcutScope`, `ShortcutHelp`, `useShortcut`, `ScannerProvider`, `useScan`) arrive in the next slice of feature 6. Add each one to this section as it lands.
 
 ## Keyboard and scanner model
 
-- **Every action works from the keyboard.** Focus is always visible (the focus ring above), and the tab order follows the reading order.
-- **Shortcuts** go through `useShortcut({ id, keys, label, scope, global?, onTrigger })`, with `tinykeys` syntax (`F2`, `$mod+K`). Scopes form a stack: a screen pushes one with `ShortcutScope`, an open dialog pushes its own, and only the top scope plus global shortcuts fire.
+`StackposUiProvider` mounts the shortcut root (with the help sheet) and the scanner guard, so every screen has them. The code is in `packages/ui/src/keyboard`, and the stories in `src/keyboard/stories` script both.
+
+- **Every action works from the keyboard.** Focus is always visible (the focus ring above), and the tab order follows the reading order. A shortcut adds speed; it never replaces a visible control.
+- **Shortcuts** go through `useShortcut({ id, keys, label, scope?, global?, onTrigger })`, with one key press in `tinykeys` syntax (`F2`, `$mod+K`, `Shift+D`; no sequences). `label` is what the help sheet shows, in the business's words ("Hold the sale").
+- **Scopes.** Wrap a screen in `<ShortcutScope name="sale">`. Scopes stack by depth: the deepest open one is on top, and only its shortcuts plus global ones fire. `Dialog` and `AlertDialog` from `@stackpos/ui` push their own scope while open, so a dialog's shortcuts take over and the screen's stay quiet until it closes. A shortcut inside a closed scope (a closed dialog that keeps its content mounted) is not registered at all.
+- **Text fields.** A shortcut never fires while focus is in a text field (inputs, text areas, editable content), so typing is never taken over. Mark it `global` only for keys that never type text, such as function keys and combinations with Ctrl or Meta; a global shortcut fires in any scope and in text fields.
+- **Conflicts.** Two shortcuts on the same keys that could fire together (same scope, or either one global), a repeated id, or a claim on a reserved key throw a `ShortcutConflictError` in development, so the test or story that mounts them fails. In a production build the later one is logged and ignored.
+- **The help sheet.** `F1` opens it from anywhere; `?` opens it when focus is not in a text field. It lists every shortcut active when it opened, with its keys in `Kbd` labels, then the shared keys. It is a dialog with its own scope above every screen: Escape closes it and focus goes back where it was.
 - **Reserved keys**: `F1` and `?` open the help sheet, `Escape` closes the top overlay. A feature that claims a key lists it here.
 
 | Key | Owner | Does |
 |---|---|---|
 | `F1`, `?` | shared | Open the shortcut help sheet |
 | `Escape` | shared | Close the top overlay |
+| digits, `.`, `,`, Backspace, Delete, Enter | `PinPad`, `TillKeypad` while mounted | Keypad entry, outside text fields |
 
-- **Barcode scanners** type fast and end with Enter. `ScannerProvider` spots a burst (at least 6 characters, at most 30ms apart, ended by Enter by default), stops the Enter, puts back the text the focused field had before the burst (unless that field accepts scans), and hands the code to the innermost `useScan` handler. The limits are provider props, so a till setting can tune them later.
+- **Barcode scanners** type fast and end with Enter. `ScannerProvider` listens in the capture phase and spots a burst: at least 6 printable characters, each within 30ms of the last, ended by a terminator (Enter by default; add Tab for scanners set up that way). Then it stops the Enter so nothing submits, puts the focused text field back to its value before the burst, and calls the innermost `useScan(handler)` with the code. Innermost means the deepest open scope (an open dialog over a screen), then the latest mounted. A slower key starts a new burst, so a person typing is never mistaken for a scanner, and keys during IME composition are ignored.
+- **Fields that take a scan.** Spread `acceptsScan` on a field or an element around it (`<div {...acceptsScan}><TextInput label="Barcode" ... /></div>`), and the code becomes that field's value instead of being undone.
+- **Tuning.** `StackposUiProvider scanner={{ minLength, maxGapMs, terminators }}`, so a till setting (feature 17) can change them later.
+- **Keep single letter shortcuts rare.** A scanner types letters and digits too. Outside a text field a scan's characters reach plain shortcuts and keypads before the Enter ends the burst, so prefer function keys and Ctrl or Meta combinations for anything a scan could trigger.
 
 ## Motion
 

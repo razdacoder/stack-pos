@@ -71,7 +71,7 @@ spec [0005](../specs/0005-design-system-ui-foundation/index.md) · code in `pack
   - [x] Thin thread: `packages/ui` on pinned Astryx in both apps, layer order and theming exit checks, import bans, Storybook story tests in CI (AC-1, AC-11, AC-13)
   - [x] Branding end to end: migration, core `deriveAccent`, branding API, SSR theme and accent, Branding & region page, logo upload to S3 compatible storage, till `branding_state` (AC-14 to AC-22)
   - [x] Themes and `design.md`: touch and display densities, high contrast, contrast pair test, Figtree and Lucide (AC-2 to AC-4)
-  - [ ] Components and keyboard: Astryx core set, money, keypads, status and offline banner, shortcut layer and scanner guard (AC-5 to AC-10)
+  - [x] Components and keyboard: Astryx core set, money, keypads, status and offline banner, shortcut layer and scanner guard (AC-5 to AC-10)
   - [ ] Existing screens moved onto the kit and the raw style scan (AC-11, AC-12)
 - [ ] Verify it: `/check verify design system & UI foundation`
 - [ ] Test it: `/test design system & UI foundation`
