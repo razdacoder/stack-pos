@@ -18,3 +18,9 @@ files/
 skills-lock.json
 # Docs are hand written and edited line by line by the workflow skills; keep them as written.
 *.md
+
+# astryx theme build output, checked for drift by `theme:check` (spec 0005)
+packages/ui/src/theme/stackpos-themes.*
+**/test-results/
+**/playwright-report/
+**/storybook-static/

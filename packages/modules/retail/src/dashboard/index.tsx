@@ -8,7 +8,7 @@ export function RetailDashboardHome() {
       <h1 id="retail-home-title" className="text-2xl font-semibold">
         Retail
       </h1>
-      <p className="mt-1 text-sm text-neutral-600">Retail reports and settings arrive with later features.</p>
+      <p className="mt-1 text-sm text-secondary">Retail reports and settings arrive with later features.</p>
     </section>
   );
 }

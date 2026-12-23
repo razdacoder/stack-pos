@@ -107,6 +107,11 @@ jobs:
           git diff --exit-code -- apps/api/openapi.json packages/api-client/src/generated \
             || { echo "::error::openapi.json or the generated client is stale. Run pnpm openapi and commit the result."; exit 1; }
 
+      - name: UI theme drift check (spec 0005)
+        run: |
+          pnpm --filter @stackpos/ui theme:check \
+            || { echo "::error::The built theme family in packages/ui/src/theme/stackpos-themes.* is stale. Run pnpm --filter @stackpos/ui theme:build and commit the result."; exit 1; }
+
       - name: Script tests (contract compatibility and boundary rules)
         run: pnpm test:scripts
 
@@ -115,3 +120,57 @@ jobs:
 
       - name: Contract compatibility, N−1 (spec 0002)
         run: pnpm check:contracts
+
+  ui-browser:
+    # Spec 0005: every Storybook story as a Chromium test with the axe check, the till App render smoke
+    # test, and the dashboard SSR hydration smoke test. Kept out of the main job and root `pnpm test`.
+    name: UI in the browser (stories, axe, smoke)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @stackpos/ui exec playwright install --with-deps chromium
+
+      - name: Install Chromium system libraries
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @stackpos/ui exec playwright install-deps chromium
+
+      - name: Build the workspace packages the apps import
+        run: pnpm turbo run build --filter='dashboard^...' --filter='pos-desktop^...'
+
+      - name: Storybook story tests with axe (a violation fails)
+        run: pnpm turbo run test:stories --filter=@stackpos/ui
+
+      - name: Till App render smoke test
+        run: pnpm --filter pos-desktop test:browser
+
+      - name: Dashboard SSR hydration smoke test
+        env:
+          CI: true
+        run: pnpm --filter dashboard test:e2e

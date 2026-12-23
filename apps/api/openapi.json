@@ -919,6 +919,396 @@
         ]
       }
     },
+    "/api/v1/branding": {
+      "get": {
+        "operationId": "BrandingController_get_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The business branding, or the defaults before setup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "locale": {
+                      "type": "string"
+                    },
+                    "currencyCode": {
+                      "type": "string"
+                    },
+                    "currencyMinorUnitDigits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "accent": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "logo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "mime": {
+                          "type": "string",
+                          "enum": [
+                            "image/png",
+                            "image/webp"
+                          ]
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "mime",
+                        "width",
+                        "height"
+                      ]
+                    },
+                    "configured": {
+                      "type": "boolean"
+                    },
+                    "logoUploads": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "locale",
+                    "currencyCode",
+                    "currencyMinorUnitDigits",
+                    "accent",
+                    "logo",
+                    "configured",
+                    "logoUploads"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "branding"
+        ]
+      },
+      "put": {
+        "operationId": "BrandingController_update_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accent": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The branding after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "locale": {
+                      "type": "string"
+                    },
+                    "currencyCode": {
+                      "type": "string"
+                    },
+                    "currencyMinorUnitDigits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "accent": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "logo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "mime": {
+                          "type": "string",
+                          "enum": [
+                            "image/png",
+                            "image/webp"
+                          ]
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "mime",
+                        "width",
+                        "height"
+                      ]
+                    },
+                    "configured": {
+                      "type": "boolean"
+                    },
+                    "logoUploads": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "locale",
+                    "currencyCode",
+                    "currencyMinorUnitDigits",
+                    "accent",
+                    "logo",
+                    "configured",
+                    "logoUploads"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "branding"
+        ]
+      }
+    },
+    "/api/v1/branding/logo": {
+      "post": {
+        "operationId": "BrandingController_uploadLogo_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The branding with the new logo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "locale": {
+                      "type": "string"
+                    },
+                    "currencyCode": {
+                      "type": "string"
+                    },
+                    "currencyMinorUnitDigits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "accent": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "logo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "mime": {
+                          "type": "string",
+                          "enum": [
+                            "image/png",
+                            "image/webp"
+                          ]
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "mime",
+                        "width",
+                        "height"
+                      ]
+                    },
+                    "configured": {
+                      "type": "boolean"
+                    },
+                    "logoUploads": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "locale",
+                    "currencyCode",
+                    "currencyMinorUnitDigits",
+                    "accent",
+                    "logo",
+                    "configured",
+                    "logoUploads"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "branding"
+        ]
+      },
+      "delete": {
+        "operationId": "BrandingController_removeLogo_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The branding without a logo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "locale": {
+                      "type": "string"
+                    },
+                    "currencyCode": {
+                      "type": "string"
+                    },
+                    "currencyMinorUnitDigits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "accent": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "logo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "mime": {
+                          "type": "string",
+                          "enum": [
+                            "image/png",
+                            "image/webp"
+                          ]
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "mime",
+                        "width",
+                        "height"
+                      ]
+                    },
+                    "configured": {
+                      "type": "boolean"
+                    },
+                    "logoUploads": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "locale",
+                    "currencyCode",
+                    "currencyMinorUnitDigits",
+                    "accent",
+                    "logo",
+                    "configured",
+                    "logoUploads"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "branding"
+        ]
+      }
+    },
     "/api/v1/laundry/info": {
       "get": {
         "operationId": "LaundryController_info_v1",

@@ -10,6 +10,39 @@ const valid = {
 };
 
 describe('envSchema', () => {
+  // covers: spec 0005 AC-18 (storage env all or none, checked at boot).
+  const storage = {
+    S3_ENDPOINT: 'https://acct.r2.cloudflarestorage.com',
+    S3_BUCKET: 'logos',
+    S3_ACCESS_KEY_ID: 'key',
+    S3_SECRET_ACCESS_KEY: 'secret',
+    S3_PUBLIC_BASE_URL: 'https://logos.example.com/',
+  };
+
+  it('boots with no storage variables, with the region and prefix defaults', () => {
+    const env = envSchema.parse(valid);
+    expect(env.S3_BUCKET).toBeUndefined();
+    expect(env.S3_REGION).toBe('auto');
+    expect(env.S3_KEY_PREFIX).toBe('');
+  });
+
+  it('accepts the full storage set, and empty values count as unset', () => {
+    expect(envSchema.parse({ ...valid, ...storage, S3_KEY_PREFIX: 'ada/' }).S3_KEY_PREFIX).toBe('ada/');
+    expect(envSchema.safeParse({ ...valid, S3_BUCKET: '', S3_ENDPOINT: '' }).success).toBe(true);
+  });
+
+  it('refuses a partial storage set and names what is missing', () => {
+    const result = envSchema.safeParse({ ...valid, S3_ENDPOINT: storage.S3_ENDPOINT, S3_BUCKET: 'logos' });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toContain('S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_PUBLIC_BASE_URL');
+  });
+
+  it('refuses a public base URL that does not end in a slash', () => {
+    expect(envSchema.safeParse({ ...valid, ...storage, S3_PUBLIC_BASE_URL: 'https://logos.example.com' }).success).toBe(
+      false,
+    );
+  });
+
   it('accepts a minimal valid env and applies the defaults', () => {
     const env = envSchema.parse(valid);
     expect(env.NODE_ENV).toBe('development');

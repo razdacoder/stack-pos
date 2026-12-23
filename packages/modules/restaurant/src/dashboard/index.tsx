@@ -8,7 +8,7 @@ export function RestaurantDashboardHome() {
       <h1 id="restaurant-home-title" className="text-2xl font-semibold">
         Restaurant
       </h1>
-      <p className="mt-1 text-sm text-neutral-600">Restaurant reports and settings arrive with later features.</p>
+      <p className="mt-1 text-sm text-secondary">Restaurant reports and settings arrive with later features.</p>
     </section>
   );
 }

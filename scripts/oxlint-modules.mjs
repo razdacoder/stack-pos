@@ -7,7 +7,16 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const configPath = path.join(root, '.oxlintrc.json');
 const config = JSON.parse(readFileSync(configPath, 'utf8'));
-const keys = readdirSync(path.join(root, 'packages/modules')).sort();
+const keys = readdirSync(path.join(root, 'packages/modules'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+
+// Apps and modules reach Astryx and StyleX only through @stackpos/ui (spec 0005, AC-11).
+const kitBan = {
+  group: ['@astryxdesign/*', '@astryxdesign/**', '@stylexjs/*', '@stylexjs/**'],
+  message: 'Import UI from @stackpos/ui, never Astryx or StyleX directly (spec 0005).',
+};
 
 const moduleBans = (key) => [
   {
@@ -18,10 +27,11 @@ const moduleBans = (key) => [
     group: ['@stackpos/db', '@stackpos/db/**'],
     message: `Database code lives in apps/api/src/modules/${key} (spec 0004).`,
   },
+  kitBan,
 ];
 const pureBans = [
   {
-    group: ['react', 'react/**', '@tauri-apps/**', 'node:*', 'node:*/**'],
+    group: ['react', 'react/**', '@tauri-apps/**', 'node:*', 'node:*/**', '@stackpos/ui', '@stackpos/ui/**'],
     message: "A module's ./domain stays pure: no UI, no Tauri, no Node (spec 0004).",
   },
 ];

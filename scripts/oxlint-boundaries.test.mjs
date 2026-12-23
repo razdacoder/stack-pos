@@ -95,3 +95,30 @@ void test('the dashboard may not reach the database, however deep the import', (
   ]);
   assert.deepEqual(flagged, ['@stackpos/db/schema', 'drizzle-orm/pg-core', 'drizzle-orm/node-postgres/migrator']);
 });
+
+void test('apps and modules reach Astryx and StyleX only through @stackpos/ui (spec 0005)', () => {
+  const banned = ['@astryxdesign/core', '@astryxdesign/core/Button', '@stylexjs/stylex', '@stackpos/ui'];
+  for (const dir of [
+    'apps/dashboard/src',
+    'apps/pos-desktop/src',
+    'apps/pos-desktop/src/lib',
+    'packages/modules/retail/src/till',
+  ]) {
+    assert.deepEqual(restrictedImports(dir, banned), banned.slice(0, 3), dir);
+  }
+});
+
+void test('the UI kit itself may import Astryx, but never a module (spec 0005)', () => {
+  const flagged = restrictedImports('packages/ui/src', [
+    '@astryxdesign/core/Button',
+    '@stylexjs/stylex',
+    '@stackpos/module-retail',
+  ]);
+  assert.deepEqual(flagged, ['@stackpos/module-retail']);
+});
+
+void test("a module's domain folder may not import the UI kit (spec 0005)", () => {
+  assert.deepEqual(restrictedImports('packages/modules/laundry/src/domain', ['@stackpos/ui', '@stackpos/core']), [
+    '@stackpos/ui',
+  ]);
+});

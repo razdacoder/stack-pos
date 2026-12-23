@@ -1,0 +1,9 @@
+/*
+ * Switches off Tailwind's default color palette (spec 0005, AC-11). Imported before the Astryx
+ * bridge, so the only color utilities left are the bridge's token names (bg-surface, text-secondary,
+ * border-border and the rest listed in design.md). A class such as text-neutral-600 then generates
+ * nothing, and the raw style scan in scripts/check-boundaries.mjs catches literal colors.
+ */
+@theme {
+  --color-*: initial;
+}

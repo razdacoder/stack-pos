@@ -32,6 +32,8 @@ export interface BootOptions {
   /** Default: the real registry. Tests may add fixture modules. */
   registry?: readonly ServerModule[];
   gate?: ModuleGate;
+  /** Providers to replace with test doubles, such as the logo store. */
+  overrides?: readonly { readonly provide: symbol | string; readonly useValue: unknown }[];
 }
 
 /** The boot source tests use by default: main.ts's, without the jobs wait. */
@@ -49,11 +51,15 @@ export async function bootApp(env: Env, options: BootOptions = {}): Promise<Nest
     ...(options.gate ? { gate: options.gate } : {}),
     logger: silentLogger,
   });
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRole(env, boot)] }).compile();
+  let builder = Test.createTestingModule({ imports: [AppModule.forRole(env, boot)] });
+  for (const override of options.overrides ?? []) {
+    builder = builder.overrideProvider(override.provide).useValue(override.useValue);
+  }
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter({ trustProxy: true }), {
     logger: false,
   });
-  configureApp(app, env);
+  await configureApp(app, env);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   return app;

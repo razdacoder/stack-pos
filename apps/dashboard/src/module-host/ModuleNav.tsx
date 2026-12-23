@@ -1,30 +1,46 @@
-import { Link } from '@tanstack/react-router';
+import { SideNavItem, SideNavSection } from '@stackpos/ui';
+import { Link, useLocation } from '@tanstack/react-router';
+import type { ComponentPropsWithRef } from 'react';
 import { dashboardModules } from '../modules/registry';
 
-/** Core links, then each enabled module's links. */
+/** Astryx hands a nav item its `href`; the router's Link wants `to`, so client side navigation keeps working. */
+function RouterLink({ href = '/', ...rest }: ComponentPropsWithRef<'a'>) {
+  return <Link to={href} {...rest} />;
+}
+
+const CORE_LINKS = [
+  { to: '/', label: 'Status' },
+  { to: '/settings/modules', label: 'Modules' },
+  { to: '/settings/branding', label: 'Branding & region' },
+] as const;
+
+/**
+ * The shell's navigation, rendered inside `SideNav`: core links, then each enabled module's links
+ * (spec 0004, AC-13). The item for the current page carries `aria-current="page"`.
+ */
 export function ModuleNav({ enabled }: { enabled: readonly string[] }) {
+  const { pathname } = useLocation();
   const items = enabled.flatMap((key) => dashboardModules[key]?.nav ?? []);
   return (
-    <nav aria-label="Main" className="border-b border-neutral-200 bg-white">
-      <ul className="mx-auto flex max-w-5xl gap-4 px-8 py-3 text-sm">
-        <li>
-          <Link to="/" className="font-medium hover:underline" activeProps={{ 'aria-current': 'page' }}>
-            Status
-          </Link>
-        </li>
-        <li>
-          <Link to="/settings/modules" className="font-medium hover:underline" activeProps={{ 'aria-current': 'page' }}>
-            Modules
-          </Link>
-        </li>
-        {items.map((item) => (
-          <li key={item.to}>
-            <a href={item.to} className="font-medium hover:underline">
-              {item.label}
-            </a>
-          </li>
+    <>
+      <SideNavSection title="Business">
+        {CORE_LINKS.map((link) => (
+          <SideNavItem
+            key={link.to}
+            as={RouterLink}
+            href={link.to}
+            label={link.label}
+            isSelected={pathname === link.to}
+          />
         ))}
-      </ul>
-    </nav>
+      </SideNavSection>
+      {items.length > 0 && (
+        <SideNavSection title="Modules">
+          {items.map((item) => (
+            <SideNavItem key={item.to} href={item.to} label={item.label} isSelected={pathname === item.to} />
+          ))}
+        </SideNavSection>
+      )}
+    </>
   );
 }

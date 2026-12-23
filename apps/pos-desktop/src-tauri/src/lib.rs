@@ -2,7 +2,7 @@
 //! the outbox and hardware, reached only through typed commands (spec 0001 rule 4).
 //! Command args and results are generated contracts from `pos-types` (spec 0002).
 
-use pos_types::tauri::{AppInfo, ModuleState};
+use pos_types::tauri::{AppInfo, BrandingState, ModuleState};
 
 // Feature 9 (the till store) is the first caller of the module seam.
 #[allow(dead_code)]
@@ -28,6 +28,13 @@ fn module_state() -> ModuleState {
     }
 }
 
+/// The business branding this till holds (spec 0005, AC-21). Empty until feature 9 builds the
+/// till store and caches the logo; the webview then shows the Stackpos defaults.
+#[tauri::command]
+fn branding_state() -> BrandingState {
+    BrandingState { branding: None }
+}
+
 /// Registers the commands and records their names, so a test can compare them with the
 /// contract list in `packages/core` (`pos_types::TAURI_COMMANDS`).
 macro_rules! commands {
@@ -42,7 +49,7 @@ macro_rules! commands {
     };
 }
 
-commands!(app_info, module_state);
+commands!(app_info, module_state, branding_state);
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

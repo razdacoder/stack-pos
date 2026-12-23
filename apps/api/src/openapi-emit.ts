@@ -27,7 +27,7 @@ const boot = await prepareModules(env, { registry: serverModules, source: { kind
 const app = await NestFactory.create<NestFastifyApplication>(AppModule.forRole(env, boot), new FastifyAdapter(), {
   logger: ['error', 'warn'],
 });
-configureApp(app, env);
+await configureApp(app, env);
 const document = buildOpenApiDocument(app, env);
 const out = new URL('../openapi.json', import.meta.url);
 await writeFile(out, `${JSON.stringify(document, null, 2)}\n`);

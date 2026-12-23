@@ -1,6 +1,7 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
+  "concurrency": "20",
   "globalDependencies": [".nvmrc"],
   "tasks": {
     "build": {
@@ -74,6 +75,11 @@
     },
     "@stackpos/contracts-schema#test": {
       "dependsOn": ["^build", "pos-types#gen"]
+    },
+    "test:stories": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$"],
+      "outputs": []
     }
   }
 }

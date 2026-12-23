@@ -5,7 +5,7 @@
 /// The till sync protocol version (`PROTOCOL_VERSION` in packages/core).
 pub const PROTOCOL_VERSION: u64 = 1;
 /// Tauri commands the webview may call (`tauriCommands` in packages/core).
-pub const TAURI_COMMANDS: &[&str] = &["app_info", "module_state"];
+pub const TAURI_COMMANDS: &[&str] = &["app_info", "branding_state", "module_state"];
 /// Contracts on the `value` boundary.
 pub mod value {
     pub use crate::Currency;
@@ -54,8 +54,12 @@ pub mod worker {
 pub mod tauri {
     pub use crate::AppInfo;
     pub use crate::AppInfoArgs;
+    pub use crate::BrandingState;
+    pub use crate::BrandingStateArgs;
     pub use crate::ModuleState;
     pub use crate::ModuleStateArgs;
+    pub use crate::TillBranding;
+    pub use crate::TillBrandingLogo;
     pub use crate::TillModuleSetting;
 }
 #[doc = "`AppInfo`"]
@@ -81,6 +85,36 @@ impl ::std::convert::From<AppInfoArgs> for ::serde_json::Map<::std::string::Stri
     }
 }
 impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for AppInfoArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`BrandingState`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, PartialEq)]
+pub struct BrandingState {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub branding: ::std::option::Option<TillBranding>,
+}
+#[doc = "`BrandingStateArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct BrandingStateArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for BrandingStateArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<BrandingStateArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: BrandingStateArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for BrandingStateArgs {
     fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
         Self(value)
     }
@@ -159,6 +193,34 @@ pub struct SyncEnvelope {
     pub sent_at: crate::Timestamp,
     #[serde(rename = "tillId")]
     pub till_id: crate::ids::TillId,
+}
+#[doc = "`TillBranding`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TillBranding {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub accent: ::std::option::Option<::std::string::String>,
+    pub currency: crate::Currency,
+    pub locale: ::std::string::String,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub logo: ::std::option::Option<TillBrandingLogo>,
+    pub name: ::std::string::String,
+}
+#[doc = "`TillBrandingLogo`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct TillBrandingLogo {
+    #[serde(rename = "dataBase64")]
+    pub data_base64: ::std::string::String,
+    pub height: ::std::num::NonZeroU64,
+    pub mime: ::std::string::String,
+    pub width: ::std::num::NonZeroU64,
 }
 #[doc = "`TillModuleSetting`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]

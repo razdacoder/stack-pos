@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "src/theme/stackpos-themes.modules",
+    "src/theme/*.theme.ts",
+    "src/theme/density.ts",
+    "src/theme/icons.ts",
+    "src/**/*.spec.ts",
+    "src/**/*.spec.tsx",
+    "src/**/*.stories.tsx"
+  ]
+}

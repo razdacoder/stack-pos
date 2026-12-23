@@ -65,6 +65,14 @@ export const pullColumns = {
     currencyLockedAt: PULL,
     timezone: PULL,
     pullEpoch: PULL,
+    // Branding (spec 0005): the till shows the accent, locale and cached logo offline.
+    locale: PULL,
+    brandAccent: PULL,
+    logoKey: PULL,
+    logoMime: PULL,
+    logoWidth: PULL,
+    logoHeight: PULL,
+    logoSizeBytes: PULL,
   }),
   categories: decide(schema.categories, {
     id: PULL,

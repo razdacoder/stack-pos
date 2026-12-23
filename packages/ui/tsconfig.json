@@ -1,0 +1,15 @@
+{
+  "extends": "@stackpos/config/tsconfig.lib.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    // `import.meta.env.DEV` (Vite) tells development from production builds, as in both apps.
+    "types": ["node", "vite/client"],
+    // Theme sources import each other with `.ts` extensions, which the theme build loader needs.
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src"],
+  "exclude": ["src/theme/stackpos-themes.modules"]
+}
