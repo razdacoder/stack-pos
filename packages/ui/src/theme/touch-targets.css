@@ -5,11 +5,20 @@
  * those rows to 48px (`components` in stackpos-touch.theme.ts); this lets the input fill that room,
  * so a finger or a mouse that lands up to 12px off the box still toggles it. Astryx has no theme
  * target for the input, so this uses its stable class names, in the components layer.
+ *
+ * Under a finger Astryx also draws an invisible hit band (the row's ::after) that paints over the
+ * grown input outside the 24px row, and a press on the row's exact edge falls between the band and
+ * the box and is dropped. Raising the input's wrapper above the band lets the input take every tap.
  */
 @layer components {
-  :where([data-astryx-theme='stackpos-touch'], [data-astryx-theme='stackpos-display'])
-    :is(.astryx-checkbox-input input[type='checkbox'], .astryx-switch-field input[role='switch']) {
-    min-inline-size: 48px;
-    min-block-size: 48px;
+  :where([data-astryx-theme='stackpos-touch'], [data-astryx-theme='stackpos-display']) {
+    & :is(.astryx-checkbox-input input[type='checkbox'], .astryx-switch-field input[role='switch']) {
+      min-inline-size: 48px;
+      min-block-size: 48px;
+    }
+
+    & :is(.astryx-checkbox-input, .astryx-switch-field) :has(> input:is([type='checkbox'], [role='switch'])) {
+      z-index: 1;
+    }
   }
 }

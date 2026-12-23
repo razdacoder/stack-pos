@@ -142,6 +142,12 @@ export const Touch: Story = {
     await expect(checkbox).not.toBeChecked();
     const box = canvasElement.querySelector('.astryx-checkbox-indicator');
     await expect(Math.round(box?.getBoundingClientRect().height ?? 0)).toBeLessThan(48);
+    // Under a finger Astryx paints a hit band over the row's edges; the input's wrapper sits above
+    // it, or a tap on the row's exact edge is dropped. (A story test has no coarse pointer to show
+    // the band, so this checks the stacking that prevents it.)
+    for (const input of [checkbox, canvas.getByRole('switch', { name: 'Email receipt' })]) {
+      await expect(input.parentElement ? getComputedStyle(input.parentElement).zIndex : '').toBe('1');
+    }
   },
 };
 
