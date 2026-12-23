@@ -110,7 +110,7 @@ jobs:
       - name: UI theme drift check (spec 0005)
         run: |
           pnpm --filter @stackpos/ui theme:check \
-            || { echo "::error::The built theme in packages/ui/src/theme/generated is stale. Run pnpm --filter @stackpos/ui theme:build and commit the result."; exit 1; }
+            || { echo "::error::The built theme family in packages/ui/src/theme/stackpos-themes.* is stale. Run pnpm --filter @stackpos/ui theme:build and commit the result."; exit 1; }
 
       - name: Script tests (contract compatibility and boundary rules)
         run: pnpm test:scripts

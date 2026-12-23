@@ -1,0 +1,156 @@
+/*
+ * High contrast overlay (spec 0005). `StackposUiProvider` marks its root, and `<html>` for portals, with
+ * `data-contrast`: `high` for the contrast mode, `system` when the OS decides (prefers-contrast: more).
+ * It sits in the `stackpos-contrast` layer, after `stackpos-brand`, so it beats the business accent:
+ * high contrast always uses its own colors. Every value is written out, never a `var()` of another
+ * token, because a token that refers to another is resolved where it is declared. A nested `Theme`
+ * (a preview tile) declares its own tokens, so it keeps its own mode.
+ *
+ * The pair test (`theme/pairs.spec.ts`) reads these values: keep one `--name: #hex;` per line.
+ */
+@layer stackpos-contrast {
+  [data-contrast='high'] {
+    color-scheme: dark;
+
+    --color-background-body: #000000;
+    --color-background-muted: #000000;
+    --color-background-surface: #000000;
+    --color-background-card: #000000;
+    --color-background-popover: #000000;
+    --color-background-inverted: #ffffff;
+    --color-overlay: #000000e6;
+    --color-overlay-hover: #ffffff2e;
+    --color-overlay-pressed: #ffffff47;
+    --color-neutral: #ffffff2e;
+    --color-tint-hover: #ffffff;
+
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #e6e6e6;
+    --color-text-disabled: #9a9a9a;
+    --color-icon-primary: #ffffff;
+    --color-icon-secondary: #e6e6e6;
+    --color-icon-disabled: #9a9a9a;
+    --color-on-dark: #ffffff;
+    --color-on-light: #000000;
+
+    --color-accent: #5eead4;
+    --color-accent-muted: #5eead433;
+    --color-on-accent: #000000;
+    --color-text-accent: #5eead4;
+    --color-icon-accent: #5eead4;
+    --focus-outline-color: #ffd60a;
+
+    --color-border: #a3a3a3;
+    --color-border-emphasized: #ffffff;
+    --color-border-control: #ffffff;
+    --color-track: #a3a3a3;
+    --color-skeleton: #3d3d3d;
+
+    --color-info: #7cc4ff;
+    --color-on-info: #000000;
+    --color-info-muted: #000000;
+    --color-on-info-muted: #9fd3ff;
+    --color-text-info: #9fd3ff;
+    --color-icon-info: #9fd3ff;
+    --color-border-info: #9fd3ff;
+
+    --color-success: #6ee787;
+    --color-on-success: #000000;
+    --color-success-muted: #000000;
+    --color-on-success-muted: #8af0a0;
+    --color-text-success: #8af0a0;
+    --color-icon-success: #8af0a0;
+    --color-border-success: #8af0a0;
+
+    --color-warning: #ffd60a;
+    --color-on-warning: #000000;
+    --color-warning-muted: #000000;
+    --color-on-warning-muted: #ffe066;
+    --color-text-warning: #ffe066;
+    --color-icon-warning: #ffe066;
+    --color-border-warning: #ffe066;
+
+    --color-error: #ff8a80;
+    --color-on-error: #000000;
+    --color-error-muted: #000000;
+    --color-on-error-muted: #ffb3ad;
+    --color-text-error: #ffb3ad;
+    --color-icon-error: #ffb3ad;
+    --color-border-error: #ffb3ad;
+    --color-background-error-inverted: #ff8a80;
+  }
+
+  /* `system` mode: the same overlay when the OS asks for more contrast. Kept in step by the pair test. */
+  @media (prefers-contrast: more) {
+    [data-contrast='system'] {
+      color-scheme: dark;
+
+      --color-background-body: #000000;
+      --color-background-muted: #000000;
+      --color-background-surface: #000000;
+      --color-background-card: #000000;
+      --color-background-popover: #000000;
+      --color-background-inverted: #ffffff;
+      --color-overlay: #000000e6;
+      --color-overlay-hover: #ffffff2e;
+      --color-overlay-pressed: #ffffff47;
+      --color-neutral: #ffffff2e;
+      --color-tint-hover: #ffffff;
+
+      --color-text-primary: #ffffff;
+      --color-text-secondary: #e6e6e6;
+      --color-text-disabled: #9a9a9a;
+      --color-icon-primary: #ffffff;
+      --color-icon-secondary: #e6e6e6;
+      --color-icon-disabled: #9a9a9a;
+      --color-on-dark: #ffffff;
+      --color-on-light: #000000;
+
+      --color-accent: #5eead4;
+      --color-accent-muted: #5eead433;
+      --color-on-accent: #000000;
+      --color-text-accent: #5eead4;
+      --color-icon-accent: #5eead4;
+      --focus-outline-color: #ffd60a;
+
+      --color-border: #a3a3a3;
+      --color-border-emphasized: #ffffff;
+      --color-border-control: #ffffff;
+      --color-track: #a3a3a3;
+      --color-skeleton: #3d3d3d;
+
+      --color-info: #7cc4ff;
+      --color-on-info: #000000;
+      --color-info-muted: #000000;
+      --color-on-info-muted: #9fd3ff;
+      --color-text-info: #9fd3ff;
+      --color-icon-info: #9fd3ff;
+      --color-border-info: #9fd3ff;
+
+      --color-success: #6ee787;
+      --color-on-success: #000000;
+      --color-success-muted: #000000;
+      --color-on-success-muted: #8af0a0;
+      --color-text-success: #8af0a0;
+      --color-icon-success: #8af0a0;
+      --color-border-success: #8af0a0;
+
+      --color-warning: #ffd60a;
+      --color-on-warning: #000000;
+      --color-warning-muted: #000000;
+      --color-on-warning-muted: #ffe066;
+      --color-text-warning: #ffe066;
+      --color-icon-warning: #ffe066;
+      --color-border-warning: #ffe066;
+
+      --color-error: #ff8a80;
+      --color-on-error: #000000;
+      --color-error-muted: #000000;
+      --color-on-error-muted: #ffb3ad;
+      --color-text-error: #ffb3ad;
+      --color-icon-error: #ffb3ad;
+      --color-border-error: #ffb3ad;
+      --color-background-error-inverted: #ff8a80;
+    }
+  }
+}

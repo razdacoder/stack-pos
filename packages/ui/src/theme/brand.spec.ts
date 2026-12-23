@@ -10,6 +10,7 @@ describe('brandCss', () => {
     expect(css.startsWith('@layer stackpos-brand { :root, [data-astryx-theme] {')).toBe(true);
     expect(css).toContain(`--color-accent: light-dark(${derived.light.fill}, ${derived.dark.fill});`);
     expect(css).toContain(`--color-text-accent: light-dark(${derived.light.text}, ${derived.dark.text});`);
+    expect(css).toContain(`--focus-outline-color: light-dark(${derived.light.text}, ${derived.dark.text});`);
     expect(css).toContain('--stackpos-accent-pressed:');
   });
 

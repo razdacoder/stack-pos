@@ -21,8 +21,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/copy-generated.mjs",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "theme:build": "astryx theme build src/theme/stackpos.theme.ts --out src/theme/generated/stackpos.css",
-    "theme:check": "astryx theme build src/theme/stackpos.theme.ts --out src/theme/generated/stackpos.css --check",
+    "theme:build": "astryx theme build --family src/theme/stackpos.theme.ts src/theme/stackpos-touch.theme.ts src/theme/stackpos-display.theme.ts --family-key stackpos-themes",
+    "theme:check": "astryx theme build --family src/theme/stackpos.theme.ts src/theme/stackpos-touch.theme.ts src/theme/stackpos-display.theme.ts --family-key stackpos-themes --check",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --project unit --passWithNoTests",
     "test:stories": "vitest run --project storybook",

@@ -1,4 +1,4 @@
-import { COLOR_MODES, type ColorMode } from '@stackpos/ui';
+import { COLOR_MODES, contrastMarker, type ColorMode } from '@stackpos/ui';
 
 /** The dashboard's color mode cookie (spec 0005, Theme cookie). Written by the shell toggle. */
 export const THEME_COOKIE = 'stackpos_theme';
@@ -26,10 +26,14 @@ export function themeCookie(mode: ColorMode): string {
 
 /**
  * The attributes the server puts on `<html>` so the first paint is already in the right mode. With
- * `system` none is set and CSS media queries decide, so the server never guesses.
+ * `system` no theme is named and CSS media queries decide (light or dark, and high contrast through
+ * `prefers-contrast`), so the server never guesses. Matches what the UI provider sets after hydration.
  */
 export function htmlModeAttributes(mode: ColorMode): Record<string, string> {
-  if (mode === 'light' || mode === 'dark') return { 'data-theme': mode };
-  if (mode === 'contrast') return { 'data-theme': 'dark', 'data-contrast': 'high' };
-  return {};
+  const contrast = contrastMarker(mode);
+  const theme = mode === 'light' || mode === 'dark' ? mode : mode === 'contrast' ? 'dark' : undefined;
+  return {
+    ...(theme ? { 'data-theme': theme } : {}),
+    ...(contrast ? { 'data-contrast': contrast } : {}),
+  };
 }

@@ -19,9 +19,9 @@ describe('themeCookie', () => {
 });
 
 describe('htmlModeAttributes', () => {
-  it('names a forced mode, and nothing for system', () => {
+  it('names a forced mode, and only the media contrast marker for system', () => {
     expect(htmlModeAttributes('dark')).toEqual({ 'data-theme': 'dark' });
     expect(htmlModeAttributes('contrast')).toEqual({ 'data-theme': 'dark', 'data-contrast': 'high' });
-    expect(htmlModeAttributes('system')).toEqual({});
+    expect(htmlModeAttributes('system')).toEqual({ 'data-contrast': 'system' });
   });
 });

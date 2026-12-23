@@ -21,6 +21,8 @@ export function brandCss(derived: DerivedAccent, selector: string): string {
     `--color-on-accent: ${pair(light.onFill, dark.onFill)};`,
     `--color-text-accent: ${pair(light.text, dark.text)};`,
     `--color-icon-accent: ${pair(light.text, dark.text)};`,
+    // The focus ring follows the accent as text (4.5:1 on every surface), never the fill, which may be pale.
+    `--focus-outline-color: ${pair(light.text, dark.text)};`,
     // Astryx mixes its own hover tint; Stackpos components use these derived shades instead.
     `--stackpos-accent-hover: ${pair(light.hover, dark.hover)};`,
     `--stackpos-accent-pressed: ${pair(light.pressed, dark.pressed)};`,

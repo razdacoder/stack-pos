@@ -13,7 +13,9 @@
 @import 'tailwindcss' source(none);
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
-@import './theme/generated/stackpos.css';
+@import './theme/stackpos-themes.css';
+/* High contrast overlay, in the stackpos-contrast layer (spec 0005). */
+@import './theme/contrast.css';
 /* Bridge: utility names such as bg-surface, text-primary and border-border read theme tokens. */
 @import '@astryxdesign/core/tailwind-theme.css';
 /* Figtree, bundled with the app: no network font request (AC-4). */

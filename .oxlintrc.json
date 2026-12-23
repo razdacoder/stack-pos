@@ -18,7 +18,7 @@
     "**/src/generated/**",
     "**/routeTree.gen.ts",
     "**/coverage/**",
-    "packages/ui/src/theme/generated/**"
+    "packages/ui/src/theme/stackpos-themes.*"
   ],
   "rules": {
     "typescript/no-explicit-any": "error",

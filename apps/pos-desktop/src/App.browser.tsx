@@ -23,5 +23,5 @@ test('the till renders on the shared kit with the bundled Figtree font', async (
   await expect.element(heading).toBeVisible();
   expect(getComputedStyle(heading.element()).fontFamily).toMatch(/^"?Figtree Variable"?/);
   await expect.element(page.getByText(/Could not reach the till core/)).toBeVisible();
-  expect(document.documentElement.getAttribute('data-astryx-theme')).toBe('stackpos');
+  expect(document.documentElement.getAttribute('data-astryx-theme')).toBe('stackpos-touch');
 });

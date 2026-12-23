@@ -20,7 +20,7 @@ skills-lock.json
 *.md
 
 # astryx theme build output, checked for drift by `theme:check` (spec 0005)
-packages/ui/src/theme/generated/
+packages/ui/src/theme/stackpos-themes.*
 **/test-results/
 **/playwright-report/
 **/storybook-static/

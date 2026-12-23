@@ -15,11 +15,12 @@ test('the server render carries the business accent and the chosen mode', async 
   expect(html).toContain('--color-accent: light-dark(#e11d48');
 });
 
-test('with system mode the server names no mode, and a failed branding read uses the default teal', async ({
+test('with system mode the server names no theme (media queries decide), and a failed branding read uses the default teal', async ({
   request,
 }) => {
   const html = await (await request.get('/')).text();
   expect(html).not.toMatch(/<html[^>]*data-theme=/);
+  expect(html).toMatch(/<html[^>]*data-contrast="system"/);
   expect(html).toContain('--color-accent: light-dark(#0f766e');
 });
 

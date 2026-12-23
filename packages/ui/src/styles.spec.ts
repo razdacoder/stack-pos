@@ -20,7 +20,8 @@ describe('styles.css (spec 0005 slice 1 exit check b)', () => {
     const imports = statements.filter((s) => s.startsWith('@import')).map((s) => s.replace(/^@import\s+/, ''));
     expect(imports[0]).toMatch(/^'tailwindcss'/);
     expect(imports.slice(1, 3)).toEqual(["'@astryxdesign/core/reset.css'", "'@astryxdesign/core/astryx.css'"]);
-    expect(imports).toContain("'./theme/generated/stackpos.css'");
+    expect(imports).toContain("'./theme/stackpos-themes.css'");
+    expect(imports).toContain("'./theme/contrast.css'");
     expect(imports).toContain("'@astryxdesign/core/tailwind-theme.css'");
   });
 

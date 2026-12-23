@@ -11,6 +11,8 @@ import { Button, Text } from '../../index.js';
 // renders a native <dialog> in the top layer) and in a portal on document.body (where toasts and
 // tooltips go), which only the <html> theme attribute reaches.
 const BRAND_RED_RGB = 'rgb(225, 29, 72)';
+/** The high contrast accent from contrast.css (`#5eead4`). */
+const CONTRAST_ACCENT_RGB = 'rgb(94, 234, 212)';
 
 function BrandedOverlays() {
   const [isOpen, setIsOpen] = useState(true);
@@ -48,5 +50,27 @@ export const BrandLayerWins: Story = {
     const portalButton = body.getByRole('button', { name: 'Portal action', hidden: true });
     await expect(canvasElement.contains(portalButton)).toBe(false);
     await waitFor(() => expect(getComputedStyle(portalButton).backgroundColor).toBe(BRAND_RED_RGB));
+  },
+};
+
+/**
+ * The contrast overlay beats the business accent on the page, in the Dialog and in a body portal, through
+ * the provider's marker and the copy on `<html>` (spec 0005, AC-19 and the portal check).
+ */
+export const ContrastBeatsBrand: Story = {
+  globals: { mode: 'contrast' },
+  play: async ({ canvas, canvasElement }) => {
+    const document = canvasElement.ownerDocument;
+    await expect(document.documentElement).toHaveAttribute('data-contrast', 'high');
+    const pageButton = canvas.getByRole('button', { name: 'Page action' });
+    await waitFor(() => expect(getComputedStyle(pageButton).backgroundColor).toBe(CONTRAST_ACCENT_RGB));
+
+    const body = within(document.body);
+    const overlayButton = await body.findByRole('button', { name: 'Overlay action' });
+    await waitFor(() => expect(getComputedStyle(overlayButton).backgroundColor).toBe(CONTRAST_ACCENT_RGB));
+
+    const portalButton = body.getByRole('button', { name: 'Portal action', hidden: true });
+    await expect(canvasElement.contains(portalButton)).toBe(false);
+    await waitFor(() => expect(getComputedStyle(portalButton).backgroundColor).toBe(CONTRAST_ACCENT_RGB));
   },
 };

@@ -8,3 +8,10 @@ export type ColorMode = (typeof COLOR_MODES)[number];
  */
 export const DENSITIES = ['compact', 'touch', 'display'] as const;
 export type Density = (typeof DENSITIES)[number];
+
+/** The `data-contrast` marker for a mode: `high` forces the overlay, `system` lets the OS decide (spec 0005). */
+export function contrastMarker(mode: ColorMode): 'high' | 'system' | undefined {
+  if (mode === 'contrast') return 'high';
+  if (mode === 'system') return 'system';
+  return undefined;
+}
