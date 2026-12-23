@@ -28,6 +28,20 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::BranchId"
     },
+    "BrandingState": {
+      "properties": {
+        "branding": {
+          "$ref": "#/definitions/TillBranding"
+        }
+      },
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "BrandingStateArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "CashMovementId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -258,6 +272,51 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::TaxRateId"
     },
+    "TillBranding": {
+      "properties": {
+        "accent": {
+          "type": "string"
+        },
+        "currency": {
+          "$ref": "#/definitions/Currency"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "logo": {
+          "$ref": "#/definitions/TillBrandingLogo"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["name", "locale", "currency"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "TillBrandingLogo": {
+      "properties": {
+        "dataBase64": {
+          "type": "string"
+        },
+        "height": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "mime": {
+          "type": "string"
+        },
+        "width": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": ["mime", "width", "height", "dataBase64"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "TillId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -317,5 +376,5 @@
     }
   },
   "x-protocol-version": 1,
-  "x-tauri-commands": ["app_info", "module_state"]
+  "x-tauri-commands": ["app_info", "branding_state", "module_state"]
 }

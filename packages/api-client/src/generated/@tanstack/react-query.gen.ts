@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { brandingControllerGetV1, brandingControllerUpdateV1, healthControllerHealthz, healthControllerReadyz, laundryControllerInfoV1, modulesControllerListV1, modulesControllerUpdateBranchV1, modulesControllerUpdateBusinessV1, type Options, restaurantControllerInfoV1, retailControllerInfoV1, statusControllerStatusV1, systemControllerRequestV1 } from '../sdk.gen.js';
-import type { BrandingControllerGetV1Data, BrandingControllerGetV1Response, BrandingControllerUpdateV1Data, BrandingControllerUpdateV1Response, HealthControllerHealthzData, HealthControllerReadyzData, LaundryControllerInfoV1Data, ModulesControllerListV1Data, ModulesControllerListV1Response, ModulesControllerUpdateBranchV1Data, ModulesControllerUpdateBranchV1Response, ModulesControllerUpdateBusinessV1Data, ModulesControllerUpdateBusinessV1Response, RestaurantControllerInfoV1Data, RetailControllerInfoV1Data, StatusControllerStatusV1Data, StatusControllerStatusV1Response, SystemControllerRequestV1Data, SystemControllerRequestV1Response } from '../types.gen.js';
+import { brandingControllerGetV1, brandingControllerRemoveLogoV1, brandingControllerUpdateV1, brandingControllerUploadLogoV1, healthControllerHealthz, healthControllerReadyz, laundryControllerInfoV1, modulesControllerListV1, modulesControllerUpdateBranchV1, modulesControllerUpdateBusinessV1, type Options, restaurantControllerInfoV1, retailControllerInfoV1, statusControllerStatusV1, systemControllerRequestV1 } from '../sdk.gen.js';
+import type { BrandingControllerGetV1Data, BrandingControllerGetV1Response, BrandingControllerRemoveLogoV1Data, BrandingControllerRemoveLogoV1Response, BrandingControllerUpdateV1Data, BrandingControllerUpdateV1Response, BrandingControllerUploadLogoV1Data, BrandingControllerUploadLogoV1Response, HealthControllerHealthzData, HealthControllerReadyzData, LaundryControllerInfoV1Data, ModulesControllerListV1Data, ModulesControllerListV1Response, ModulesControllerUpdateBranchV1Data, ModulesControllerUpdateBranchV1Response, ModulesControllerUpdateBusinessV1Data, ModulesControllerUpdateBusinessV1Response, RestaurantControllerInfoV1Data, RetailControllerInfoV1Data, StatusControllerStatusV1Data, StatusControllerStatusV1Response, SystemControllerRequestV1Data, SystemControllerRequestV1Response } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -160,6 +160,34 @@ export const brandingControllerUpdateV1Mutation = (options?: Partial<Options<Bra
     const mutationOptions: UseMutationOptions<BrandingControllerUpdateV1Response, DefaultError, Options<BrandingControllerUpdateV1Data>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await brandingControllerUpdateV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const brandingControllerRemoveLogoV1Mutation = (options?: Partial<Options<BrandingControllerRemoveLogoV1Data>>): UseMutationOptions<BrandingControllerRemoveLogoV1Response, DefaultError, Options<BrandingControllerRemoveLogoV1Data>> => {
+    const mutationOptions: UseMutationOptions<BrandingControllerRemoveLogoV1Response, DefaultError, Options<BrandingControllerRemoveLogoV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await brandingControllerRemoveLogoV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const brandingControllerUploadLogoV1Mutation = (options?: Partial<Options<BrandingControllerUploadLogoV1Data>>): UseMutationOptions<BrandingControllerUploadLogoV1Response, DefaultError, Options<BrandingControllerUploadLogoV1Data>> => {
+    const mutationOptions: UseMutationOptions<BrandingControllerUploadLogoV1Response, DefaultError, Options<BrandingControllerUploadLogoV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await brandingControllerUploadLogoV1({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

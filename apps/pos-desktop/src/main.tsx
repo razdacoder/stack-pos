@@ -1,13 +1,13 @@
-import { StackposUiProvider } from '@stackpos/ui';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { App } from './App';
+import { TillBrandingProvider } from './branding/TillBrandingProvider';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <StackposUiProvider density="touch" mode="light">
+    <TillBrandingProvider>
       <App />
-    </StackposUiProvider>
+    </TillBrandingProvider>
   </StrictMode>,
 );

@@ -6,7 +6,7 @@ export function ModuleNav({ enabled }: { enabled: readonly string[] }) {
   const items = enabled.flatMap((key) => dashboardModules[key]?.nav ?? []);
   return (
     <nav aria-label="Main">
-      <ul className="mx-auto flex max-w-5xl gap-4 px-8 py-3 text-sm">
+      <ul className="flex gap-4 py-3 text-sm">
         <li>
           <Link to="/" className="font-medium hover:underline" activeProps={{ 'aria-current': 'page' }}>
             Status

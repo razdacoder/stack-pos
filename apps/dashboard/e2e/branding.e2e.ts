@@ -55,3 +55,32 @@ test('the branding page renders the brand with no hydration mismatch, and the to
 
   expect(problems.filter((text) => HYDRATION.test(text))).toEqual([]);
 });
+
+// Spec 0005 AC-22: the logo goes from the browser to same origin /api (the dev server's proxy here,
+// Caddy in production) as multipart, then shows in the shell header and on the page.
+test('uploads a logo through same origin /api, shows it in the header, and removes it', async ({ page, context }) => {
+  await context.addCookies([{ name: 'fake_api', value: 'branded', url: origin }]);
+  await page.goto('/settings/branding');
+  await page.waitForLoadState('networkidle');
+  const header = page.getByRole('banner');
+  await expect(header.getByText('Ada Stores')).toBeVisible();
+
+  const uploaded = page.waitForRequest(
+    (request) => request.url() === `${origin}/api/v1/branding/logo` && request.method() === 'POST',
+  );
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'logo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  });
+  expect((await uploaded).headers()['content-type']).toMatch(/^multipart\/form-data; boundary=/);
+  await expect(page.getByText('Logo saved')).toBeVisible();
+  const headerLogo = header.getByRole('img', { name: 'Ada Stores' });
+  await expect(headerLogo).toBeVisible();
+  await expect.poll(() => headerLogo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(160);
+
+  await page.getByRole('button', { name: 'Remove logo' }).click();
+  await expect(page.getByText('Logo removed')).toBeVisible();
+  await expect(header.getByRole('img')).toHaveCount(0);
+  await expect(header.getByText('Ada Stores')).toBeVisible();
+});

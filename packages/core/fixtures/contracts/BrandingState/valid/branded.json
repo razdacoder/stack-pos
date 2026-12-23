@@ -1,0 +1,9 @@
+{
+  "branding": {
+    "name": "Ada Stores",
+    "locale": "en-NG",
+    "currency": { "code": "NGN", "minorUnitDigits": 2 },
+    "accent": "#e11d48",
+    "logo": { "mime": "image/png", "width": 300, "height": 120, "dataBase64": "iVBORw0KGgo=" }
+  }
+}

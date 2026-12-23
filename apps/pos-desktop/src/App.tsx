@@ -1,5 +1,5 @@
 import type { AppInfo } from '@stackpos/core';
-import { Heading, Text } from '@stackpos/ui';
+import { BrandMark, Heading, Text } from '@stackpos/ui';
 import { useEffect, useState } from 'react';
 import { callCommand } from './lib/commands.js';
 import { ModuleHostProvider, ModuleScreens } from './module-host/ModuleHostProvider.js';
@@ -18,6 +18,7 @@ export function App() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-neutral-50 p-8 text-neutral-900">
+      <BrandMark size="large" />
       <Heading level={1}>Stackpos Till</Heading>
       {info && (
         <Text as="p" color="secondary">

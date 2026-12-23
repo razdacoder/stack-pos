@@ -27,7 +27,7 @@ const app = await NestFactory.create<NestFastifyApplication>(
 );
 app.useLogger(app.get(Logger));
 app.get(ProcessLifecycle).attach(app);
-configureApp(app, env);
+await configureApp(app, env);
 
 if (env.APP_ROLE === 'api' && env.NODE_ENV !== 'production') {
   SwaggerModule.setup('api/docs', app, () => buildOpenApiDocument(app, env));

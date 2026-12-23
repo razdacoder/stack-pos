@@ -243,6 +243,7 @@ export type BrandingControllerGetV1Responses = {
             height: number;
         } | null;
         configured: boolean;
+        logoUploads: boolean;
     };
 };
 
@@ -275,10 +276,73 @@ export type BrandingControllerUpdateV1Responses = {
             height: number;
         } | null;
         configured: boolean;
+        logoUploads: boolean;
     };
 };
 
 export type BrandingControllerUpdateV1Response = BrandingControllerUpdateV1Responses[keyof BrandingControllerUpdateV1Responses];
+
+export type BrandingControllerRemoveLogoV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/branding/logo';
+};
+
+export type BrandingControllerRemoveLogoV1Responses = {
+    /**
+     * The branding without a logo.
+     */
+    200: {
+        name: string;
+        locale: string;
+        currencyCode: string;
+        currencyMinorUnitDigits: number;
+        accent: string | null;
+        logo: {
+            url: string;
+            mime: 'image/png' | 'image/webp';
+            width: number;
+            height: number;
+        } | null;
+        configured: boolean;
+        logoUploads: boolean;
+    };
+};
+
+export type BrandingControllerRemoveLogoV1Response = BrandingControllerRemoveLogoV1Responses[keyof BrandingControllerRemoveLogoV1Responses];
+
+export type BrandingControllerUploadLogoV1Data = {
+    body: {
+        file: Blob | File;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/branding/logo';
+};
+
+export type BrandingControllerUploadLogoV1Responses = {
+    /**
+     * The branding with the new logo.
+     */
+    200: {
+        name: string;
+        locale: string;
+        currencyCode: string;
+        currencyMinorUnitDigits: number;
+        accent: string | null;
+        logo: {
+            url: string;
+            mime: 'image/png' | 'image/webp';
+            width: number;
+            height: number;
+        } | null;
+        configured: boolean;
+        logoUploads: boolean;
+    };
+};
+
+export type BrandingControllerUploadLogoV1Response = BrandingControllerUploadLogoV1Responses[keyof BrandingControllerUploadLogoV1Responses];
 
 export type LaundryControllerInfoV1Data = {
     body?: never;

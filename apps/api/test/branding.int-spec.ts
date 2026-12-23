@@ -75,6 +75,7 @@ describe('branding on a configured business', () => {
       accent: null,
       logo: null,
       configured: true,
+      logoUploads: false,
     });
   });
 

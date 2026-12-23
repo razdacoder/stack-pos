@@ -1,4 +1,4 @@
-import { HStack, StackposUiProvider, type ColorMode } from '@stackpos/ui';
+import { BrandMark, HStack, StackposUiProvider, type ColorMode } from '@stackpos/ui';
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { getBranding, getThemeMode } from '../branding/branding-api';
@@ -42,7 +42,10 @@ function RootComponent() {
     <RootDocument mode={mode} branding={branding}>
       <header className="border-b border-border bg-surface pr-4">
         <HStack gap={2} align="center" justify="between">
-          <ModuleNav enabled={enabled} />
+          <HStack gap={4} align="center" paddingInlineStart={8}>
+            <BrandMark size="small" />
+            <ModuleNav enabled={enabled} />
+          </HStack>
           <ThemeToggle mode={mode} onChange={setPicked} />
         </HStack>
       </header>

@@ -40,6 +40,7 @@ describe('DEFAULT_BRANDING', () => {
       accent: null,
       logo: null,
       configured: false,
+      logoUploads: false,
     });
   });
 });

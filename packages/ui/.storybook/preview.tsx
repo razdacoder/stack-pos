@@ -36,7 +36,17 @@ const preview: Preview = {
           mode={isColorMode(globals.mode) ? globals.mode : 'light'}
           branding={branding.success ? branding.data : DEFAULT_BRANDING}
         >
-          <Story />
+          {/* The page surface of the mode, so text is checked against what an app shows it on. */}
+          <div
+            style={{
+              background: 'var(--color-background-body)',
+              color: 'var(--color-text-primary)',
+              padding: 16,
+              minHeight: '100%',
+            }}
+          >
+            <Story />
+          </div>
         </StackposUiProvider>
       );
     },

@@ -1,0 +1,6 @@
+{
+  "name": "Ada Stores",
+  "locale": "en-NG",
+  "currency": { "code": "NGN", "minorUnitDigits": 2 },
+  "logoKey": "branding/logo/x.png"
+}
