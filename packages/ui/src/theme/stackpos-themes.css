@@ -1093,6 +1093,18 @@ html[data-theme="dark"]:where(:not([data-astryx-theme])):has(:where([data-astryx
   }
 }
 
+@scope (:where([data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"])) to ([data-astryx-theme]) {
+  .astryx-checkbox-input {
+    padding-block: 12px;
+  }
+}
+
+@scope (:where([data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"])) to ([data-astryx-theme]) {
+  .astryx-switch-field {
+    padding-block: 12px;
+  }
+}
+
 @scope (:where([data-astryx-theme="stackpos"], [data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"])) to ([data-astryx-theme]) {
   .astryx-text[data-color="primary"] {
     color: var(--color-text-primary);

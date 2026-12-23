@@ -1,0 +1,15 @@
+/*
+ * Touch and display densities: every interactive target at least 48 by 48px (spec 0005, AC-3).
+ * Buttons and fields grow with --size-element-*, but CheckboxInput and Switch draw a fixed 24px
+ * control whose press target is its hidden native input, centered on the box. The themes pad
+ * those rows to 48px (`components` in stackpos-touch.theme.ts); this lets the input fill that room,
+ * so a finger or a mouse that lands up to 12px off the box still toggles it. Astryx has no theme
+ * target for the input, so this uses its stable class names, in the components layer.
+ */
+@layer components {
+  :where([data-astryx-theme='stackpos-touch'], [data-astryx-theme='stackpos-display'])
+    :is(.astryx-checkbox-input input[type='checkbox'], .astryx-switch-field input[role='switch']) {
+    min-inline-size: 48px;
+    min-block-size: 48px;
+  }
+}

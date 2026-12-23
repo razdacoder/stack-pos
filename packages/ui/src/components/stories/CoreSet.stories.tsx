@@ -111,8 +111,46 @@ export const Dark: Story = { globals: { mode: 'dark' } };
 
 export const Contrast: Story = { globals: { mode: 'contrast' } };
 
-export const Touch: Story = { globals: { density: 'touch' } };
+/**
+ * Touch density (AC-3): every press target is at least 48 by 48px. A checkbox or switch draws a 24px
+ * control, so its target is the hidden native input, which must still reach 48px.
+ */
+async function expectTouchTargets(root: HTMLElement) {
+  const targets = [...root.querySelectorAll<HTMLElement>('button, input[type="checkbox"], input[role="switch"]')];
+  const drawn = targets.filter((target) => target.getBoundingClientRect().width > 0);
+  await expect(drawn.length).toBeGreaterThan(3);
+  const tooSmall = drawn
+    .map((target) => {
+      const { width, height } = target.getBoundingClientRect();
+      const name =
+        target.getAttribute('aria-label') ??
+        (target instanceof HTMLInputElement ? target.labels?.[0]?.textContent : null) ??
+        target.textContent;
+      return { name, width: Math.round(width), height: Math.round(height) };
+    })
+    .filter(({ width, height }) => width < 48 || height < 48);
+  await expect(tooSmall).toEqual([]);
+}
 
-export const TouchDark: Story = { globals: { density: 'touch', mode: 'dark' } };
+export const Touch: Story = {
+  globals: { density: 'touch' },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expectTouchTargets(canvasElement);
+    // The target still toggles, and the box keeps its visible size.
+    const checkbox = canvas.getByRole('checkbox', { name: 'Print receipt' });
+    await userEvent.click(checkbox);
+    await expect(checkbox).not.toBeChecked();
+    const box = canvasElement.querySelector('.astryx-checkbox-indicator');
+    await expect(Math.round(box?.getBoundingClientRect().height ?? 0)).toBeLessThan(48);
+  },
+};
 
-export const TouchContrast: Story = { globals: { density: 'touch', mode: 'contrast' } };
+export const TouchDark: Story = {
+  globals: { density: 'touch', mode: 'dark' },
+  play: async ({ canvasElement }) => expectTouchTargets(canvasElement),
+};
+
+export const TouchContrast: Story = {
+  globals: { density: 'touch', mode: 'contrast' },
+  play: async ({ canvasElement }) => expectTouchTargets(canvasElement),
+};

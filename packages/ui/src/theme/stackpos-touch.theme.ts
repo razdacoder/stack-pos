@@ -17,4 +17,10 @@ export const stackposTouchTheme = defineTheme({
     '--size-element-md': '52px',
     '--size-element-lg': '56px',
   },
+  // Checkboxes and switches draw a 24px control, so their rows get room for a 48px target; the
+  // hidden input that takes the press grows into that room in touch-targets.css (AC-3).
+  components: {
+    'checkbox-input': { base: { paddingBlock: '12px' } },
+    'switch-field': { base: { paddingBlock: '12px' } },
+  },
 });

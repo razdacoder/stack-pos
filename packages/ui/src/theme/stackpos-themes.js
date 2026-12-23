@@ -1135,6 +1135,16 @@ export const stackposTouchTheme = {
       "base": {
         "padding": "var(--spacing-3)"
       }
+    },
+    "checkbox-input": {
+      "base": {
+        "paddingBlock": "12px"
+      }
+    },
+    "switch-field": {
+      "base": {
+        "paddingBlock": "12px"
+      }
     }
   },
   __onDark: {
@@ -1761,6 +1771,16 @@ export const stackposDisplayTheme = {
     "section": {
       "base": {
         "padding": "var(--spacing-3)"
+      }
+    },
+    "checkbox-input": {
+      "base": {
+        "paddingBlock": "12px"
+      }
+    },
+    "switch-field": {
+      "base": {
+        "paddingBlock": "12px"
       }
     }
   },

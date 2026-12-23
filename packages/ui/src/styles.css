@@ -16,6 +16,8 @@
 @import './theme/stackpos-themes.css';
 /* High contrast overlay, in the stackpos-contrast layer (spec 0005). */
 @import './theme/contrast.css';
+/* Touch density: checkbox and switch press targets reach 48px (AC-3). */
+@import './theme/touch-targets.css';
 /* Tailwind's default palette off, so app code can only use the bridge's token names (AC-11). */
 @import './theme/palette-off.css';
 /* Bridge: utility names such as bg-surface, text-primary and border-border read theme tokens. */

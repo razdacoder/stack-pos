@@ -127,7 +127,7 @@ Each app picks its density. The pointer type never decides it, because many till
 | `touch` | `stackpos-touch` | the till | 48 / 52 / 56px | 16px |
 | `display` | `stackpos-display` | the kitchen screen (feature 30), high contrast by default | 56 / 64 / 72px | 24px |
 
-In `touch` every interactive target is at least 48 by 48px, even a small button, and a text field's whole box is its target (pressing its padding focuses it). Story tests measure this in a real browser.
+In `touch` every interactive target is at least 48 by 48px, even a small button, and a text field's whole box is its target (pressing its padding focuses it). A checkbox or switch keeps its 24px look, but its row is 48px tall and its press target fills it, so a tap up to 12px off the box still toggles it (`packages/ui/src/theme/touch-targets.css`). Story tests measure this in a real browser, with a mouse as well as a finger.
 
 You set the density once, on `StackposUiProvider density="touch"`, and never in page code.
 
