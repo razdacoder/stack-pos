@@ -1,5 +1,26 @@
 {
   "skills": {
+    "accessibility-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "47f1742bc651c43275a313d159623cf51b5cda8934bfc9088c404a593e5a7e9e",
+      "skillPath": "design/skills/accessibility-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "astryx": {
+      "commit": "fbd3e324f2190be070b1adbde0f75e8e3e302951",
+      "computedHash": "2371b28458bf63a85e8fca1f9d06388863cb4bdda3c77e4cfae08042d0a1225f",
+      "skillPath": "plugins/astryx/skills/astryx/SKILL.md",
+      "source": "meta/astryx",
+      "sourceType": "github"
+    },
+    "design-system": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ea43527b6f738c03f2a5fbaf76a2567b0271ebbb0d158aa9c618321366aaaff8",
+      "skillPath": "design/skills/design-system/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
     "docker-compose-patterns": {
       "commit": "8dda0341f9789928a2bc94d76b5fa822500ad830",
       "computedHash": "9cf1a77802ad89ca8f63c644663dd9fd14746ddec24d3c95bd289649dda2bf96",
@@ -112,11 +133,25 @@
       "source": "TanStack/router",
       "sourceType": "github"
     },
+    "storybook-setup": {
+      "commit": "c762419363d8e9ae275a147aeffb5528756d4a27",
+      "computedHash": "41d758cf7860913be2f647bb19bee576bdb1af6af3464ede6b0cacf9712f8f72",
+      "skillPath": "skills/storybook-setup/SKILL.md",
+      "source": "storybookjs/skills",
+      "sourceType": "github"
+    },
     "tauri-v2": {
       "commit": "35e7f7deae689e12b94f9c242b8f59efe0f66476",
       "computedHash": "785f2858f21d8d6757c136dded755da9ebb16d292391defcb7171e445c03e77d",
       "skillPath": ".claude/skills/tauri-v2/SKILL.md",
       "source": "nodnarbnitram/claude-code-extensions",
+      "sourceType": "github"
+    },
+    "test-stories": {
+      "commit": "c762419363d8e9ae275a147aeffb5528756d4a27",
+      "computedHash": "4a5f46345c391cd65249f36a669e942ea142bdb513125b6c882b2a494ad53b1b",
+      "skillPath": "skills/test-stories/SKILL.md",
+      "source": "storybookjs/skills",
       "sourceType": "github"
     },
     "turborepo": {
@@ -131,6 +166,13 @@
       "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
       "skillPath": "skills/vitest/SKILL.md",
       "source": "antfu/skills",
+      "sourceType": "github"
+    },
+    "write-stories": {
+      "commit": "c762419363d8e9ae275a147aeffb5528756d4a27",
+      "computedHash": "05567f5a8d34cd182f1388ccab05a11cff7419240e290489324cbec446947279",
+      "skillPath": "skills/write-stories/SKILL.md",
+      "source": "storybookjs/skills",
       "sourceType": "github"
     }
   },
