@@ -1,7 +1,19 @@
 // Setup: the one business, its branches, tills and invoice counters (spec 0003, Setup).
 import type { BranchId, TillId } from '@stackpos/core';
 import { sql } from 'drizzle-orm';
-import { boolean, check, index, jsonb, pgTable, primaryKey, smallint, text, unique, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import {
   archivedAt,
   base,
@@ -33,6 +45,16 @@ export const business = pgTable(
     pullEpoch: uuid('pull_epoch')
       .notNull()
       .default(sql`uuidv7()`),
+    /** BCP 47 tag for number and money formatting, canonical form (spec 0005). */
+    locale: text('locale').notNull().default('en-NG'),
+    /** Accent seed `#rrggbb`, lowercase; `NULL` is the Stackpos default. Shades are derived, never stored. */
+    brandAccent: text('brand_accent'),
+    /** The logo in object storage: all five set, or all null (spec 0005). The key is never reused. */
+    logoKey: text('logo_key'),
+    logoMime: text('logo_mime'),
+    logoWidth: integer('logo_width'),
+    logoHeight: integer('logo_height'),
+    logoSizeBytes: integer('logo_size_bytes'),
   },
   (t) => [
     v7Check('business', t.id),
@@ -41,6 +63,15 @@ export const business = pgTable(
     check('business_singleton_check', sql`${t.singleton}`),
     check('business_currency_code_check', sql`${t.currencyCode} ~ '^[A-Z]{3}$'`),
     check('business_currency_minor_unit_digits_check', sql`${t.currencyMinorUnitDigits} BETWEEN 0 AND 4`),
+    check('business_brand_accent_check', sql`${t.brandAccent} ~ '^#[0-9a-f]{6}$'`),
+    check('business_logo_mime_check', sql`${t.logoMime} IN ('image/png', 'image/webp')`),
+    check('business_logo_width_check', sql`${t.logoWidth} BETWEEN 1 AND 1024`),
+    check('business_logo_height_check', sql`${t.logoHeight} BETWEEN 1 AND 1024`),
+    check('business_logo_size_bytes_check', sql`${t.logoSizeBytes} BETWEEN 1 AND 262144`),
+    check(
+      'business_logo_all_or_none',
+      sql`num_nulls(${t.logoKey}, ${t.logoMime}, ${t.logoWidth}, ${t.logoHeight}, ${t.logoSizeBytes}) IN (0, 5)`,
+    ),
   ],
 );
 

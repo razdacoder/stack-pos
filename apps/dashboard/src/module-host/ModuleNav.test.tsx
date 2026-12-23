@@ -36,6 +36,7 @@ describe('ModuleNav', () => {
     expect(linkNames()).toEqual([
       ['Status', '/'],
       ['Modules', '/settings/modules'],
+      ['Branding & region', '/settings/branding'],
     ]);
   });
 
@@ -45,6 +46,7 @@ describe('ModuleNav', () => {
     expect(linkNames()).toEqual([
       ['Status', '/'],
       ['Modules', '/settings/modules'],
+      ['Branding & region', '/settings/branding'],
       ['Beta', '/beta'],
       ['Beta reports', '/beta/reports'],
     ]);
@@ -60,13 +62,13 @@ describe('ModuleNav', () => {
   it('ignores an enabled key this dashboard build does not know', () => {
     render(<ModuleNav enabled={['spa', 'alpha']} />);
 
-    expect(linkNames().map(([name]) => name)).toEqual(['Status', 'Modules', 'Alpha']);
+    expect(linkNames().map(([name]) => name)).toEqual(['Status', 'Modules', 'Branding & region', 'Alpha']);
   });
 
   it('labels the navigation landmark and keeps every link in a list for keyboard and screen reader users', () => {
     render(<ModuleNav enabled={['alpha']} />);
 
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(nav).getAllByRole('listitem')).toHaveLength(4);
   });
 });

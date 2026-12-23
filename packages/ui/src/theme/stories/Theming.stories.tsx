@@ -1,45 +1,36 @@
 import { Dialog } from '@astryxdesign/core/Dialog';
+import { DEFAULT_BRANDING } from '@stackpos/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { expect, waitFor, within } from 'storybook/test';
 import { Button, Text } from '../../index.js';
 
-// Slice 1 exit check (a), spec 0005: a variable set in the `stackpos-brand` layer beats the Astryx theme
-// value, on the theme element, inside a Dialog (Astryx renders a native <dialog> in the top layer) and in
-// a portal on document.body (where toasts and tooltips go), which only the <html> theme attribute reaches.
-const BRAND_RED = '#e11d48';
+// Slice 1 exit check (a), spec 0005: the business accent, written by the provider in the
+// `stackpos-brand` layer, beats the Astryx theme value on the theme element, inside a Dialog (Astryx
+// renders a native <dialog> in the top layer) and in a portal on document.body (where toasts and
+// tooltips go), which only the <html> theme attribute reaches.
 const BRAND_RED_RGB = 'rgb(225, 29, 72)';
-const BRAND_CSS = `@layer stackpos-brand { [data-astryx-theme] { --color-accent: ${BRAND_RED}; --color-on-accent: #ffffff; } }`;
 
-function BrandOverride({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    const style = document.createElement('style');
-    style.textContent = BRAND_CSS;
-    document.head.append(style);
-    return () => style.remove();
-  }, []);
-  return children;
-}
-
-function BrandedDialog() {
+function BrandedOverlays() {
   const [isOpen, setIsOpen] = useState(true);
   return (
-    <BrandOverride>
+    <>
       <Button label="Page action" variant="primary" />
       <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
         <Text as="p">Overlay content</Text>
         <Button label="Overlay action" variant="primary" />
       </Dialog>
       {createPortal(<Button label="Portal action" variant="primary" />, document.body)}
-    </BrandOverride>
+    </>
   );
 }
 
 const meta = {
-  component: BrandedDialog,
+  component: BrandedOverlays,
   globals: { mode: 'light' },
-} satisfies Meta<typeof BrandedDialog>;
+  parameters: { branding: { ...DEFAULT_BRANDING, accent: '#e11d48', configured: true } },
+} satisfies Meta<typeof BrandedOverlays>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

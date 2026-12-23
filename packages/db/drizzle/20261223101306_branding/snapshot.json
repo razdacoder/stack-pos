@@ -1,0 +1,429 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f6deb79b-d1a0-4043-8d67-0e151708f500",
+  "prevIds": [
+    "83952c7f-4af7-43f8-a9de-be0d4a63cc3f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business",
+        "locale"
+      ],
+      "writes": [
+        "s|col|public.business.locale",
+        "n|col|public.business.locale",
+        "e|col|public.business.locale"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business",
+        "brand_accent"
+      ],
+      "writes": [
+        "s|col|public.business.brand_accent",
+        "n|col|public.business.brand_accent",
+        "e|col|public.business.brand_accent"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business",
+        "logo_key"
+      ],
+      "writes": [
+        "s|col|public.business.logo_key",
+        "n|col|public.business.logo_key",
+        "e|col|public.business.logo_key"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business",
+        "logo_mime"
+      ],
+      "writes": [
+        "s|col|public.business.logo_mime",
+        "n|col|public.business.logo_mime",
+        "e|col|public.business.logo_mime"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business",
+        "logo_width"
+      ],
+      "writes": [
+        "s|col|public.business.logo_width",
+        "n|col|public.business.logo_width",
+        "e|col|public.business.logo_width"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business",
+        "logo_height"
+      ],
+      "writes": [
+        "s|col|public.business.logo_height",
+        "n|col|public.business.logo_height",
+        "e|col|public.business.logo_height"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business",
+        "logo_size_bytes"
+      ],
+      "writes": [
+        "s|col|public.business.logo_size_bytes",
+        "n|col|public.business.logo_size_bytes",
+        "e|col|public.business.logo_size_bytes"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "business"
+      ],
+      "writes": [
+        "s|ck|public.business.business_brand_accent_check",
+        "n|ck|public.business.business_brand_accent_check",
+        "e|ck|public.business.business_brand_accent_check",
+        "n|con|public.business.business_brand_accent_check"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public",
+        "n|col|public.business.brand_accent"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "business"
+      ],
+      "writes": [
+        "s|ck|public.business.business_logo_mime_check",
+        "n|ck|public.business.business_logo_mime_check",
+        "e|ck|public.business.business_logo_mime_check",
+        "n|con|public.business.business_logo_mime_check"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public",
+        "n|col|public.business.logo_mime"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "business"
+      ],
+      "writes": [
+        "s|ck|public.business.business_logo_width_check",
+        "n|ck|public.business.business_logo_width_check",
+        "e|ck|public.business.business_logo_width_check",
+        "n|con|public.business.business_logo_width_check"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public",
+        "n|col|public.business.logo_width"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "business"
+      ],
+      "writes": [
+        "s|ck|public.business.business_logo_height_check",
+        "n|ck|public.business.business_logo_height_check",
+        "e|ck|public.business.business_logo_height_check",
+        "n|con|public.business.business_logo_height_check"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public",
+        "n|col|public.business.logo_height"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "business"
+      ],
+      "writes": [
+        "s|ck|public.business.business_logo_size_bytes_check",
+        "n|ck|public.business.business_logo_size_bytes_check",
+        "e|ck|public.business.business_logo_size_bytes_check",
+        "n|con|public.business.business_logo_size_bytes_check"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public",
+        "n|col|public.business.logo_size_bytes"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "business"
+      ],
+      "writes": [
+        "s|ck|public.business.business_logo_all_or_none",
+        "n|ck|public.business.business_logo_all_or_none",
+        "e|ck|public.business.business_logo_all_or_none",
+        "n|con|public.business.business_logo_all_or_none"
+      ],
+      "reads": [
+        "n|tbl|public.business",
+        "n|sch|public",
+        "n|col|public.business.logo_key",
+        "n|col|public.business.logo_mime",
+        "n|col|public.business.logo_width",
+        "n|col|public.business.logo_height",
+        "n|col|public.business.logo_size_bytes"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "locale",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'en-NG'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "brand_accent",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "logo_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "logo_mime",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "logo_width",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "logo_height",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "logo_size_bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "business_brand_accent_check",
+        "value": "\"brand_accent\" ~ '^#[0-9a-f]{6}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "business_logo_mime_check",
+        "value": "\"logo_mime\" IN ('image/png', 'image/webp')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "business_logo_width_check",
+        "value": "\"logo_width\" BETWEEN 1 AND 1024",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "business_logo_height_check",
+        "value": "\"logo_height\" BETWEEN 1 AND 1024",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "business_logo_size_bytes_check",
+        "value": "\"logo_size_bytes\" BETWEEN 1 AND 262144",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business",
+        "name": "business_logo_all_or_none",
+        "value": "num_nulls(\"logo_key\", \"logo_mime\", \"logo_width\", \"logo_height\", \"logo_size_bytes\") IN (0, 5)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

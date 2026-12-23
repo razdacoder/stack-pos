@@ -1,6 +1,9 @@
-import { StackposUiProvider } from '@stackpos/ui';
+import { HStack, StackposUiProvider, type ColorMode } from '@stackpos/ui';
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { getBranding, getThemeMode } from '../branding/branding-api';
+import { htmlModeAttributes } from '../branding/theme-mode';
+import { ThemeToggle } from '../branding/ThemeToggle';
 import { enabledModuleKeys } from '../module-host/enabled';
 import { getModules } from '../module-host/modules-api';
 import { ModuleNav } from '../module-host/ModuleNav';
@@ -15,29 +18,57 @@ export const Route = createRootRoute({
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
-  // Business wide until the dashboard has branch selection (features 10 and 14).
-  loader: async () => enabledModuleKeys(await getModules().catch(() => null), null),
+  // HTML carries the business brand and the reader's mode, so it is never shared from a cache.
+  headers: () => ({ 'Cache-Control': 'private, no-store' }),
+  // Modules business wide until the dashboard has branch selection (features 10 and 14). Branding falls
+  // back to the defaults inside getBranding, so the render never fails on it (spec 0005, AC-20).
+  loader: async () => {
+    const [modules, branding, mode] = await Promise.all([
+      getModules().catch(() => null),
+      getBranding(),
+      getThemeMode().catch((): ColorMode => 'system'),
+    ]);
+    return { enabled: enabledModuleKeys(modules, null), branding, mode };
+  },
   component: RootComponent,
 });
 
 function RootComponent() {
-  const enabled = Route.useLoaderData();
+  const { enabled, branding, mode: savedMode } = Route.useLoaderData();
+  // The toggle writes the cookie too, so the reader's pick in this tab and the saved mode agree.
+  const [picked, setPicked] = useState<ColorMode | null>(null);
+  const mode = picked ?? savedMode;
   return (
-    <RootDocument>
-      <ModuleNav enabled={enabled} />
+    <RootDocument mode={mode} branding={branding}>
+      <header className="border-b border-border bg-surface pr-4">
+        <HStack gap={2} align="center" justify="between">
+          <ModuleNav enabled={enabled} />
+          <ThemeToggle mode={mode} onChange={setPicked} />
+        </HStack>
+      </header>
       <Outlet />
     </RootDocument>
   );
 }
 
-function RootDocument({ children }: { children: ReactNode }) {
+function RootDocument({
+  mode,
+  branding,
+  children,
+}: {
+  mode: ColorMode;
+  branding: Parameters<typeof StackposUiProvider>[0]['branding'];
+  children: ReactNode;
+}) {
   return (
-    <html lang="en">
+    <html lang="en" data-astryx-theme="stackpos" {...htmlModeAttributes(mode)}>
       <head>
         <HeadContent />
       </head>
-      <body className="bg-neutral-50 text-neutral-900 antialiased">
-        <StackposUiProvider density="compact">{children}</StackposUiProvider>
+      <body className="bg-body text-primary antialiased">
+        <StackposUiProvider density="compact" mode={mode} branding={branding}>
+          {children}
+        </StackposUiProvider>
         <Scripts />
       </body>
     </html>

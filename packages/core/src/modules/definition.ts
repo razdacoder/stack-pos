@@ -10,10 +10,11 @@ export interface PermissionDef {
   defaultRoles: readonly string[];
 }
 
-/** Core permission keys owned by the module system (spec 0004). Owner only by default. */
+/** Core permission keys (spec 0004, plus spec 0005's branding). Owner only by default. */
 export const corePermissions = {
   modulesManage: 'modules.manage',
   systemRestart: 'system.restart',
+  brandingManage: 'branding.manage',
 } as const;
 
 /**

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { DEFAULT_BRANDING } from '@stackpos/core';
 import { expect, fn } from 'storybook/test';
 import { Button } from '../index.js';
 
@@ -38,5 +39,15 @@ export const CssCheck: Story = {
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Charge' });
     await expect(getComputedStyle(button).backgroundColor).toBe('rgb(15, 118, 110)');
+  },
+};
+
+/** A business accent from the branding reaches the button through the provider's brand layer. */
+export const BusinessAccent: Story = {
+  globals: { mode: 'light' },
+  parameters: { branding: { ...DEFAULT_BRANDING, accent: '#e11d48', configured: true } },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Charge' });
+    await expect(getComputedStyle(button).backgroundColor).toBe('rgb(225, 29, 72)');
   },
 };

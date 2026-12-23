@@ -1,3 +1,4 @@
+import { brandingSchema, DEFAULT_BRANDING } from '@stackpos/core';
 import type { Preview } from '@storybook/react-vite';
 import '../src/styles.css';
 import { StackposUiProvider } from '../src/providers/StackposUiProvider';
@@ -26,14 +27,19 @@ const preview: Preview = {
   },
   initialGlobals: { mode: 'light', density: 'compact' },
   decorators: [
-    (Story, { globals }) => (
-      <StackposUiProvider
-        density={isDensity(globals.density) ? globals.density : 'compact'}
-        mode={isColorMode(globals.mode) ? globals.mode : 'light'}
-      >
-        <Story />
-      </StackposUiProvider>
-    ),
+    // A story may pass `parameters.branding` (a full Branding body) to render as a given business.
+    (Story, { globals, parameters }) => {
+      const branding = brandingSchema.safeParse(parameters.branding);
+      return (
+        <StackposUiProvider
+          density={isDensity(globals.density) ? globals.density : 'compact'}
+          mode={isColorMode(globals.mode) ? globals.mode : 'light'}
+          branding={branding.success ? branding.data : DEFAULT_BRANDING}
+        >
+          <Story />
+        </StackposUiProvider>
+      );
+    },
   ],
   parameters: {
     // Any axe violation fails the story test, so it fails CI (AC-5, AC-13).

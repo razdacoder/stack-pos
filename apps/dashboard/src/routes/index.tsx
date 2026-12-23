@@ -28,13 +28,13 @@ function StatusPage() {
         Deployment status
       </Text>
       {result.ok ? (
-        <ul className="mt-6 divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+        <ul className="mt-6 divide-y divide-border rounded-lg border border-border bg-surface">
           <StatusRow name="API" status={result.status.api} />
           <StatusRow name="Database" status={result.status.database} />
           <StatusRow name="Worker" status={result.status.worker} />
         </ul>
       ) : (
-        <p className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <p className="mt-6 rounded-lg border border-error bg-error-muted p-4 text-sm text-on-error-muted">
           Cannot reach the API: {result.detail}
         </p>
       )}
@@ -47,7 +47,7 @@ function StatusRow({ name, status }: { name: string; status: ComponentStatus }) 
   return (
     <li className="flex items-center justify-between px-4 py-3">
       <span className="font-medium">{name}</span>
-      <span className={up ? 'text-sm text-green-700' : 'text-sm text-red-700'}>
+      <span className={up ? 'text-sm text-success' : 'text-sm text-error'}>
         {up ? `up${status.version ? ` · ${status.version}` : ''}` : `down${status.detail ? ` · ${status.detail}` : ''}`}
       </span>
     </li>

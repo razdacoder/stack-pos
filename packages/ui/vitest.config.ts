@@ -11,7 +11,7 @@ export default defineConfig({
   test: {
     projects: [
       {
-        test: { name: 'unit', include: ['src/**/*.spec.ts'], environment: 'node' },
+        test: { name: 'unit', include: ['src/**/*.spec.{ts,tsx}'], environment: 'node' },
       },
       {
         plugins: [storybookTest({ configDir: `${dirname}.storybook` })],

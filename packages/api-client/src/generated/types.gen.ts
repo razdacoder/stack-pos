@@ -219,6 +219,67 @@ export type StatusControllerStatusV1Responses = {
 
 export type StatusControllerStatusV1Response = StatusControllerStatusV1Responses[keyof StatusControllerStatusV1Responses];
 
+export type BrandingControllerGetV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/branding';
+};
+
+export type BrandingControllerGetV1Responses = {
+    /**
+     * The business branding, or the defaults before setup.
+     */
+    200: {
+        name: string;
+        locale: string;
+        currencyCode: string;
+        currencyMinorUnitDigits: number;
+        accent: string | null;
+        logo: {
+            url: string;
+            mime: 'image/png' | 'image/webp';
+            width: number;
+            height: number;
+        } | null;
+        configured: boolean;
+    };
+};
+
+export type BrandingControllerGetV1Response = BrandingControllerGetV1Responses[keyof BrandingControllerGetV1Responses];
+
+export type BrandingControllerUpdateV1Data = {
+    body: {
+        accent?: string | null;
+        locale?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/branding';
+};
+
+export type BrandingControllerUpdateV1Responses = {
+    /**
+     * The branding after the change.
+     */
+    200: {
+        name: string;
+        locale: string;
+        currencyCode: string;
+        currencyMinorUnitDigits: number;
+        accent: string | null;
+        logo: {
+            url: string;
+            mime: 'image/png' | 'image/webp';
+            width: number;
+            height: number;
+        } | null;
+        configured: boolean;
+    };
+};
+
+export type BrandingControllerUpdateV1Response = BrandingControllerUpdateV1Responses[keyof BrandingControllerUpdateV1Responses];
+
 export type LaundryControllerInfoV1Data = {
     body?: never;
     path?: never;
