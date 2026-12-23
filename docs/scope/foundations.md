@@ -62,7 +62,7 @@ spec [0004](../specs/0004-module-system-core-boundary/index.md) · code in `pack
 - [x] Verify it: `/check verify module system & core boundary`
 - [x] Test it: `/test module system & core boundary`
 
-### 6. Design system & UI foundation · in-progress
+### 6. Design system & UI foundation · done
 Shared visual language and base components for the back office dashboard and the desktop till (keyboard first, touch friendly, readable on a kitchen screen).
 **Done when:** `design.md` covers type, color, spacing and components; base components are shared by dashboard and desktop and handle focus and keyboard.
 spec [0005](../specs/0005-design-system-ui-foundation/index.md) · code in `packages/ui`, `packages/core/src/branding`, `apps/api/src/branding`, `apps/dashboard/src/branding`, `apps/pos-desktop/src/branding`, `apps/dashboard/src/module-host`, `scripts/boundaries.mjs`, `design.md`
@@ -73,5 +73,5 @@ spec [0005](../specs/0005-design-system-ui-foundation/index.md) · code in `pack
   - [x] Themes and `design.md`: touch and display densities, high contrast, contrast pair test, Figtree and Lucide (AC-2 to AC-4)
   - [x] Components and keyboard: Astryx core set, money, keypads, status and offline banner, shortcut layer and scanner guard (AC-5 to AC-10)
   - [x] Existing screens moved onto the kit and the raw style scan (AC-11, AC-12)
-- [ ] Verify it: `/check verify design system & UI foundation`
+- [x] Verify it: `/check verify design system & UI foundation`
 - [x] Test it: `/test design system & UI foundation`
