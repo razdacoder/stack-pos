@@ -3,11 +3,17 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SideNav } from '@stackpos/ui';
 import { ModuleNav } from './ModuleNav';
 
 // The router's Link needs a router instance; a plain anchor keeps the test about what the nav lists.
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+  Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
+    <a {...rest} href={to}>
+      {children}
+    </a>
+  ),
+  useLocation: () => ({ pathname: '/settings/modules' }),
 }));
 vi.mock('../modules/registry', () => ({
   dashboardModules: {
@@ -22,6 +28,14 @@ vi.mock('../modules/registry', () => ({
   },
 }));
 
+// The shell places ModuleNav inside SideNav and names the landmark "Main".
+const renderNav = (enabled: string[]) =>
+  render(
+    <SideNav aria-label="Main">
+      <ModuleNav enabled={enabled} />
+    </SideNav>,
+  );
+
 const linkNames = () =>
   within(screen.getByRole('navigation', { name: 'Main' }))
     .getAllByRole('link')
@@ -31,7 +45,7 @@ describe('ModuleNav', () => {
   afterEach(cleanup);
 
   it('shows only the core links when no module is on', () => {
-    render(<ModuleNav enabled={[]} />);
+    renderNav([]);
 
     expect(linkNames()).toEqual([
       ['Status', '/'],
@@ -41,7 +55,7 @@ describe('ModuleNav', () => {
   });
 
   it('adds every link of each enabled module after the core links', () => {
-    render(<ModuleNav enabled={['beta']} />);
+    renderNav(['beta']);
 
     expect(linkNames()).toEqual([
       ['Status', '/'],
@@ -53,22 +67,31 @@ describe('ModuleNav', () => {
   });
 
   it('leaves out a module that is not enabled', () => {
-    render(<ModuleNav enabled={['alpha']} />);
+    renderNav(['alpha']);
 
     expect(screen.queryByRole('link', { name: 'Beta' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Alpha' })).toBeDefined();
   });
 
   it('ignores an enabled key this dashboard build does not know', () => {
-    render(<ModuleNav enabled={['spa', 'alpha']} />);
+    renderNav(['spa', 'alpha']);
 
     expect(linkNames().map(([name]) => name)).toEqual(['Status', 'Modules', 'Branding & region', 'Alpha']);
   });
 
-  it('labels the navigation landmark and keeps every link in a list for keyboard and screen reader users', () => {
-    render(<ModuleNav enabled={['alpha']} />);
+  it('groups the links under named sections and marks the current page', () => {
+    renderNav(['alpha']);
 
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(nav).getByRole('group', { name: 'Business' })).toBeDefined();
+    expect(within(nav).getByRole('group', { name: 'Modules' })).toBeDefined();
+    expect(within(nav).getByRole('link', { name: 'Modules' }).getAttribute('aria-current')).toBe('page');
+    expect(within(nav).getByRole('link', { name: 'Status' }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('leaves out the module section when no module is on', () => {
+    renderNav([]);
+
+    expect(screen.queryByRole('group', { name: 'Modules' })).toBeNull();
   });
 });

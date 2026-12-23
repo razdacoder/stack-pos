@@ -25,6 +25,15 @@ describe('styles.css (spec 0005 slice 1 exit check b)', () => {
     expect(imports).toContain("'@astryxdesign/core/tailwind-theme.css'");
   });
 
+  it('switches off the default Tailwind palette before the bridge adds the token names (AC-11)', () => {
+    const imports = statements.filter((s) => s.startsWith('@import')).map((s) => s.replace(/^@import\s+/, ''));
+    const paletteOff = imports.indexOf("'./theme/palette-off.css'");
+    expect(paletteOff).toBeGreaterThan(0);
+    expect(paletteOff).toBeLessThan(imports.indexOf("'@astryxdesign/core/tailwind-theme.css'"));
+    const sheet = readFileSync(new URL('./theme/palette-off.css', import.meta.url), 'utf8');
+    expect(sheet).toMatch(/@theme\s*{\s*--color-\*:\s*initial;\s*}/);
+  });
+
   it('bundles Figtree instead of loading a font from the network', () => {
     expect(css).toContain("@import '@fontsource-variable/figtree'");
     expect(css).not.toMatch(/https?:\/\//);

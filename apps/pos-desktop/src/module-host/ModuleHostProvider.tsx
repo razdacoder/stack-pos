@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { Text } from '@stackpos/ui';
 import { callCommand } from '../lib/commands.js';
 import { tillModules } from '../modules/registry.js';
 import { ModuleHost } from './module-host.js';
@@ -88,12 +89,27 @@ export function ModuleScreens() {
     (listener) => host.subscribe(listener),
     () => host.current(),
   );
-  if (!applied) return <p className="text-sm text-neutral-600">Loading modules…</p>;
+  if (!applied)
+    return (
+      <Text as="p" color="secondary">
+        Loading modules…
+      </Text>
+    );
   if (applied.enabled.length === 0) {
-    return <p className="text-sm text-neutral-600">No modules are on for this till yet.</p>;
+    return (
+      <Text as="p" color="secondary">
+        No modules are on for this till yet.
+      </Text>
+    );
   }
   return (
-    <Suspense fallback={<p className="text-sm text-neutral-600">Loading…</p>}>
+    <Suspense
+      fallback={
+        <Text as="p" color="secondary">
+          Loading…
+        </Text>
+      }
+    >
       {applied.enabled.map((key) => {
         const Screen = screensFor(key);
         return Screen ? <Screen key={key} /> : null;

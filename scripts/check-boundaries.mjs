@@ -1,5 +1,6 @@
 // Spec 0004: the core never imports or names a vertical module, and modules never import each
-// other. Run with `pnpm check:boundaries`; CI and lefthook run it too.
+// other. Spec 0005: apps and modules style with tokens only, no raw colors or arbitrary values.
+// Run with `pnpm check:boundaries`; CI and lefthook run it too.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -9,7 +10,9 @@ import {
   importFailures,
   importsOf,
   inCoreArea,
+  inStyleScan,
   packageFailures,
+  rawStyleHits,
   wordHits,
 } from './boundaries.mjs';
 
@@ -54,20 +57,33 @@ for (const hit of wordFailures) {
     message: `"${hit.word}" is a vertical word, banned in core. Fix: move this into a module, or name it in core's own words.`,
   });
 }
-for (const entry of stale) {
+const styleScanned = files.filter(inStyleScan);
+const styleHits = styleScanned.flatMap((file) => rawStyleHits(file, read(file)));
+const { failures: styleFailures, stale: staleStyles } = applyAllowlist(styleHits, allow, 'style');
+for (const hit of styleFailures) {
+  failures.push({
+    ...hit,
+    message:
+      hit.rule === 'raw-color'
+        ? `"${hit.style}" is a raw color. Fix: use a token class such as text-secondary or bg-surface (see design.md).`
+        : `"${hit.style}" is a Tailwind arbitrary value. Fix: use a token or scale class, or var(--token) inside the brackets.`,
+  });
+}
+for (const entry of [...stale, ...staleStyles]) {
   failures.push({
     file: allowFile,
     line: 0,
     rule: 'stale-allowlist',
-    message: `entry ${entry.path} / ${entry.word} matches nothing; remove it.`,
+    message: `entry ${entry.path} / ${entry.word ?? entry.style} matches nothing; remove it.`,
   });
 }
 
 if (failures.length > 0) {
   for (const f of failures) console.error(`${f.file}${f.line ? `:${f.line}` : ''} [${f.rule}] ${f.message}`);
-  console.error(`\n${failures.length} boundary problem(s) (spec 0004).`);
+  console.error(`\n${failures.length} boundary problem(s) (specs 0004 and 0005).`);
   process.exit(1);
 }
 console.log(
-  `Core boundary holds: ${importScanned.length} files' imports checked, banned words [${banned.join(', ')}].`,
+  `Core boundary holds: ${importScanned.length} files' imports checked, banned words [${banned.join(', ')}], ` +
+    `${styleScanned.length} app and module files free of raw styles.`,
 );

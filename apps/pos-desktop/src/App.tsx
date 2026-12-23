@@ -1,5 +1,5 @@
 import type { AppInfo } from '@stackpos/core';
-import { BrandMark, Heading, Text } from '@stackpos/ui';
+import { Banner, BrandMark, Heading, Text, VStack } from '@stackpos/ui';
 import { useEffect, useState } from 'react';
 import { callCommand } from './lib/commands.js';
 import { ModuleHostProvider, ModuleScreens } from './module-host/ModuleHostProvider.js';
@@ -17,7 +17,7 @@ export function App() {
   }, []);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-neutral-50 p-8 text-neutral-900">
+    <VStack as="main" gap={3} padding={8} align="center" justify="center" className="min-h-screen bg-body text-primary">
       <BrandMark size="large" />
       <Heading level={1}>Stackpos Till</Heading>
       {info && (
@@ -25,10 +25,10 @@ export function App() {
           Core {info.version} on {info.os} ({info.arch})
         </Text>
       )}
-      {error && <p className="text-sm text-red-700">Could not reach the till core: {error}</p>}
+      {error && <Banner role="alert" status="error" title={`Could not reach the till core: ${error}`} />}
       <ModuleHostProvider>
         <ModuleScreens />
       </ModuleHostProvider>
-    </main>
+    </VStack>
   );
 }

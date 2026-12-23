@@ -22,7 +22,7 @@ function StatusPage() {
   const result = Route.useLoaderData();
 
   return (
-    <main className="mx-auto max-w-xl p-8">
+    <div className="mx-auto max-w-xl p-8">
       <Heading level={1}>Stackpos</Heading>
       <Text as="p" color="secondary">
         Deployment status
@@ -38,7 +38,7 @@ function StatusPage() {
           Cannot reach the API: {result.detail}
         </p>
       )}
-    </main>
+    </div>
   );
 }
 

@@ -2,5 +2,6 @@
 @import '@stackpos/ui/styles.css';
 
 @source '.';
-/* Module till screens live in workspace packages, which automatic scanning skips. */
-@source '../../../packages/modules/*/src';
+/* Module till screens live in workspace packages, which automatic scanning skips. A folder, not a
+   glob: Tailwind skipped the earlier per module src glob, so module classes went missing. */
+@source '../../../packages/modules';

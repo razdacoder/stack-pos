@@ -7,7 +7,10 @@ import {
   importFailures,
   importsOf,
   inCoreArea,
+  inStyleScan,
   packageFailures,
+  rawStyleHits,
+  rawStyleProblems,
   rustWords,
   splitWords,
   wordHits,
@@ -198,4 +201,124 @@ void test("a module's till may import the UI kit, its domain may not (spec 0005)
   const ui = [{ spec: '@stackpos/ui', line: 1 }];
   assert.deepEqual(importFailures('packages/modules/retail/src/till/index.tsx', ui), []);
   assert.deepEqual(rules(importFailures('packages/modules/retail/src/domain/index.ts', ui)), ['domain-not-pure']);
+});
+
+// Spec 0005, AC-11: apps and modules style with tokens only.
+const styles = (file, text) => rawStyleHits(file, text).map((h) => [h.rule, h.style, h.line]);
+
+void test('the raw style scan reads app and module source, never generated files', () => {
+  assert.equal(inStyleScan('apps/dashboard/src/routes/index.tsx'), true);
+  assert.equal(inStyleScan('apps/pos-desktop/src/App.tsx'), true);
+  assert.equal(inStyleScan('packages/modules/retail/src/till/index.tsx'), true);
+  assert.equal(inStyleScan('apps/dashboard/src/routeTree.gen.ts'), false);
+  assert.equal(inStyleScan('apps/api/src/generated/client.ts'), false);
+  assert.equal(inStyleScan('apps/dashboard/src/styles.css'), false);
+  assert.equal(inStyleScan('apps/dashboard/e2e/branding.e2e.ts'), false);
+  assert.equal(inStyleScan('packages/ui/src/components/BrandMark/BrandMark.tsx'), false);
+  assert.equal(inStyleScan('apps/pos-desktop/src/vite-env.d.ts'), false);
+});
+
+void test('rawStyleProblems flags every raw color form and arbitrary values, but allows var(--token)', () => {
+  assert.deepEqual(
+    rawStyleProblems('text-[#0f766e] bg-[rgb(0,0,0)] rgba(1,2,3,.5) hsl(1 2% 3%) oklch(0.5 0.1 200) #fff').map((p) => [
+      p.kind,
+      p.style,
+    ]),
+    [
+      ['raw-color', '#0f766e'],
+      ['raw-color', 'rgb('],
+      ['raw-color', 'rgba('],
+      ['raw-color', 'hsl('],
+      ['raw-color', 'oklch('],
+      ['raw-color', '#fff'],
+      ['arbitrary-value', '-[#0f766e]'],
+      ['arbitrary-value', '-[rgb(0,0,0)]'],
+    ],
+  );
+  assert.deepEqual(rawStyleProblems('p-[13px] w-[var(--size-card)] bg-surface text-secondary'), [
+    { style: '-[13px]', kind: 'arbitrary-value' },
+  ]);
+  assert.deepEqual(rawStyleProblems('mx-auto max-w-5xl p-8 border-border'), []);
+});
+
+void test('a raw color or arbitrary value in className fails, in strings, templates and conditionals', () => {
+  const file = 'apps/dashboard/src/a.tsx';
+  assert.deepEqual(
+    styles(
+      file,
+      [
+        'export const A = ({ on }: { on: boolean }) => (',
+        '  <div className="p-[13px]">',
+        '    <span className={`text-secondary ${on ? "bg-[#123]" : "bg-surface"}`} />',
+        '    <p className={on ? "text-[hsl(1_2%_3%)]" : "text-primary"} />',
+        '  </div>',
+        ');',
+      ].join('\n'),
+    ),
+    [
+      ['arbitrary-value', '-[13px]', 2],
+      ['raw-color', '#123', 3],
+      ['arbitrary-value', '-[#123]', 3],
+      ['raw-color', 'hsl(', 4],
+      ['arbitrary-value', '-[hsl(1_2%_3%)]', 4],
+    ],
+  );
+});
+
+void test('inline style literals, class helpers and class name variables are scanned too', () => {
+  const file = 'packages/modules/retail/src/till/a.tsx';
+  assert.deepEqual(
+    styles(
+      file,
+      [
+        'const buttonClass = "rounded-[3px]";',
+        'const SIZE_CLASSES = { small: "h-6", big: "h-[52px]" };',
+        'export const A = () => <div style={{ color: "#ff0000", background: "rgb(1, 2, 3)" }} className={cn("p-2", "m-[7px]")} />;',
+      ].join('\n'),
+    ),
+    [
+      ['arbitrary-value', '-[3px]', 1],
+      ['arbitrary-value', '-[52px]', 2],
+      ['raw-color', '#ff0000', 3],
+      ['raw-color', 'rgb(', 3],
+      ['arbitrary-value', '-[7px]', 3],
+    ],
+  );
+});
+
+void test('strings that are not styles are left alone: placeholders, test data, links and copy', () => {
+  const file = 'apps/dashboard/src/a.tsx';
+  assert.deepEqual(
+    styles(
+      file,
+      [
+        'const accent = "#0f766e";',
+        'expect(parse("rgb(1,2,3)")).toBe(false);',
+        'export const A = () => (',
+        '  <>',
+        '    <input placeholder="#0f766e" className="w-full" />',
+        '    <a href="#main">Skip</a>',
+        '    <p>Use a color like #0f766e or rgb(15, 118, 110).</p>',
+        '  </>',
+        ');',
+      ].join('\n'),
+    ),
+    [],
+  );
+});
+
+void test('style allowlist entries excuse one file and value, and go stale when they match nothing', () => {
+  const hits = rawStyleHits('apps/dashboard/src/a.tsx', 'export const A = () => <div className="h-[52px] w-[3px]" />;');
+  const allow = [
+    { path: 'apps/dashboard/src/a.tsx', style: '-[52px]' },
+    { path: 'apps/dashboard/src/b.tsx', style: '-[1px]' },
+    { path: 'packages/core/src/a.ts', word: 'laundry' },
+  ];
+  const { failures, stale } = applyAllowlist(hits, allow, 'style');
+  assert.deepEqual(
+    failures.map((f) => f.style),
+    ['-[3px]'],
+  );
+  // The word entry belongs to the word scan, so the style pass never calls it stale.
+  assert.deepEqual(stale, [{ path: 'apps/dashboard/src/b.tsx', style: '-[1px]' }]);
 });

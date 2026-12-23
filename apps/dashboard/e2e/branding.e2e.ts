@@ -58,12 +58,13 @@ test('the branding page renders the brand with no hydration mismatch, and the to
 });
 
 // Spec 0005 AC-22: the logo goes from the browser to same origin /api (the dev server's proxy here,
-// Caddy in production) as multipart, then shows in the shell header and on the page.
-test('uploads a logo through same origin /api, shows it in the header, and removes it', async ({ page, context }) => {
+// Caddy in production) as multipart, then shows in the shell's side nav and on the page.
+test('uploads a logo through same origin /api, shows it in the shell, and removes it', async ({ page, context }) => {
   await context.addCookies([{ name: 'fake_api', value: 'branded', url: origin }]);
   await page.goto('/settings/branding');
   await page.waitForLoadState('networkidle');
-  const header = page.getByRole('banner');
+  // The brand mark heads the shell's side nav (spec 0005, AC-12).
+  const header = page.getByRole('navigation', { name: 'Main' });
   await expect(header.getByText('Ada Stores')).toBeVisible();
 
   const uploaded = page.waitForRequest(

@@ -65,13 +65,13 @@ spec [0004](../specs/0004-module-system-core-boundary/index.md) · code in `pack
 ### 6. Design system & UI foundation · in-progress
 Shared visual language and base components for the back office dashboard and the desktop till (keyboard first, touch friendly, readable on a kitchen screen).
 **Done when:** `design.md` covers type, color, spacing and components; base components are shared by dashboard and desktop and handle focus and keyboard.
-spec [0005](../specs/0005-design-system-ui-foundation/index.md) · code in `packages/ui`, `packages/core/src/branding`, `apps/api/src/branding`, `apps/dashboard/src/branding`, `apps/pos-desktop/src/branding`, `scripts/boundaries.mjs`, `design.md`
+spec [0005](../specs/0005-design-system-ui-foundation/index.md) · code in `packages/ui`, `packages/core/src/branding`, `apps/api/src/branding`, `apps/dashboard/src/branding`, `apps/pos-desktop/src/branding`, `apps/dashboard/src/module-host`, `scripts/boundaries.mjs`, `design.md`
 - [x] Design it (spec): `/architect design system & UI foundation`
-- [ ] Build it: `/develop design system & UI foundation`
+- [x] Build it: `/develop design system & UI foundation`
   - [x] Thin thread: `packages/ui` on pinned Astryx in both apps, layer order and theming exit checks, import bans, Storybook story tests in CI (AC-1, AC-11, AC-13)
   - [x] Branding end to end: migration, core `deriveAccent`, branding API, SSR theme and accent, Branding & region page, logo upload to S3 compatible storage, till `branding_state` (AC-14 to AC-22)
   - [x] Themes and `design.md`: touch and display densities, high contrast, contrast pair test, Figtree and Lucide (AC-2 to AC-4)
   - [x] Components and keyboard: Astryx core set, money, keypads, status and offline banner, shortcut layer and scanner guard (AC-5 to AC-10)
-  - [ ] Existing screens moved onto the kit and the raw style scan (AC-11, AC-12)
+  - [x] Existing screens moved onto the kit and the raw style scan (AC-11, AC-12)
 - [ ] Verify it: `/check verify design system & UI foundation`
 - [ ] Test it: `/test design system & UI foundation`

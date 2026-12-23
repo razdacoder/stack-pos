@@ -222,8 +222,8 @@ Both keypads show large keys at the `lg` control size of the density (56px on th
 
 | Component | When to use it | States | Keyboard |
 |---|---|---|---|
-| `AppShell` | The page frame: navigation plus a main landmark, with a skip link first. | | Tab reaches "Skip to content" first |
-| `SideNav`, `SideNavHeading`, `SideNavSection`, `SideNavItem` | The dashboard's navigation. Mark the current page with `isSelected`. | item, selected item | Items are links in order |
+| `AppShell` | The page frame: navigation plus a main landmark, with a skip link first. The dashboard root renders it once, so a page never renders its own `<main>`; a page is a `VStack` (or a `section` named by its heading). | | Tab reaches "Skip to content" first |
+| `SideNav`, `SideNavHeading`, `SideNavSection`, `SideNavItem` | The dashboard's navigation: the brand mark as its header, `ModuleNav` inside (core links, then one section for the modules that are on), the color mode picker in its footer. Name it `aria-label="Main"`. Mark the current page with `isSelected`, and pass the router's link through `as` so navigation stays client side. | item, selected item | Items are links in order |
 | `Table` and its parts | Rows of records. Number columns use tabular numerals and align to the end. | | Its links and buttons follow the reading order |
 | `Card` | One discrete item on a page. | | |
 | `Divider` | A visual break between groups. Decorative. | | |
@@ -285,7 +285,7 @@ Both keypads show large keys at the `lg` control size of the density (56px on th
 
 **Don't**
 
-- Don't write a raw color (`#hex`, `rgb(`, `hsl(`, `oklch(`) or a Tailwind arbitrary value in app or module code. `pnpm check:boundaries` fails on it; use `var(--token)` if you truly need a token Tailwind doesn't name.
+- Don't write a raw color (`#hex`, `rgb(`, `hsl(`, `oklch(`) or a Tailwind arbitrary value in app or module code. `pnpm check:boundaries` fails on it; use `var(--token)` if you truly need a token Tailwind doesn't name. The scan reads `className` and `style={{}}` values, class helper calls (`cn`, `clsx`, `cva` and friends) and variables named for class names, in `apps/*/src` and `packages/modules/*/src`. A real exception goes in `scripts/boundaries.allow.json` as `{ "path": "...", "style": "-[52px]" }`, and the check fails once the entry matches nothing.
 - Don't import from `@astryxdesign/*` outside `packages/ui`.
 - Don't set control heights, font sizes or density in a page.
 - Don't format money yourself, and never with floats.
@@ -294,7 +294,7 @@ Both keypads show large keys at the `lg` control size of the density (56px on th
 
 ## Tailwind token vocabulary
 
-The shared stylesheet loads Astryx's Tailwind bridge, so these utility names read theme tokens and follow mode, density, brand and contrast automatically:
+The shared stylesheet switches off Tailwind's default palette (`--color-*: initial`, in `packages/ui/src/theme/palette-off.css`) and then loads Astryx's Tailwind bridge. So a class such as `text-neutral-600` or `bg-white` generates nothing, and these utility names are the whole color vocabulary. They read theme tokens and follow mode, density, brand and contrast automatically:
 
 - **Backgrounds and text**: `body`, `surface`, `card`, `popover`, `muted`, `inverted`, `primary`, `secondary`, `disabled`, `accent`, `accent-muted`, `on-accent`
 - **Status**: `info`, `success`, `warning`, `error`, each with `-muted`, `on-` and `on-…-muted` (for example `bg-warning-muted text-on-warning-muted`)

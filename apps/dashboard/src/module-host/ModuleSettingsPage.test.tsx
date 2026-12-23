@@ -43,7 +43,10 @@ describe('ModuleSettingsPage', () => {
         actions={page.actions}
       />,
     );
-    expect(screen.getByRole('switch', { name: 'Alpha on for the business' })).toHaveProperty('disabled', true);
+    // The kit's switch stays focusable when locked, so it says so with aria-disabled.
+    expect(screen.getByRole('switch', { name: 'Alpha on for the business' }).getAttribute('aria-disabled')).toBe(
+      'true',
+    );
     await act(async () => fireEvent.click(screen.getByRole('switch', { name: 'Beta on for the business' })));
     expect(page.update).toHaveBeenCalledWith({ key: 'beta', enabled: true });
     expect(page.refresh).toHaveBeenCalled();
@@ -75,7 +78,9 @@ describe('ModuleSettingsPage', () => {
         pollMs={1}
       />,
     );
-    expect(screen.getByRole('status').textContent).toContain('take effect after a restart');
+    // The message is its own polite status region (the kit's Button carries a separate one for its loading state).
+    const message = screen.getByText(/Some changes take effect after a restart/);
+    expect(message.closest('output')?.getAttribute('aria-live')).toBe('polite');
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Restart now' })));
     expect(page.restart).toHaveBeenCalled();
     await act(async () => new Promise((r) => setTimeout(r, 20)));

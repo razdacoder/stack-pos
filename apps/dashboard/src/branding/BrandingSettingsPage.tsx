@@ -135,7 +135,7 @@ export function BrandingSettingsPage({ branding, actions }: { branding: Branding
   );
 
   return (
-    <VStack as="main" gap={6} padding={8} maxWidth={960}>
+    <VStack gap={6} padding={8} maxWidth={960}>
       <VStack gap={1}>
         <Heading level={1}>Branding & region</Heading>
         <Text as="p" color="secondary">

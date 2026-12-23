@@ -20,10 +20,11 @@ describe('ModuleOff', () => {
     expect(screen.getByText(/An owner can turn it on in settings/)).toBeDefined();
   });
 
-  it('renders as the main landmark and shows no error alert', () => {
+  it('renders as a region named by its heading (the shell owns the main landmark) and shows no error alert', () => {
     render(<ModuleOff moduleKey="beta" />);
 
-    expect(screen.getByRole('main')).toBeDefined();
+    expect(screen.getByRole('region', { name: 'This module is off' })).toBeDefined();
+    expect(screen.queryByRole('main')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });

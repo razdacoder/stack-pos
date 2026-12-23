@@ -175,17 +175,107 @@ export function wordHits(file, text, banned) {
   return hits;
 }
 
-/** Splits hits into failures and allowlisted ones, and reports allowlist entries that matched nothing. */
-export function applyAllowlist(hits, allow) {
+/**
+ * Splits hits into failures and allowlisted ones, and reports allowlist entries that matched nothing.
+ * `key` picks the kind of entry: `word` entries (`{ path, word }`) for the word scan, `style` entries
+ * (`{ path, style }`) for the raw style scan. Entries of the other kind are left alone.
+ */
+export function applyAllowlist(hits, allow, key = 'word') {
+  const entries = allow.map((entry, index) => ({ entry, index })).filter(({ entry }) => key in entry);
   const used = new Set();
   const failures = [];
   for (const hit of hits) {
-    const index = allow.findIndex((a) => a.path === hit.file && a.word === hit.word);
-    if (index === -1) failures.push(hit);
-    else used.add(index);
+    const match = entries.find(({ entry }) => entry.path === hit.file && entry[key] === hit[key]);
+    if (match === undefined) failures.push(hit);
+    else used.add(match.index);
   }
-  const stale = allow.filter((_, index) => !used.has(index));
+  const stale = entries.filter(({ index }) => !used.has(index)).map(({ entry }) => entry);
   return { failures, stale };
+}
+
+/** App and module source the raw style scan reads (spec 0005, AC-11): `.ts` and `.tsx`, never generated. */
+export function inStyleScan(file) {
+  if (!/^(apps\/[^/]+\/src|packages\/modules\/[^/]+\/src)\//.test(file)) return false;
+  if (!/\.tsx?$/.test(file) || file.endsWith('.d.ts') || file.endsWith('.gen.ts')) return false;
+  return !ALWAYS_SKIPPED.some((re) => re.test(file));
+}
+
+/** Helpers whose string arguments are class names. */
+export const CLASS_HELPERS = ['cn', 'clsx', 'cva', 'cx', 'classNames', 'twMerge', 'twJoin', 'tv'];
+const CLASS_ATTRIBUTES = ['className', 'class'];
+/** A variable or property holding class names, such as `className`, `buttonClass` or `HEIGHT_CLASSES`. */
+const CLASS_NAME = /(^|[a-z_])class(name)?(es|s)?$/i;
+
+const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/g;
+const ARBITRARY = /-\[([^\]]*)\]/g;
+
+/** Raw colors and Tailwind arbitrary values in one class name or inline style string. */
+export function rawStyleProblems(value) {
+  const out = [];
+  for (const m of value.matchAll(RAW_COLOR)) out.push({ style: m[0], kind: 'raw-color' });
+  for (const m of value.matchAll(ARBITRARY)) {
+    if (!m[1].trim().startsWith('var(--')) out.push({ style: m[0], kind: 'arbitrary-value' });
+  }
+  return out;
+}
+
+/** The text of a simple name (identifier or string key), else empty. */
+const nameOf = (name) => (name && (ts.isIdentifier(name) || ts.isStringLiteral(name)) ? name.text : '');
+
+/**
+ * Raw style hits in one app or module file (spec 0005, AC-11): the strings of JSX `className` and
+ * `style={{...}}` values, of class helper calls (`cn`, `clsx`, `cva`...), and of variables or
+ * properties named for class names, including every part of a template literal. Other strings
+ * (test data, placeholders, copy) are not style and are not read.
+ */
+export function rawStyleHits(file, text) {
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
+  const hits = [];
+  const collect = (node) => {
+    if (
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node)
+    ) {
+      for (const problem of rawStyleProblems(node.text)) {
+        hits.push({
+          file,
+          line: lineOf(sourceFile, node.getStart(sourceFile)),
+          rule: problem.kind,
+          style: problem.style,
+        });
+      }
+    }
+    ts.forEachChild(node, collect);
+  };
+  const visit = (node) => {
+    if (ts.isJsxAttribute(node) && node.initializer) {
+      const name = nameOf(node.name);
+      if (CLASS_ATTRIBUTES.includes(name) || name === 'style') {
+        collect(node.initializer);
+        return;
+      }
+    }
+    if (ts.isCallExpression(node)) {
+      const callee = ts.isPropertyAccessExpression(node.expression) ? node.expression.name : node.expression;
+      if (ts.isIdentifier(callee) && CLASS_HELPERS.includes(callee.text)) {
+        node.arguments.forEach(collect);
+        return;
+      }
+    }
+    if ((ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) && node.initializer) {
+      if (CLASS_NAME.test(nameOf(node.name))) {
+        collect(node.initializer);
+        return;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return hits;
 }
 
 /** Module specifiers a file imports (static, re export, dynamic with a literal). */
