@@ -22,6 +22,7 @@ import {
   modifierInputSchema,
   pricedLineSchema,
   pricedOrderSchema,
+  pricingInputShapeSchema,
   strategyResultSchema,
   taxSnapshotSchema,
   type DiscountInput,
@@ -403,12 +404,25 @@ function resolveItem(line: ItemLineInput, ctx: PricingContext, issues: PricingIs
   });
 }
 
+/** Checks the outer shape of the input (*Pricing steps*, step 1); names the line when the problem is inside one. */
+function shapeIssues(input: PricingInput): PricingIssue[] {
+  const result = pricingInputShapeSchema.safeParse(input);
+  if (result.success) return [];
+  return result.error.issues.map(({ path }) => {
+    const [list, index] = path;
+    const line = list === 'lines' && typeof index === 'number' ? input.lines[index] : undefined;
+    const lineNo = line?.type === 'item' && Number.isSafeInteger(line.lineNo) ? line.lineNo : undefined;
+    return issue('input_invalid', `${path.join('.') || 'the input'} is malformed`, lineNo);
+  });
+}
+
 /**
  * Prices an order (spec 0006). Pure and deterministic: the till and the server get the same `PricedOrder` for
  * the same input and context. Never throws for bad business input or bad module code; returns every issue found.
  */
 export function priceOrder(input: PricingInput, ctx: PricingContext): PricingResult {
-  const issues: PricingIssue[] = [];
+  const issues = shapeIssues(input);
+  if (issues.length > 0) return { ok: false, issues };
   const items: ItemDraft[] = [];
   const returned: PricedLine[] = [];
   const lineNos: number[] = [];

@@ -441,4 +441,29 @@ describe('priceOrder: never throws, never drops a line (AC-8, AC-11)', () => {
     expect(codes(priceOrder(at(2 ** 60), coreContext()))).toEqual(['input_invalid']);
     expect(codes(priceOrder(at(Number.MAX_SAFE_INTEGER), context([testModule])))).toEqual(['input_invalid']);
   });
+
+  it.each([
+    ['kind', { kind: 'refund' }, 'kind'],
+    ['kind (missing)', { kind: undefined }, 'kind'],
+    ['lines', { lines: undefined }, 'lines'],
+    ['line', { lines: [null] }, 'lines.0'],
+    ['orderDiscounts', { orderDiscounts: 5 }, 'orderDiscounts'],
+    ['order discount', { orderDiscounts: [null] }, 'orderDiscounts.0'],
+    ['chargeLines', { chargeLines: {} }, 'chargeLines'],
+    ['charge line', { chargeLines: [null] }, 'chargeLines.0'],
+  ])('reports a malformed %s as input_invalid', (_what, change, path) => {
+    const input = { ...sale([item(1, 500, 1000)]), ...change } as never;
+    const result = priceOrder(input, coreContext());
+    expect(result).toEqual({ ok: false, issues: [{ code: 'input_invalid', message: `${path} is malformed` }] });
+  });
+
+  it.each(['modifiers', 'taxes', 'discounts'])('names the line when its %s list is malformed', (list) => {
+    for (const bad of [5, {}, [null]]) {
+      const input = sale([item(1, 500, 1000), { ...item(7, 500, 1000), [list]: bad }]);
+      expect(priceOrder(input, coreContext())).toMatchObject({
+        ok: false,
+        issues: [{ code: 'input_invalid', lineNo: 7 }],
+      });
+    }
+  });
 });

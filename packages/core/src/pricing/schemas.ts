@@ -185,6 +185,25 @@ export interface PricingInput {
   chargeLines?: readonly ChargeLineRef[];
 }
 
+const objectList = z.array(z.looseObject({}));
+
+/**
+ * The outer shape of a `PricingInput`: a known kind, and lists that hold objects. `priceOrder` checks it first, so
+ * the steps after it can read any field; they check the fields themselves and report each with its own issue code.
+ */
+export const pricingInputShapeSchema = z.looseObject({
+  kind: pricedOrderSchema.shape.kind,
+  lines: z.array(
+    z.looseObject({
+      modifiers: objectList.nullish(),
+      taxes: objectList.nullish(),
+      discounts: objectList.nullish(),
+    }),
+  ),
+  orderDiscounts: objectList.nullish(),
+  chargeLines: objectList.nullish(),
+});
+
 /** What a strategy returns; parsed by the engine (a float or a negative price is refused). */
 export const strategyResultSchema = z.object({
   unitPrice: nonNegativeMoneySchema,
