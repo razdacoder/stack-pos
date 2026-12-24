@@ -1,0 +1,11 @@
+{
+  "scope": "line",
+  "position": 0,
+  "lineNo": 1,
+  "discountId": "01890a5d-ac96-774b-bcce-b302099a0006",
+  "name": "Promo",
+  "kind": "fixed",
+  "value": 50000,
+  "amount": 50000,
+  "approvedByUserId": "01890a5d-ac96-774b-bcce-b302099a0007"
+}

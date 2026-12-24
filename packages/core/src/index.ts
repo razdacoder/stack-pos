@@ -4,3 +4,4 @@ export * from './contracts/index.js';
 export * from './system/status.js';
 export * from './modules/index.js';
 export * from './branding/index.js';
+export * from './pricing/index.js';

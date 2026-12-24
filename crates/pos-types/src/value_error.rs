@@ -15,4 +15,10 @@ pub enum ValueError {
     InvalidMinorUnitDigits(i64),
     #[error("invalid code `{0}`: expected lowercase snake_case")]
     InvalidCode(String),
+    #[error("quantity must be a safe integer of thousandths, got {0}")]
+    QuantityOutOfRange(i64),
+    #[error("quantity must not be zero")]
+    QuantityZero,
+    #[error("basis points must be 0 to 10000, got {0}")]
+    BasisPointsOutOfRange(i64),
 }

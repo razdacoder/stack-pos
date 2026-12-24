@@ -1,0 +1,202 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "fb7039ec-10d9-4067-9dfe-cb7eef6ba202",
+  "prevIds": [
+    "f6deb79b-d1a0-4043-8d67-0e151708f500"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "order_discounts",
+        "position"
+      ],
+      "writes": [
+        "s|col|public.order_discounts.position",
+        "n|col|public.order_discounts.position",
+        "e|col|public.order_discounts.position"
+      ],
+      "reads": [
+        "n|tbl|public.order_discounts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "order_items",
+        "charge_key"
+      ],
+      "writes": [
+        "s|col|public.order_items.charge_key",
+        "n|col|public.order_items.charge_key",
+        "e|col|public.order_items.charge_key"
+      ],
+      "reads": [
+        "n|tbl|public.order_items",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "pricing_version"
+      ],
+      "writes": [
+        "s|col|public.orders.pricing_version",
+        "n|col|public.orders.pricing_version",
+        "e|col|public.orders.pricing_version"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "order_discounts"
+      ],
+      "writes": [
+        "s|ck|public.order_discounts.order_discounts_position_check",
+        "n|ck|public.order_discounts.order_discounts_position_check",
+        "e|ck|public.order_discounts.order_discounts_position_check",
+        "n|con|public.order_discounts.order_discounts_position_check"
+      ],
+      "reads": [
+        "n|tbl|public.order_discounts",
+        "n|sch|public",
+        "n|col|public.order_discounts.position"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "order_items"
+      ],
+      "writes": [
+        "s|ck|public.order_items.order_items_charge_key_check",
+        "n|ck|public.order_items.order_items_charge_key_check",
+        "e|ck|public.order_items.order_items_charge_key_check",
+        "n|con|public.order_items.order_items_charge_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.order_items",
+        "n|sch|public",
+        "n|col|public.order_items.charge_key"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "orders"
+      ],
+      "writes": [
+        "s|ck|public.orders.orders_pricing_version_check",
+        "n|ck|public.orders.orders_pricing_version_check",
+        "e|ck|public.orders.orders_pricing_version_check",
+        "n|con|public.orders.orders_pricing_version_check"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.pricing_version"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_discounts",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_items",
+        "name": "charge_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "pricing_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_discounts",
+        "name": "order_discounts_position_check",
+        "value": "\"position\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_items",
+        "name": "order_items_charge_key_check",
+        "value": "\"charge_key\" IS NULL OR \"charge_key\" ~ '^[a-z][a-z0-9_]{1,30}[.][a-z][a-z0-9_]{1,30}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_pricing_version_check",
+        "value": "\"pricing_version\" >= 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
