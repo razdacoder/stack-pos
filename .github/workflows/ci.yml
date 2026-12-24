@@ -115,6 +115,9 @@ jobs:
       - name: Script tests (contract compatibility and boundary rules)
         run: pnpm test:scripts
 
+      - name: No test code in a released till (spec 0008)
+        run: pnpm check:release-features
+
       - name: Core boundary (spec 0004)
         run: pnpm check:boundaries
 
@@ -174,3 +177,73 @@ jobs:
         env:
           CI: true
         run: pnpm --filter dashboard test:e2e
+
+  till:
+    # Spec 0008, AC-27 and AC-28: the till's Rust core against a real API and Postgres (with random network
+    # failures), a big shop on a slow line, and the whole app through tauri-driver. Kept out of the main job.
+    name: Till (real API, full app, size)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      CARGO_TERM_COLOR: always
+      TURBO_TELEMETRY_DISABLED: 1
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Tauri system libraries, the WebKit driver and a virtual screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libsoup-3.0-dev librsvg2-dev libssl-dev libdbus-1-dev \
+            libayatana-appindicator3-dev libxdo-dev build-essential \
+            webkit2gtk-driver xvfb xauth
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install tauri-driver
+        run: cargo install tauri-driver --version 2.2.0 --locked
+
+      # The till compiles against its built UI.
+      - name: Build
+        run: pnpm turbo run build --filter=api --filter=pos-desktop
+
+      - name: Till core against a real API, with random failures
+        run: pnpm test:till
+
+      - name: Full till app through tauri-driver
+        run: xvfb-run --auto-servernum pnpm test:till-app
+
+      - name: First download and save times with a big shop
+        run: pnpm test:till-size
