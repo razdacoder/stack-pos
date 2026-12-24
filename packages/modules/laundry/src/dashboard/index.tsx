@@ -1,3 +1,5 @@
+export { LaundrySettingsForm } from './LaundrySettingsForm.js';
+
 /** Navigation entries this module adds to the dashboard. Paths start with `/laundry`. */
 export const laundryNav = [{ to: '/laundry', label: 'Laundry' }] as const;
 

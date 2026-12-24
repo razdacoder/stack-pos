@@ -1,9 +1,11 @@
 import { defineModule } from '@stackpos/core';
 import { z } from 'zod';
+import { retailOrderFlow } from './order-flow.js';
+
+export { retailOrderFlow } from './order-flow.js';
 
 /**
- * The retail module's manifest, run by the till and the server. Feature 8 adds its workflow and
- * feature 7 its pricing strategies. Key and vocabulary match package.json `stackpos` (tested).
+ * The retail module's manifest, run by the till and the server. Key and vocabulary match package.json `stackpos` (tested).
  */
 export const retailModule = defineModule({
   key: 'retail',
@@ -12,4 +14,5 @@ export const retailModule = defineModule({
   settings: z.object({}),
   permissions: [],
   guards: [],
+  workflows: { order: retailOrderFlow },
 });

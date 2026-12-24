@@ -1,0 +1,30 @@
+{
+  "name": "a sent order never goes back",
+  "primaryModule": "restaurant",
+  "branchId": "01900000-0000-7000-8000-000000000001",
+  "moduleSettings": [],
+  "request": {
+    "order": {
+      "orderId": "01900000-0000-7000-8000-0000000000a1",
+      "branchId": "01900000-0000-7000-8000-000000000001",
+      "module": "restaurant",
+      "kind": "sale",
+      "status": "sent",
+      "total": 1000,
+      "paidTotal": 0,
+      "hasPendingPayment": false,
+      "activeLineCount": 1
+    },
+    "to": "open",
+    "actor": {
+      "userId": "01900000-0000-7000-8000-0000000000c2",
+      "permissions": ["orders.process", "orders.void", "restaurant.order.void_sent"]
+    },
+    "reasonCode": "mistake"
+  },
+  "expected": {
+    "ok": false,
+    "kind": "illegal",
+    "codes": ["move_not_allowed"]
+  }
+}

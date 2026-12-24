@@ -1,0 +1,30 @@
+{
+  "name": "a void needs a listed reason",
+  "primaryModule": "retail",
+  "branchId": "01900000-0000-7000-8000-000000000001",
+  "moduleSettings": [],
+  "request": {
+    "order": {
+      "orderId": "01900000-0000-7000-8000-0000000000a1",
+      "branchId": "01900000-0000-7000-8000-000000000001",
+      "module": "retail",
+      "kind": "sale",
+      "status": "open",
+      "total": 1000,
+      "paidTotal": 0,
+      "hasPendingPayment": false,
+      "activeLineCount": 1
+    },
+    "to": "voided",
+    "actor": {
+      "userId": "01900000-0000-7000-8000-0000000000c2",
+      "permissions": ["orders.process", "orders.void"]
+    },
+    "reasonCode": "bored"
+  },
+  "expected": {
+    "ok": false,
+    "kind": "blocked",
+    "codes": ["reason_unknown"]
+  }
+}

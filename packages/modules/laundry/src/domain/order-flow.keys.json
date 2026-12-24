@@ -1,0 +1,14 @@
+{
+  "states": ["received", "processing", "ready", "collected", "voided"],
+  "moves": [
+    "received>processing",
+    "processing>ready",
+    "received>ready",
+    "processing>received",
+    "ready>processing",
+    "ready>collected",
+    "received>voided",
+    "processing>voided",
+    "ready>voided"
+  ]
+}

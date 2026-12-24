@@ -1,0 +1,29 @@
+{
+  "name": "a fully discounted order completes on request",
+  "primaryModule": "retail",
+  "branchId": "01900000-0000-7000-8000-000000000001",
+  "moduleSettings": [],
+  "request": {
+    "order": {
+      "orderId": "01900000-0000-7000-8000-0000000000a1",
+      "branchId": "01900000-0000-7000-8000-000000000001",
+      "module": "retail",
+      "kind": "sale",
+      "status": "open",
+      "total": 0,
+      "paidTotal": 0,
+      "hasPendingPayment": false,
+      "activeLineCount": 1
+    },
+    "to": "completed",
+    "actor": {
+      "userId": "01900000-0000-7000-8000-0000000000c1",
+      "permissions": ["orders.process"]
+    }
+  },
+  "expected": {
+    "ok": true,
+    "to": "completed",
+    "overrides": []
+  }
+}
