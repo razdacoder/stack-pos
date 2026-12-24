@@ -226,6 +226,82 @@ describe('verifyPricedOrder: what a tampered order reports (AC-13)', () => {
   });
 });
 
+describe('verifyPricedOrder: a missing original hides nothing else (AC-13)', () => {
+  /** An exchange: a new line 1, and lines 2 and 3 returned from an order not at hand. */
+  function exchange(): PricedOrder {
+    const sold = priced().lines[0]!;
+    const lines = [2, 3].map((lineNo) => {
+      const back = priceReturnLine(sold, -700, itemId(60 + lineNo), lineNo);
+      if (!back.ok) throw new Error('setup');
+      return { type: 'returned' as const, line: back.line };
+    });
+    const result = priceOrder(sale([item(1, 50_000, 1000, { taxes: [VAT_ADDED] }), ...lines]), ctx);
+    if (!result.ok) throw new Error('setup');
+    return result.order;
+  }
+
+  it('is unverifiable when nothing else is wrong, and names every line it could not check', () => {
+    const result = verifyPricedOrder(exchange(), { chargeKeys });
+    expect(result).toMatchObject({ ok: 'unverifiable', reason: 'original_line_missing' });
+    expect(result).toHaveProperty('detail', expect.stringMatching(/line 2 .*line 3 /));
+  });
+
+  it('reports a forged amount on another line, and only that', () => {
+    const order = tamper(exchange(), (o) => {
+      (o.lines[0] as { lineTotal: number }).lineTotal -= 40_000;
+      (o as { total: number }).total -= 40_000;
+    });
+    const result = verifyPricedOrder(order, { chargeKeys });
+    expect(result).toMatchObject({ ok: false });
+    expect(result).toHaveProperty('differences', [
+      { path: 'lines[lineNo=1].lineTotal', expected: 53_750, actual: 13_750 },
+      { path: 'total', expected: exchange().total, actual: exchange().total - 40_000 },
+    ]);
+  });
+
+  it('reports order totals that do not add up', () => {
+    const order = tamper(exchange(), (o) => {
+      (o as { taxTotal: number }).taxTotal += 1;
+    });
+    expect(verifyPricedOrder(order, { chargeKeys })).toMatchObject({ ok: false, differences: [{ path: 'taxTotal' }] });
+  });
+
+  it('reports a returned line whose own tax and total do not follow from its amounts', () => {
+    const order = tamper(exchange(), (o) => {
+      const line = o.lines[1] as { lineTotal: number; lineTax: number; taxes: { amount: number }[] };
+      line.taxes[0]!.amount -= 500;
+      line.lineTax -= 500;
+      line.lineTotal -= 500;
+      const totals = o as { taxTotal: number; total: number };
+      totals.taxTotal -= 500;
+      totals.total -= 500;
+    });
+    const result = verifyPricedOrder(order, { chargeKeys });
+    expect(result).toMatchObject({ ok: false });
+    expect(result).toHaveProperty(
+      'differences',
+      expect.arrayContaining([
+        expect.objectContaining({ path: 'lines[lineNo=2].lineTax' }),
+        expect.objectContaining({ path: 'lines[lineNo=2].lineTotal' }),
+      ]),
+    );
+  });
+
+  it('still rechecks a returned line whose original is at hand beside one whose original is not', () => {
+    const sold = priced().lines[0]!;
+    const order = tamper(exchange(), (o) => {
+      (o.lines[2] as { originalItemId: string }).originalItemId = uuid(91);
+      (o.lines[1] as { lineSubtotal: number }).lineSubtotal -= 5;
+    });
+    const originals = new Map([[sold.itemId as string, sold]]);
+    const result = verifyPricedOrder(order, { chargeKeys, originals });
+    expect(result).toHaveProperty(
+      'differences',
+      expect.arrayContaining([expect.objectContaining({ path: 'lines[lineNo=2].lineSubtotal' })]),
+    );
+  });
+});
+
 describe('verifyPricedOrder: return orders hold returned lines only (AC-10, AC-13)', () => {
   it('refuses a charge line that was not returned, even when the totals add up', () => {
     const sold = priced();

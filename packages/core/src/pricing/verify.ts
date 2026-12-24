@@ -1,7 +1,8 @@
+import { negateMoney } from '../values/money.js';
 import type { ParsedDiscount } from './lines.js';
 import { computeOrder, type ChargeDraft, type ItemDraft } from './price-order.js';
 import { priceReturnLine } from './returns.js';
-import type { PricedDiscount, PricedLine, PricedOrder } from './schemas.js';
+import { pricedLineSchema, type PricedDiscount, type PricedLine, type PricedOrder } from './schemas.js';
 import { KNOWN_PRICING_VERSIONS } from './version.js';
 
 type Scalar = string | number | boolean | null;
@@ -57,10 +58,26 @@ function toParsedDiscount(d: PricedDiscount): ParsedDiscount {
 const isReturned = (line: PricedLine) => line.originalItemId !== undefined && line.quantityMilli < 0;
 
 /**
+ * Stands in for a returned line's missing original: the line itself with its signs turned round. Returning it in
+ * full takes the line's subtotal, discount and modifiers as given and works its tax and total out again.
+ */
+function asSold(line: PricedLine): PricedLine {
+  return pricedLineSchema.parse({
+    ...line,
+    itemId: line.originalItemId,
+    quantityMilli: 0 - line.quantityMilli,
+    lineSubtotal: negateMoney(line.lineSubtotal),
+    lineDiscount: negateMoney(line.lineDiscount),
+    modifiers: line.modifiers.map((m) => ({ ...m, amount: negateMoney(m.amount) })),
+  });
+}
+
+/**
  * Rechecks a stored order from its own snapshots (spec 0006, AC-13): unit prices, quantities, modifier, tax and
  * discount rows, the original lines of returned lines, and charge amounts taken as given. Never reads the catalog.
- * Zero tolerance: one kobo is a difference. Returns `unverifiable` when an original line is missing or the order
- * was priced by rules this engine does not know.
+ * Zero tolerance: one kobo is a difference. Returns `unverifiable` when the order was priced by rules this engine
+ * does not know, or when an original line is missing and everything that can be checked without it agrees; any
+ * difference found wins, so a missing original never hides one.
  */
 export function verifyPricedOrder(order: PricedOrder, options: VerifyOptions): VerifyResult {
   if (!KNOWN_PRICING_VERSIONS.includes(order.pricingVersion)) {
@@ -75,18 +92,13 @@ export function verifyPricedOrder(order: PricedOrder, options: VerifyOptions): V
   const items: ItemDraft[] = [];
   const charges: ChargeDraft[] = [];
   const returned: PricedLine[] = [];
+  const missing: string[] = [];
 
   for (const line of stored.lines) {
     if (isReturned(line)) {
       const original = options.originals?.get(line.originalItemId ?? '');
-      if (!original) {
-        return {
-          ok: 'unverifiable',
-          reason: 'original_line_missing',
-          detail: `original line ${line.originalItemId ?? ''} of line ${line.lineNo} is not available`,
-        };
-      }
-      const redo = priceReturnLine(original, line.quantityMilli, line.itemId, line.lineNo);
+      if (!original) missing.push(`original line ${line.originalItemId ?? ''} of line ${line.lineNo} is not available`);
+      const redo = priceReturnLine(original ?? asSold(line), line.quantityMilli, line.itemId, line.lineNo);
       if (redo.ok) {
         returned.push({ ...redo.line, voided: line.voided });
       } else {
@@ -144,7 +156,9 @@ export function verifyPricedOrder(order: PricedOrder, options: VerifyOptions): V
     return { ok: false, differences };
   }
   diff('', result.order, stored, differences);
-  return differences.length === 0 ? { ok: true } : { ok: false, differences };
+  if (differences.length > 0) return { ok: false, differences };
+  if (missing.length > 0) return { ok: 'unverifiable', reason: 'original_line_missing', detail: missing.join('; ') };
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
