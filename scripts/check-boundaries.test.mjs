@@ -7,7 +7,10 @@ import {
   importFailures,
   importsOf,
   inCoreArea,
+  inOrderWriteScan,
   inStyleScan,
+  ORDER_WRITER,
+  orderWriteHits,
   packageFailures,
   rawStyleHits,
   rawStyleProblems,
@@ -321,4 +324,63 @@ void test('style allowlist entries excuse one file and value, and go stale when 
   );
   // The word entry belongs to the word scan, so the style pass never calls it stale.
   assert.deepEqual(stale, [{ path: 'apps/dashboard/src/b.tsx', style: '-[1px]' }]);
+});
+
+const DB = "import { schema } from '@stackpos/db';\n";
+const writes = (text) => orderWriteHits('apps/api/src/a.ts', text).map((h) => h.problem);
+
+void test('a second order writer fails, whatever it calls the table', () => {
+  assert.deepEqual(writes(`${DB}tx.insert(schema.orders).values(row);`), ['inserts into orders']);
+  assert.deepEqual(writes(`${DB}tx.insert(schema['orderStatusEvents']).values(row);`), [
+    'inserts into order_status_events',
+  ]);
+  assert.deepEqual(writes("import { schema as s } from '@stackpos/db'; tx.insert(s.orders);"), ['inserts into orders']);
+  assert.deepEqual(writes("import * as db from '@stackpos/db'; tx.insert(db.schema.orders);"), ['inserts into orders']);
+  assert.deepEqual(writes(`${DB}const o = schema.orders; tx.update(o).set({ status: 'x' });`), ['sets orders.status']);
+  assert.deepEqual(writes(`${DB}const { orders: o } = schema; tx.update(o).set({ 'invoiceNo': 1 });`), [
+    'sets orders.invoiceNo',
+  ]);
+  assert.deepEqual(writes(`${DB}const p = o; const o = schema.orders; tx.insert(p);`), ['inserts into orders']);
+});
+
+void test('an order update this check cannot read fails', () => {
+  const unread = ['updates orders with values this check cannot read'];
+  assert.deepEqual(writes(`${DB}tx.update(schema.orders).set({ ...row });`), unread);
+  assert.deepEqual(writes(`${DB}tx.update(schema.orders).set(values);`), unread);
+  assert.deepEqual(writes(`${DB}tx.update(schema.orders).set({ [key]: 1 });`), unread);
+  assert.deepEqual(writes(`${DB}const q = tx.update(schema.orders);`), unread);
+});
+
+void test('raw SQL that writes an order table fails', () => {
+  assert.deepEqual(writes('tx.execute(sql`UPDATE orders SET status = ${s}`);'), ['writes orders in raw SQL']);
+  assert.deepEqual(writes('pool.query(\'insert into "order_status_events" (id) values ($1)\');'), [
+    'writes order_status_events in raw SQL',
+  ]);
+  assert.deepEqual(writes(`${DB}tx.execute(sql\`update \${schema.orders} set status = 'x'\`);`), [
+    'writes orders in raw SQL',
+  ]);
+});
+
+void test('reads, other tables and other order columns pass', () => {
+  assert.deepEqual(writes(`${DB}tx.update(schema.orders).set({ note: 'x', updatedAt: now });`), []);
+  assert.deepEqual(writes(`${DB}const o = schema.orders; tx.select().from(o).where(eq(o.status, 'open'));`), []);
+  assert.deepEqual(
+    writes(`${DB}tx.insert(schema.orderItems).values(row); tx.update(schema.tills).set({ status: 'x' });`),
+    [],
+  );
+  assert.deepEqual(writes('tx.execute(sql`select * from orders for no key update`);'), []);
+  assert.deepEqual(writes('const orders = new Map(); cache.insert(orders);'), []);
+});
+
+void test('the order write scan reads API source except the writer and tests, and can be allowlisted by table', () => {
+  assert.equal(inOrderWriteScan('apps/api/src/modules/laundry/a.ts'), true);
+  assert.equal(inOrderWriteScan(ORDER_WRITER), false);
+  assert.equal(inOrderWriteScan('apps/api/src/a.spec.ts'), false);
+  assert.equal(inOrderWriteScan('apps/api/test/support/seed.ts'), false);
+  const hits = orderWriteHits('apps/api/src/a.ts', `${DB}tx.insert(schema.orders);`);
+  const allow = [
+    { path: 'apps/api/src/a.ts', write: 'orders' },
+    { path: 'apps/api/src/b.ts', write: 'orders' },
+  ];
+  assert.deepEqual(applyAllowlist(hits, allow, 'write'), { failures: [], stale: [allow[1]] });
 });
