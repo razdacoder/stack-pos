@@ -31,10 +31,21 @@ spec [0007](../specs/0007-order-workflow-engine/index.md) · code in `packages/c
 - [x] Verify it: `/check verify order workflow engine`
 - [x] Test it: `/test order workflow engine`
 
-### 9. Device pairing & offline sync · needs a decision · GA
+### 9. Device pairing & offline sync · in-progress · GA
 Pair a till with a code, cache what it needs locally, write every event to an outbox, push with idempotency keys, and flag conflicts for a manager.
 **Done when:** a paired till sells with the network cut; queued events sync once it returns; pushing the same batch twice creates no duplicates; order numbers stay unique per device offline; tokens can be revoked; the till shows online state and outbox count.
-- [ ] Design it (spec): `/architect device pairing & offline sync`
+spec [0008](../specs/0008-device-pairing-offline-sync/index.md)
+- [x] Design it (spec): `/architect device pairing & offline sync`
+- [ ] Build it: `/develop device pairing & offline sync`
+  - [ ] One offline sale, end to end: contracts, migration, dev seed, pairing, till store and outbox, sync loop, push, full pull, test sale panel (AC-1 to AC-11, AC-17, AC-18)
+  - [ ] Every event settles: parked events and retries, price recheck, flags, order edits, takeover (AC-12 to AC-16)
+  - [ ] The till stays right: order refresh, pruning, resend after a restore, live modules and branding (AC-19 to AC-21)
+  - [ ] People can run it: revoke and recovery, pairing again, lost key, dashboard tills page, sync status (AC-22 to AC-26)
+  - [ ] Proof: real API harness, random failure test, full till run in CI, size test (AC-27, AC-28)
+- [ ] Verify it: `/check verify device pairing & offline sync`
+- [ ] Test it: `/test device pairing & offline sync`
+- [ ] Review it (fresh model): `/check review device pairing & offline sync`
+- [ ] Document it: `/document device pairing & offline sync`
 
 ### 10. First sale thread · needs a decision
 The minimal setup wizard (business, type, currency, first branch, owner), one product, a cashier PIN login on the till, a cash sale, and the order list in the dashboard.
