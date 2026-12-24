@@ -22,7 +22,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 5 | Module system & core boundary | Foundation | done |
 | 6 | Design system & UI foundation | Foundation | done |
 | 7 | Pricing & totals engine | Slice 1 | done |
-| 8 | Order workflow engine | Slice 1 | planned |
+| 8 | Order workflow engine | Slice 1 | in-progress |
 | 9 | Device pairing & offline sync | Slice 1 | planned |
 | 10 | First sale thread | Slice 1 | planned |
 | 11 | Receipt printing & cash drawer | Slice 1 | planned |
@@ -35,6 +35,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 18 | Customers & store credit | Slice 3 | planned |
 | 19 | Inventory & stock | Slice 3 | planned |
 | 20 | Returns, refunds & exchanges | Slice 3 | planned |
+| 45 | Sync conflicts review | Slice 3 | planned |
 | 21 | Job queue & worker | Slice 4 | planned |
 | 22 | Reports, exports & imports | Slice 4 | planned |
 | 23 | Configurable payment providers | Slice 5 | planned |
@@ -64,7 +65,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 - [Foundations](foundations.md): 1 to 6 · 1 of 6 done
 - [First sale](first-sale.md): 7 to 11, the walking skeleton · 1 of 5 done
-- [Shop operations](shop.md): 14 to 22, a full retail day plus reports · 0 of 9 done
+- [Shop operations](shop.md): 14 to 22 and 45, a full retail day plus reports · 0 of 10 done
 - [Payments](payments.md): 23 to 25 · 0 of 3 done
 - [Laundry](laundry.md): 26 to 28 · 0 of 3 done
 - [Restaurant](restaurant.md): 29 to 31 · 0 of 3 done
