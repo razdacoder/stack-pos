@@ -18,7 +18,7 @@ spec [0006](../specs/0006-pricing-totals-engine/index.md) · code in `packages/c
 - [x] Review it (fresh model): `/check review pricing & totals engine`
 - [x] Document it: `/document pricing & totals engine`
 
-### 8. Order workflow engine · in-progress
+### 8. Order workflow engine · done
 Configurable state machine per business type: states, transitions, guards and the permission each needs. Every status change goes through one path that writes history and emits an event.
 **Done when:** retail, laundry and restaurant default flows load from their modules; an illegal transition is rejected with a reason; the desktop applies the same rules offline and the server re validates on sync.
 spec [0007](../specs/0007-order-workflow-engine/index.md) · code in `packages/core/src/workflow`, `packages/core/src/modules/permissions.ts`, `packages/core/src/contracts/common/order-transition.ts`, `packages/modules/*/src/domain/order-flow.ts`, `packages/modules/*/fixtures/workflow`, `apps/api/src/orders`, `packages/db/drizzle/20261224155439_order_workflow`, `scripts/boundaries.mjs`
@@ -28,8 +28,8 @@ spec [0007](../specs/0007-order-workflow-engine/index.md) · code in `packages/c
   - [x] Full rules: voids, reasons, overrides, guards, audit rows, order access, payment flow (AC-4, AC-5, AC-7, AC-14, AC-17, AC-19, AC-20, AC-21)
   - [x] Laundry and restaurant flows, the skip processing setting, permanent keys, shared corpus (AC-1, AC-8, AC-17, AC-18)
   - [x] Sync rules and enforcement: late moves, conflicts, the one writer check (AC-10, AC-16, AC-22)
-- [ ] Verify it: `/check verify order workflow engine`
-- [ ] Test it: `/test order workflow engine`
+- [x] Verify it: `/check verify order workflow engine`
+- [x] Test it: `/test order workflow engine`
 
 ### 9. Device pairing & offline sync · needs a decision · GA
 Pair a till with a code, cache what it needs locally, write every event to an outbox, push with idempotency keys, and flag conflicts for a manager.

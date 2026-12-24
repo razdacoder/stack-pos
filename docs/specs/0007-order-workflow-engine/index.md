@@ -1,7 +1,7 @@
 # 0007. Order workflow engine
 
 **Date**: 2026-12-24
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
