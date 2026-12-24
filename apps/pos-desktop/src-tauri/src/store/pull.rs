@@ -16,6 +16,8 @@ use super::{Store, StoreError, now};
 const KEEP_DAYS: &str = "-30 days";
 /// The most orders one pull may ask for (`MAX_REFRESH_ORDERS` in packages/core).
 const MAX_REFRESH: i64 = 500;
+/// The most orders one pull prunes, so a till that was off for months never holds up a sale. The next one goes on.
+const MAX_PRUNED: i64 = 500;
 
 /// Where a pull starts.
 #[derive(Debug, Clone, Default)]
@@ -251,19 +253,39 @@ fn delete_order(conn: &Connection, order: &str) -> Result<(), StoreError> {
     Ok(())
 }
 
-/// Drops closed orders and confirmed events once both are 30 days old, and older identities nothing points at.
+/// Drops closed orders and their events once both are 30 days old, and older identities nothing points at. Runs in
+/// every pull, so it starts from the few that are old enough, through an index, and never walks the whole store.
 fn prune(conn: &Connection) -> Result<(), StoreError> {
     let long_ago = format!("strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '{KEEP_DAYS}')");
-    // An order still needed: open, closed lately, waiting for the server's version, or with an event that is
-    // unconfirmed or was confirmed lately.
-    let kept = format!(
-        "SELECT id FROM orders WHERE coalesce(completed_at, voided_at) IS NULL
-            OR coalesce(completed_at, voided_at) >= {long_ago}
-         UNION SELECT order_id FROM refresh_orders
-         UNION SELECT entity_id FROM outbox WHERE state <> 'confirmed' OR confirmed_at >= {long_ago}"
-    );
-    conn.execute(&format!("DELETE FROM outbox WHERE entity_id NOT IN ({kept})"), [])?;
-    delete_orders_not_in(conn, &kept)?;
+    // Still needed: waiting for the server's version, or with an event that is unconfirmed or was confirmed lately.
+    let not_needed = |order: &str| {
+        format!(
+            "{order} NOT IN (SELECT order_id FROM refresh_orders)
+             AND NOT EXISTS (SELECT 1 FROM outbox e WHERE e.entity_id = {order}
+                AND (e.state <> 'confirmed' OR e.confirmed_at >= {long_ago}))"
+        )
+    };
+    let expired = conn
+        .prepare_cached(&format!(
+            "SELECT id FROM orders WHERE coalesce(completed_at, voided_at) < {long_ago} AND {} LIMIT {MAX_PRUNED}",
+            not_needed("orders.id")
+        ))?
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    for order in expired {
+        delete_order(conn, &order)?;
+        conn.prepare_cached("DELETE FROM outbox WHERE entity_id = ?1")?
+            .execute([order])?;
+    }
+    // Events whose order is not here any more, such as one the server moved to another branch.
+    conn.prepare_cached(&format!(
+        "DELETE FROM outbox WHERE seq IN (
+            SELECT o.seq FROM outbox o WHERE o.state = 'confirmed' AND o.confirmed_at < {long_ago}
+               AND NOT EXISTS (SELECT 1 FROM orders WHERE orders.id = o.entity_id) AND {}
+            LIMIT {MAX_PRUNED})",
+        not_needed("o.entity_id")
+    ))?
+    .execute([])?;
     conn.execute(
         "DELETE FROM previous_tills WHERE till_id NOT IN (SELECT till_id FROM outbox)
            AND till_id NOT IN (SELECT till_id FROM till_identity)",

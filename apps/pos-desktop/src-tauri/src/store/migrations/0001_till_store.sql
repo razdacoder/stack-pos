@@ -374,6 +374,9 @@ CREATE TABLE outbox (
 CREATE INDEX outbox_entity ON outbox (entity_id, state);
 CREATE INDEX outbox_unsent ON outbox (state, seq) WHERE state <> 'confirmed';
 CREATE INDEX outbox_till ON outbox (till_id);
+-- Pruning looks for the oldest of each.
+CREATE INDEX outbox_confirmed ON outbox (confirmed_at) WHERE state = 'confirmed';
+CREATE INDEX orders_closed ON orders (coalesce(completed_at, voided_at));
 
 -- Orders whose server version the till still has to fetch.
 CREATE TABLE refresh_orders (order_id TEXT PRIMARY KEY) STRICT;
