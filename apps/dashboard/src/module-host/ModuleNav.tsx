@@ -10,6 +10,7 @@ function RouterLink({ href = '/', ...rest }: ComponentPropsWithRef<'a'>) {
 
 const CORE_LINKS = [
   { to: '/', label: 'Status' },
+  { to: '/settings/tills', label: 'Tills' },
   { to: '/settings/modules', label: 'Modules' },
   { to: '/settings/branding', label: 'Branding & region' },
 ] as const;

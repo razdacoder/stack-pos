@@ -25,7 +25,7 @@ test('AC-12: the side nav named Main holds the brand, the Business group and the
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(nav.getByRole('group', { name: 'Business' })).toBeVisible();
-  for (const name of ['Status', 'Modules', 'Branding & region']) {
+  for (const name of ['Status', 'Tills', 'Modules', 'Branding & region']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await expect(nav.getByRole('link', { name: 'Status', exact: true })).toHaveAttribute('aria-current', 'page');
