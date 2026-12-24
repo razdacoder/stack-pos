@@ -1,7 +1,7 @@
 # 0008. Device pairing and offline sync
 
 **Date**: 2026-12-24
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

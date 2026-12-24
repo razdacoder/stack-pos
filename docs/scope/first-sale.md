@@ -37,10 +37,10 @@ Pair a till with a code, cache what it needs locally, write every event to an ou
 spec [0008](../specs/0008-device-pairing-offline-sync/index.md)
 - [x] Design it (spec): `/architect device pairing & offline sync`
 - [ ] Build it: `/develop device pairing & offline sync`
-  - [ ] One offline sale, end to end: contracts, migration, dev seed, pairing, till store and outbox, sync loop, push, full pull, test sale panel (AC-1 to AC-11, AC-17, AC-18)
-  - [ ] Every event settles: parked events and retries, price recheck, flags, order edits, takeover (AC-12 to AC-16)
-  - [ ] The till stays right: order refresh, pruning, resend after a restore, live modules and branding (AC-19 to AC-21)
-  - [ ] People can run it: revoke and recovery, pairing again, lost key, dashboard tills page, sync status (AC-22 to AC-26)
+  - [x] One offline sale, end to end: contracts, migration, dev seed, pairing, till store and outbox, sync loop, push, full pull, test sale panel (AC-1 to AC-11, AC-17, AC-18)
+  - [x] Every event settles: parked events and retries, price recheck, flags, order edits, takeover (AC-12 to AC-16)
+  - [x] The till stays right: order refresh, pruning, resend after a restore, live modules and branding (AC-19 to AC-21)
+  - [x] People can run it: revoke and recovery, pairing again, lost key, dashboard tills page, sync status (AC-22 to AC-26)
   - [ ] Proof: real API harness, random failure test, full till run in CI, size test (AC-27, AC-28)
 - [ ] Verify it: `/check verify device pairing & offline sync`
 - [ ] Test it: `/test device pairing & offline sync`
