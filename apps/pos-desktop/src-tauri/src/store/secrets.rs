@@ -36,14 +36,17 @@ pub fn keychain(folder: &std::path::Path) -> Arc<dyn Secrets> {
 #[cfg_attr(feature = "test-keychain", allow(dead_code))]
 struct SystemKeychain;
 
+#[cfg_attr(feature = "test-keychain", allow(dead_code))]
 const SERVICE: &str = "com.stackpos.till";
 
+#[cfg_attr(feature = "test-keychain", allow(dead_code))]
 impl SystemKeychain {
     fn entry(name: &str) -> Result<keyring::Entry, KeychainUnavailable> {
         keyring::Entry::new(SERVICE, name).map_err(unavailable)
     }
 }
 
+#[cfg_attr(feature = "test-keychain", allow(dead_code))]
 fn unavailable(error: keyring::Error) -> KeychainUnavailable {
     // `BadEncoding` carries the secret's bytes, so only the kind of error is kept.
     KeychainUnavailable(match error {
