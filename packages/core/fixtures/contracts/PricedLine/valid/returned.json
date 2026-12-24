@@ -1,0 +1,32 @@
+{
+  "itemId": "01890a5d-ac96-774b-bcce-b302099a0005",
+  "lineNo": 1,
+  "unitPrice": 150000,
+  "quantityMilli": -1000,
+  "unit": "each",
+  "lineSubtotal": -150000,
+  "lineDiscount": 0,
+  "lineTax": -11250,
+  "lineTotal": -161250,
+  "voided": false,
+  "modifiers": [
+    {
+      "modifierId": "01890a5d-ac96-774b-bcce-b302099a0002",
+      "groupName": "Extras",
+      "name": "Cheese",
+      "unitPrice": 30000,
+      "quantityMilli": 1000,
+      "amount": -30000
+    }
+  ],
+  "taxes": [
+    {
+      "taxRateId": "01890a5d-ac96-774b-bcce-b302099a0001",
+      "name": "VAT",
+      "rateBp": 750,
+      "inclusive": false,
+      "amount": -11250
+    }
+  ],
+  "originalItemId": "01890a5d-ac96-774b-bcce-b302099a0003"
+}

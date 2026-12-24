@@ -1,3 +1,5 @@
+import type { ChargeStep } from '../pricing/charges.js';
+import { PRICING_KEY, type PricingStrategy } from '../pricing/strategies.js';
 import type { GuardRegistration } from './hooks.js';
 import { moduleKeySchema } from './key.js';
 import { assertFlatSettings, type SettingsSchema } from './settings.js';
@@ -19,7 +21,7 @@ export const corePermissions = {
 
 /**
  * Everything a vertical contributes that both the till and the server run. Later features add
- * slots here: `workflows` (feature 8) and `pricingStrategies` (feature 7).
+ * slots here: `workflows` (feature 8).
  */
 export interface ModuleDefinition<S extends SettingsSchema = SettingsSchema> {
   /** Equals `stackpos.key` in the module's package.json (a unit test checks it). */
@@ -32,6 +34,10 @@ export interface ModuleDefinition<S extends SettingsSchema = SettingsSchema> {
   readonly settings: S;
   readonly permissions: readonly PermissionDef[];
   readonly guards: readonly GuardRegistration[];
+  /** Line pricing strategies, keys `<module key>.<name>` (spec 0006). */
+  readonly pricingStrategies?: readonly PricingStrategy[];
+  /** Order charge steps, keys `<module key>.<name>` (spec 0006). */
+  readonly charges?: readonly ChargeStep[];
 }
 
 /** Declares a module. Throws on a bad key, nested settings, or settings that do not parse `{}`. */
@@ -51,13 +57,15 @@ export function defineModule<S extends SettingsSchema>(definition: ModuleDefinit
 
 /**
  * Checks a runtime's full module list: unique keys, valid keys, permission keys inside each
- * module's prefix and unique, guard names unique per module. A violation is a build bug, so the
+ * module's prefix and unique, guard names unique per module, pricing strategy and charge keys under
+ * the module's prefix and unique (spec 0006). A violation is a build bug, so the
  * caller fails boot (spec 0004, boot step 3). Returns the problems found.
  */
 export function checkModuleRegistry(modules: readonly ModuleDefinition[]): string[] {
   const problems: string[] = [];
   const keys = new Set<string>();
   const permissionKeys = new Set<string>(Object.values(corePermissions));
+  const pricingKeys = new Set<string>();
   for (const module of modules) {
     if (!moduleKeySchema.safeParse(module.key).success) problems.push(`invalid module key "${module.key}"`);
     if (keys.has(module.key)) problems.push(`module key "${module.key}" is registered twice`);
@@ -68,6 +76,21 @@ export function checkModuleRegistry(modules: readonly ModuleDefinition[]): strin
       }
       if (permissionKeys.has(permission.key)) problems.push(`permission "${permission.key}" is declared twice`);
       permissionKeys.add(permission.key);
+    }
+    for (const [slot, entries] of [
+      ['strategy', module.pricingStrategies ?? []],
+      ['charge', module.charges ?? []],
+    ] as const) {
+      for (const entry of entries) {
+        if (!entry.key.startsWith(`${module.key}.`) || !PRICING_KEY.test(entry.key)) {
+          problems.push(
+            `module ${module.key}: ${slot} "${entry.key}" must be "${module.key}.<name>" (lowercase, digits, _)`,
+          );
+        }
+        const id = `${slot}:${entry.key}`;
+        if (pricingKeys.has(id)) problems.push(`${slot} "${entry.key}" is registered twice`);
+        pricingKeys.add(id);
+      }
     }
     const guardNames = new Set<string>();
     for (const registration of module.guards) {

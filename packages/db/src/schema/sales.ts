@@ -78,6 +78,9 @@ export const orders = pgTable(
     discountTotal: money('discount_total').notNull(),
     taxTotal: money('tax_total').notNull(),
     total: money('total').notNull(),
+    pricingVersion: integer('pricing_version')
+      .notNull()
+      .default(sql`1`),
     paidTotal: money('paid_total')
       .notNull()
       .default(sql`0`),
@@ -98,6 +101,7 @@ export const orders = pgTable(
       .where(sql`${t.invoiceNo} IS NOT NULL`),
     check('orders_invoice_pair_check', sql`(${t.invoiceSeries} IS NULL) = (${t.invoiceNo} IS NULL)`),
     check('orders_order_seq_check', sql`${t.orderSeq} >= 1`),
+    check('orders_pricing_version_check', sql`${t.pricingVersion} >= 1`),
     check('orders_return_original_check', sql`${t.kind} <> 'return' OR ${t.originalOrderId} IS NOT NULL`),
     index('orders_branch_id_business_date_idx').on(t.branchId, t.businessDate),
     index('orders_branch_id_occurred_at_idx').on(t.branchId, t.occurredAt),
@@ -131,6 +135,7 @@ export const orderItems = pgTable(
     lineDiscount: money('line_discount').notNull(),
     lineTax: money('line_tax').notNull(),
     lineTotal: money('line_total').notNull(),
+    chargeKey: text('charge_key'),
     note: text('note'),
     voidedAt: timestamptz('voided_at'),
     voidedByUserId: fk<UserId>('voided_by_user_id', () => users.id),
@@ -141,6 +146,11 @@ export const orderItems = pgTable(
     unique('order_items_order_id_line_no_key').on(t.orderId, t.lineNo),
     nonZero('order_items', 'quantity_milli', t.quantityMilli),
     nonNegative('order_items', 'unit_price', t.unitPrice),
+    // Spec 0006: `<module key>.<charge name>`; the module part uses spec 0004's module key pattern.
+    check(
+      'order_items_charge_key_check',
+      sql`${t.chargeKey} IS NULL OR ${t.chargeKey} ~ '^[a-z][a-z0-9_]{1,30}[.][a-z][a-z0-9_]{1,30}$'`,
+    ),
     check(
       'order_items_sign_check',
       sql`${sameSign(t.lineSubtotal, t.quantityMilli)} AND ${sameSign(t.lineDiscount, t.quantityMilli)} AND ${sameSign(
@@ -234,10 +244,14 @@ export const orderDiscounts = pgTable(
     kind: requiredText('kind'),
     value: counter('value').notNull(),
     amount: money('amount').notNull(),
+    position: integer('position')
+      .notNull()
+      .default(sql`0`),
     approvedByUserId: fk<UserId>('approved_by_user_id', () => users.id),
   },
   (t) => [
     v7Check('order_discounts', t.id),
+    check('order_discounts_position_check', sql`${t.position} >= 0`),
     rowVersionIndex('order_discounts', t.rowVersion),
     index('order_discounts_order_id_idx').on(t.orderId),
     index('order_discounts_order_item_id_idx').on(t.orderItemId),

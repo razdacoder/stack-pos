@@ -1,0 +1,62 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 150000,
+          "quantityMilli": 1234,
+          "unit": "kg"
+        },
+        "modifiers": [
+          {
+            "modifierId": "01890a5d-ac96-774b-bcce-00000000004d",
+            "groupName": "Extras",
+            "name": "Starch",
+            "unitPrice": 30000,
+            "quantityMilli": 500
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 150000,
+        "quantityMilli": 1234,
+        "unit": "kg",
+        "lineSubtotal": 203610,
+        "lineDiscount": 0,
+        "lineTax": 0,
+        "lineTotal": 203610,
+        "voided": false,
+        "modifiers": [
+          {
+            "modifierId": "01890a5d-ac96-774b-bcce-00000000004d",
+            "groupName": "Extras",
+            "name": "Starch",
+            "unitPrice": 30000,
+            "quantityMilli": 500,
+            "amount": 18510
+          }
+        ],
+        "taxes": []
+      }
+    ],
+    "discounts": [],
+    "subtotal": 203610,
+    "discountTotal": 0,
+    "taxTotal": 0,
+    "total": 203610
+  }
+}

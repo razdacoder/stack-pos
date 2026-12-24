@@ -22,6 +22,13 @@
       "type": "object",
       "x-boundary": "tauri"
     },
+    "BasisPoints": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer",
+      "x-boundary": "value",
+      "x-rust": "crate::BasisPoints"
+    },
     "BranchId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -224,11 +231,223 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::PaymentProviderId"
     },
+    "PricedDiscount": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "approvedByUserId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "discountId": {
+          "$ref": "#/definitions/DiscountId"
+        },
+        "kind": {
+          "enum": ["percent", "fixed"],
+          "title": "PricedDiscountKind",
+          "type": "string"
+        },
+        "lineNo": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "scope": {
+          "enum": ["line", "order"],
+          "title": "PricedDiscountScope",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": ["scope", "position", "name", "kind", "value", "amount"],
+      "type": "object",
+      "x-boundary": "common"
+    },
+    "PricedLine": {
+      "properties": {
+        "chargeKey": {
+          "type": "string"
+        },
+        "chargeName": {
+          "type": "string"
+        },
+        "itemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "lineDiscount": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineNo": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "lineSubtotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineTax": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "modifiers": {
+          "items": {
+            "$ref": "#/definitions/PricedModifier"
+          },
+          "type": "array"
+        },
+        "originalItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "quantityMilli": {
+          "$ref": "#/definitions/QuantityMilli"
+        },
+        "taxes": {
+          "items": {
+            "$ref": "#/definitions/PricedTax"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "voided": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "itemId",
+        "lineNo",
+        "unitPrice",
+        "quantityMilli",
+        "unit",
+        "lineSubtotal",
+        "lineDiscount",
+        "lineTax",
+        "lineTotal",
+        "voided",
+        "modifiers",
+        "taxes"
+      ],
+      "type": "object",
+      "x-boundary": "common"
+    },
+    "PricedModifier": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "groupName": {
+          "type": "string"
+        },
+        "modifierId": {
+          "$ref": "#/definitions/ModifierId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "quantityMilli": {
+          "$ref": "#/definitions/QuantityMilli"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        }
+      },
+      "required": ["modifierId", "groupName", "name", "unitPrice", "quantityMilli", "amount"],
+      "type": "object",
+      "x-boundary": "common"
+    },
+    "PricedOrder": {
+      "properties": {
+        "discountTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "discounts": {
+          "items": {
+            "$ref": "#/definitions/PricedDiscount"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "enum": ["sale", "return"],
+          "title": "PricedOrderKind",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/definitions/PricedLine"
+          },
+          "type": "array"
+        },
+        "pricingVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "subtotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "taxTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "total": {
+          "$ref": "#/definitions/Money"
+        }
+      },
+      "required": ["pricingVersion", "kind", "lines", "discounts", "subtotal", "discountTotal", "taxTotal", "total"],
+      "type": "object",
+      "x-boundary": "common"
+    },
+    "PricedTax": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "inclusive": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rateBp": {
+          "$ref": "#/definitions/BasisPoints"
+        },
+        "taxRateId": {
+          "$ref": "#/definitions/TaxRateId"
+        }
+      },
+      "required": ["taxRateId", "name", "rateBp", "inclusive", "amount"],
+      "type": "object",
+      "x-boundary": "common"
+    },
     "ProductId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::ProductId"
+    },
+    "QuantityMilli": {
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991,
+      "type": "integer",
+      "x-boundary": "value",
+      "x-rust": "crate::QuantityMilli"
     },
     "RoleId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",

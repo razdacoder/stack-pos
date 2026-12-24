@@ -153,6 +153,7 @@ export const pullColumns = {
     kind: PULL,
     value: PULL,
     amount: PULL,
+    position: PULL,
     approvedByUserId: PULL,
   }),
   order_item_modifiers: decide(schema.orderItemModifiers, {
@@ -201,6 +202,7 @@ export const pullColumns = {
     lineDiscount: PULL,
     lineTax: PULL,
     lineTotal: PULL,
+    chargeKey: PULL,
     note: PULL,
     voidedAt: PULL,
     voidedByUserId: PULL,
@@ -227,6 +229,7 @@ export const pullColumns = {
     discountTotal: PULL,
     taxTotal: PULL,
     total: PULL,
+    pricingVersion: PULL,
     paidTotal: PULL,
     note: PULL,
     occurredAt: PULL,

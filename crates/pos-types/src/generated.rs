@@ -8,10 +8,12 @@ pub const PROTOCOL_VERSION: u64 = 1;
 pub const TAURI_COMMANDS: &[&str] = &["app_info", "branding_state", "module_state"];
 /// Contracts on the `value` boundary.
 pub mod value {
+    pub use crate::BasisPoints;
     pub use crate::Currency;
     pub use crate::CurrencyCode;
     pub use crate::Money;
     pub use crate::NonNegativeMoney;
+    pub use crate::QuantityMilli;
     pub use crate::Timestamp;
     pub use crate::ids::BranchId;
     pub use crate::ids::CashMovementId;
@@ -39,6 +41,11 @@ pub mod common {
     pub use crate::ErrorBody;
     pub use crate::ErrorCode;
     pub use crate::ErrorResponse;
+    pub use crate::PricedDiscount;
+    pub use crate::PricedLine;
+    pub use crate::PricedModifier;
+    pub use crate::PricedOrder;
+    pub use crate::PricedTax;
 }
 /// Contracts on the `sync` boundary.
 pub mod sync {
@@ -183,6 +190,236 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
     fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
         Self(value)
     }
+}
+#[doc = "`PricedDiscount`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PricedDiscount {
+    pub amount: crate::Money,
+    #[serde(
+        rename = "approvedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approved_by_user_id: ::std::option::Option<crate::ids::UserId>,
+    #[serde(
+        rename = "discountId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub discount_id: ::std::option::Option<crate::ids::DiscountId>,
+    pub kind: PricedDiscountKind,
+    #[serde(
+        rename = "lineNo",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub line_no: ::std::option::Option<::std::num::NonZeroU64>,
+    pub name: ::std::string::String,
+    pub position: i64,
+    pub scope: PricedDiscountScope,
+    pub value: ::std::num::NonZeroU64,
+}
+#[doc = "`PricedDiscountKind`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum PricedDiscountKind {
+    #[serde(rename = "percent")]
+    Percent,
+    #[serde(rename = "fixed")]
+    Fixed,
+}
+impl ::std::convert::TryFrom<&str> for PricedDiscountKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PricedDiscountKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for PricedDiscountKind {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Percent => f.write_str("percent"),
+            Self::Fixed => f.write_str("fixed"),
+        }
+    }
+}
+impl ::std::str::FromStr for PricedDiscountKind {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "percent" => Ok(Self::Percent),
+            "fixed" => Ok(Self::Fixed),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`PricedDiscountScope`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum PricedDiscountScope {
+    #[serde(rename = "line")]
+    Line,
+    #[serde(rename = "order")]
+    Order,
+}
+impl ::std::convert::TryFrom<&str> for PricedDiscountScope {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PricedDiscountScope {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for PricedDiscountScope {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Line => f.write_str("line"),
+            Self::Order => f.write_str("order"),
+        }
+    }
+}
+impl ::std::str::FromStr for PricedDiscountScope {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "line" => Ok(Self::Line),
+            "order" => Ok(Self::Order),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`PricedLine`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PricedLine {
+    #[serde(
+        rename = "chargeKey",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub charge_key: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "chargeName",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub charge_name: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "itemId")]
+    pub item_id: crate::ids::OrderItemId,
+    #[serde(rename = "lineDiscount")]
+    pub line_discount: crate::Money,
+    #[serde(rename = "lineNo")]
+    pub line_no: ::std::num::NonZeroU64,
+    #[serde(rename = "lineSubtotal")]
+    pub line_subtotal: crate::Money,
+    #[serde(rename = "lineTax")]
+    pub line_tax: crate::Money,
+    #[serde(rename = "lineTotal")]
+    pub line_total: crate::Money,
+    pub modifiers: ::std::vec::Vec<PricedModifier>,
+    #[serde(
+        rename = "originalItemId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub original_item_id: ::std::option::Option<crate::ids::OrderItemId>,
+    #[serde(rename = "quantityMilli")]
+    pub quantity_milli: crate::QuantityMilli,
+    pub taxes: ::std::vec::Vec<PricedTax>,
+    pub unit: ::std::string::String,
+    #[serde(rename = "unitPrice")]
+    pub unit_price: crate::NonNegativeMoney,
+    pub voided: bool,
+}
+#[doc = "`PricedModifier`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PricedModifier {
+    pub amount: crate::Money,
+    #[serde(rename = "groupName")]
+    pub group_name: ::std::string::String,
+    #[serde(rename = "modifierId")]
+    pub modifier_id: crate::ids::ModifierId,
+    pub name: ::std::string::String,
+    #[serde(rename = "quantityMilli")]
+    pub quantity_milli: crate::QuantityMilli,
+    #[serde(rename = "unitPrice")]
+    pub unit_price: crate::NonNegativeMoney,
+}
+#[doc = "`PricedOrder`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PricedOrder {
+    #[serde(rename = "discountTotal")]
+    pub discount_total: crate::Money,
+    pub discounts: ::std::vec::Vec<PricedDiscount>,
+    pub kind: PricedOrderKind,
+    pub lines: ::std::vec::Vec<PricedLine>,
+    #[serde(rename = "pricingVersion")]
+    pub pricing_version: ::std::num::NonZeroU64,
+    pub subtotal: crate::Money,
+    #[serde(rename = "taxTotal")]
+    pub tax_total: crate::Money,
+    pub total: crate::Money,
+}
+#[doc = "`PricedOrderKind`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum PricedOrderKind {
+    #[serde(rename = "sale")]
+    Sale,
+    #[serde(rename = "return")]
+    Return,
+}
+impl ::std::convert::TryFrom<&str> for PricedOrderKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PricedOrderKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for PricedOrderKind {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Sale => f.write_str("sale"),
+            Self::Return => f.write_str("return"),
+        }
+    }
+}
+impl ::std::str::FromStr for PricedOrderKind {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "sale" => Ok(Self::Sale),
+            "return" => Ok(Self::Return),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`PricedTax`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PricedTax {
+    pub amount: crate::Money,
+    pub inclusive: bool,
+    pub name: ::std::string::String,
+    #[serde(rename = "rateBp")]
+    pub rate_bp: crate::BasisPoints,
+    #[serde(rename = "taxRateId")]
+    pub tax_rate_id: crate::ids::TaxRateId,
 }
 #[doc = "`SyncEnvelope`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]

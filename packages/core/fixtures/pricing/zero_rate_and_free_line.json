@@ -1,0 +1,116 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 0,
+          "quantityMilli": 1000
+        },
+        "discounts": [
+          {
+            "name": "Ten percent",
+            "kind": "percent",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 2500,
+          "quantityMilli": 1000
+        },
+        "discounts": [
+          {
+            "name": "All of it",
+            "kind": "fixed",
+            "value": 2500
+          }
+        ],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d3",
+            "name": "Exempt",
+            "rateBp": 0,
+            "inclusive": false
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 0,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 0,
+        "lineDiscount": 0,
+        "lineTax": 0,
+        "lineTotal": 0,
+        "voided": false,
+        "modifiers": [],
+        "taxes": []
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "unitPrice": 2500,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 2500,
+        "lineDiscount": 2500,
+        "lineTax": 0,
+        "lineTotal": 0,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d3",
+            "name": "Exempt",
+            "rateBp": 0,
+            "inclusive": false,
+            "amount": 0
+          }
+        ]
+      }
+    ],
+    "discounts": [
+      {
+        "scope": "line",
+        "position": 0,
+        "lineNo": 1,
+        "name": "Ten percent",
+        "kind": "percent",
+        "value": 1000,
+        "amount": 0
+      },
+      {
+        "scope": "line",
+        "position": 0,
+        "lineNo": 2,
+        "name": "All of it",
+        "kind": "fixed",
+        "value": 2500,
+        "amount": 2500
+      }
+    ],
+    "subtotal": 2500,
+    "discountTotal": 2500,
+    "taxTotal": 0,
+    "total": 0
+  }
+}

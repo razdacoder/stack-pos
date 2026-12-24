@@ -1,0 +1,10 @@
+{
+  "pricingVersion": 1,
+  "kind": "sale",
+  "lines": [],
+  "discounts": [],
+  "subtotal": 0,
+  "discountTotal": 0,
+  "taxTotal": 0,
+  "total": 0
+}

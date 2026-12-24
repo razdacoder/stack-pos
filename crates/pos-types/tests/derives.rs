@@ -6,7 +6,9 @@ use std::hash::Hash;
 
 use pos_types::ids::{JobId, TillId};
 use pos_types::sync::SyncEnvelope;
-use pos_types::{Currency, CurrencyCode, ErrorCode, JobType, Money, NonNegativeMoney, Timestamp};
+use pos_types::{
+    BasisPoints, Currency, CurrencyCode, ErrorCode, JobType, Money, NonNegativeMoney, QuantityMilli, Timestamp,
+};
 
 fn ordered<T: PartialEq + Eq + Hash + Ord>() {}
 fn hashed<T: PartialEq + Eq + Hash>() {}
@@ -20,6 +22,8 @@ pos_types::open_enum!(
 fn value_objects_keep_their_traits() {
     ordered::<Money>();
     ordered::<NonNegativeMoney>();
+    ordered::<QuantityMilli>();
+    ordered::<BasisPoints>();
     ordered::<TillId>();
     ordered::<JobId>();
     ordered::<Timestamp>();

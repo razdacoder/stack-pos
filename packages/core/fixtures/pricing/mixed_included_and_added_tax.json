@@ -1,0 +1,89 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 21500,
+          "quantityMilli": 1000
+        },
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true
+          },
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d2",
+            "name": "Consumption tax",
+            "rateBp": 500,
+            "inclusive": false
+          }
+        ],
+        "discounts": [
+          {
+            "name": "Half off",
+            "kind": "percent",
+            "value": 5000
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 21500,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 21500,
+        "lineDiscount": 10750,
+        "lineTax": 1250,
+        "lineTotal": 11250,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true,
+            "amount": 750
+          },
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d2",
+            "name": "Consumption tax",
+            "rateBp": 500,
+            "inclusive": false,
+            "amount": 500
+          }
+        ]
+      }
+    ],
+    "discounts": [
+      {
+        "scope": "line",
+        "position": 0,
+        "lineNo": 1,
+        "name": "Half off",
+        "kind": "percent",
+        "value": 5000,
+        "amount": 10750
+      }
+    ],
+    "subtotal": 21500,
+    "discountTotal": 10750,
+    "taxTotal": 1250,
+    "total": 11250
+  }
+}

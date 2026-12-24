@@ -1,0 +1,8 @@
+{
+  "scope": "order",
+  "position": 0,
+  "name": "Staff 10%",
+  "kind": "percent",
+  "value": 0,
+  "amount": 30000
+}
