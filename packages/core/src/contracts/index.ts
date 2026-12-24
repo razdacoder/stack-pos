@@ -12,6 +12,7 @@ export * from '../values/currency.js';
 export * from '../values/codes.js';
 export * from '../values/open-enum.js';
 export * from './common/error.js';
+export * from './common/order-transition.js';
 export * from './worker/health.js';
 export * from './worker/job-header.js';
 export * from './sync/protocol.js';

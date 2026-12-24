@@ -19,3 +19,14 @@ export const jobTypeSchema = contract(z.string().regex(SNAKE_CODE).brand<'JobTyp
   rust: 'crate::JobType',
 });
 export type JobType = z.infer<typeof jobTypeSchema>;
+
+/** What a workflow key looks like: 2 to 31 characters of lowercase snake_case. */
+export const WORKFLOW_KEY = /^[a-z][a-z0-9_]{1,30}$/;
+
+/** A key in a workflow: an order state, a reason code or an overridden rule, e.g. `ready` (spec 0007). */
+export const workflowKeySchema = contract(z.string().regex(WORKFLOW_KEY).brand<'WorkflowKey'>(), {
+  id: 'WorkflowKey',
+  boundary: 'value',
+  rust: 'crate::WorkflowKey',
+});
+export type WorkflowKey = z.infer<typeof workflowKeySchema>;

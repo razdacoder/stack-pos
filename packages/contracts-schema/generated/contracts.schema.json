@@ -219,6 +219,57 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::OrderItemId"
     },
+    "OrderStatusEventId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::OrderStatusEventId"
+    },
+    "OrderTransition": {
+      "properties": {
+        "approvedByUserId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "automatic": {
+          "type": "boolean"
+        },
+        "from": {
+          "$ref": "#/definitions/WorkflowKey"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderStatusEventId"
+        },
+        "occurredAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "overrides": {
+          "items": {
+            "$ref": "#/definitions/WorkflowKey"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reasonCode": {
+          "$ref": "#/definitions/WorkflowKey"
+        },
+        "to": {
+          "$ref": "#/definitions/WorkflowKey"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["id", "orderId", "to", "occurredAt", "overrides", "automatic"],
+      "type": "object",
+      "x-boundary": "common"
+    },
     "PaymentId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -592,6 +643,12 @@
       "required": ["status", "version"],
       "type": "object",
       "x-boundary": "worker"
+    },
+    "WorkflowKey": {
+      "pattern": "^[a-z][a-z0-9_]{1,30}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::WorkflowKey"
     }
   },
   "x-protocol-version": 1,

@@ -19,17 +19,25 @@ const fn is_snake(value: &str) -> bool {
     true
 }
 
+/// Is `value` a workflow key (`^[a-z][a-z0-9_]{1,30}$`)?
+const fn is_workflow_key(value: &str) -> bool {
+    value.len() >= 2 && value.len() <= 31 && is_snake(value)
+}
+
 macro_rules! define_code {
     ($(#[$meta:meta])* $name:ident) => {
+        define_code!($(#[$meta])* $name, is_snake, "codes must be lowercase snake_case");
+    };
+    ($(#[$meta:meta])* $name:ident, $check:ident, $rule:literal) => {
         $(#[$meta])*
         #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
         #[serde(try_from = "String", into = "String")]
         pub struct $name(Cow<'static, str>);
 
         impl $name {
-            /// A code known at compile time; a value that is not snake_case fails the build.
+            /// A code known at compile time; a value that breaks the rule fails the build.
             pub const fn from_static(value: &'static str) -> Self {
-                assert!(is_snake(value), "codes must be lowercase snake_case");
+                assert!($check(value), $rule);
                 Self(Cow::Borrowed(value))
             }
 
@@ -42,7 +50,7 @@ macro_rules! define_code {
         impl TryFrom<String> for $name {
             type Error = ValueError;
             fn try_from(value: String) -> Result<Self, Self::Error> {
-                if is_snake(&value) { Ok(Self(Cow::Owned(value))) } else { Err(ValueError::InvalidCode(value)) }
+                if $check(&value) { Ok(Self(Cow::Owned(value))) } else { Err(ValueError::InvalidCode(value)) }
             }
         }
 
@@ -68,6 +76,12 @@ define_code!(
     /// A worker job type, e.g. `sales_export`.
     JobType
 );
+define_code!(
+    /// A key in a workflow: an order state, a reason code or an overridden rule, e.g. `ready` (spec 0007).
+    WorkflowKey,
+    is_workflow_key,
+    "workflow keys must be 2 to 31 characters of lowercase snake_case"
+);
 
 #[cfg(test)]
 mod tests {
@@ -80,5 +94,15 @@ mod tests {
         assert!(JobType::try_from("Bad".to_owned()).is_err());
         assert!(JobType::try_from("9x".to_owned()).is_err());
         assert!(JobType::try_from(String::new()).is_err());
+    }
+
+    #[test]
+    fn workflow_keys() {
+        const KEY: WorkflowKey = WorkflowKey::from_static("ready");
+        assert_eq!(KEY.as_str(), "ready");
+        assert!(WorkflowKey::try_from("a".repeat(31)).is_ok());
+        assert!(WorkflowKey::try_from("a".repeat(32)).is_err());
+        assert!(WorkflowKey::try_from("a".to_owned()).is_err());
+        assert!(WorkflowKey::try_from("Ready".to_owned()).is_err());
     }
 }

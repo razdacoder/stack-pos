@@ -1,6 +1,6 @@
 // covers: spec 0004 AC-12 (the till shows only modules on for its branch, applied at a safe point)
 // and AC-14 (guards give the same verdict on the till as on the server: same core runGuards).
-import { defineModule, guard, hookPoints, runGuards, type TillModuleState } from '@stackpos/core';
+import { defineModule, guard, hookPoints, money, runGuards, type TillModuleState } from '@stackpos/core';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { ModuleHost, resolveTillModules, type TillModuleEntry } from './module-host.js';
@@ -83,7 +83,17 @@ describe('guards on the till', () => {
       Object.values(tillRegistry).map((e) => e.definition),
       applied.state,
       hookPoints.orderBeforeComplete,
-      { orderId: 'o1', branchId: B1, module: 'alpha', kind: 'sale' },
+      {
+        orderId: 'o1',
+        branchId: B1,
+        module: 'alpha',
+        kind: 'sale',
+        status: 'open',
+        total: money(0),
+        paidTotal: money(0),
+        hasPendingPayment: false,
+        activeLineCount: 1,
+      },
     );
     expect(outcome).toEqual({ ok: false, blocks: [{ module: 'alpha', guard: 'no', reason: 'nope', message: 'No' }] });
   });

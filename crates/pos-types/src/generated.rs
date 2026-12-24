@@ -15,6 +15,7 @@ pub mod value {
     pub use crate::NonNegativeMoney;
     pub use crate::QuantityMilli;
     pub use crate::Timestamp;
+    pub use crate::WorkflowKey;
     pub use crate::ids::BranchId;
     pub use crate::ids::CashMovementId;
     pub use crate::ids::CategoryId;
@@ -25,6 +26,7 @@ pub mod value {
     pub use crate::ids::ModifierId;
     pub use crate::ids::OrderId;
     pub use crate::ids::OrderItemId;
+    pub use crate::ids::OrderStatusEventId;
     pub use crate::ids::PaymentId;
     pub use crate::ids::PaymentProviderId;
     pub use crate::ids::ProductId;
@@ -41,6 +43,7 @@ pub mod common {
     pub use crate::ErrorBody;
     pub use crate::ErrorCode;
     pub use crate::ErrorResponse;
+    pub use crate::OrderTransition;
     pub use crate::PricedDiscount;
     pub use crate::PricedLine;
     pub use crate::PricedModifier;
@@ -189,6 +192,104 @@ impl ::std::convert::From<ModuleStateArgs> for ::serde_json::Map<::std::string::
 impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for ModuleStateArgs {
     fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
         Self(value)
+    }
+}
+#[doc = "`OrderTransition`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderTransition {
+    #[serde(
+        rename = "approvedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approved_by_user_id: ::std::option::Option<crate::ids::UserId>,
+    pub automatic: bool,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub from: ::std::option::Option<crate::WorkflowKey>,
+    pub id: crate::ids::OrderStatusEventId,
+    #[serde(rename = "occurredAt")]
+    pub occurred_at: crate::Timestamp,
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    pub overrides: ::std::vec::Vec<crate::WorkflowKey>,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reason: ::std::option::Option<OrderTransitionReason>,
+    #[serde(
+        rename = "reasonCode",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reason_code: ::std::option::Option<crate::WorkflowKey>,
+    pub to: crate::WorkflowKey,
+    #[serde(
+        rename = "userId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub user_id: ::std::option::Option<crate::ids::UserId>,
+}
+#[doc = "`OrderTransitionReason`"]
+#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct OrderTransitionReason(::std::string::String);
+impl ::std::ops::Deref for OrderTransitionReason {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<OrderTransitionReason> for ::std::string::String {
+    fn from(value: OrderTransitionReason) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::TryFrom<&str> for OrderTransitionReason {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        if value.chars().count() > 500usize {
+            return Err("longer than 500 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for OrderTransitionReason {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value.as_str())
+    }
+}
+impl ::std::fmt::Display for OrderTransitionReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for OrderTransitionReason {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for OrderTransitionReason {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
+            .map_err(|e: self::error::ConversionError| <D::Error as ::serde::de::Error>::custom(e.to_string()))
     }
 }
 #[doc = "`PricedDiscount`"]

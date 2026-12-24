@@ -136,6 +136,10 @@ define_id!(
     OrderId
 );
 define_id!(
+    /// One move of an order (its status history row), made by whoever makes the move.
+    OrderStatusEventId
+);
+define_id!(
     /// One line of an order.
     OrderItemId
 );
