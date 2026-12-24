@@ -2,6 +2,7 @@
 //! which builds the API first. A plain `cargo test` leaves these out.
 #![allow(clippy::unwrap_used)]
 
+#[allow(dead_code, unused_imports)]
 mod support;
 
 use pos_desktop_lib::till::Signal;

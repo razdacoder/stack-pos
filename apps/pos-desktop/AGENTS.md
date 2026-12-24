@@ -26,6 +26,9 @@ pnpm dev:desktop                        # tauri dev (from the root)
 pnpm --filter pos-desktop dev:ui        # UI only in a browser
 pnpm --filter pos-desktop typecheck
 cargo clippy -p pos-desktop --all-targets -- -D warnings
+pnpm test:till                          # the Rust core against a real API and Postgres (from the root)
+pnpm test:till-app                      # the whole app through tauri-driver; needs tauri-driver and WebKitWebDriver
+pnpm test:till-size                     # a big shop on a slow line: first pull and save times
 ```
 
 ## Conventions
@@ -35,7 +38,6 @@ cargo clippy -p pos-desktop --all-targets -- -D warnings
 - A new command needs its contract in `packages/core` (`tauriCommands`) and a matching entry in the Rust `commands!` list; a test fails when they differ. oxlint bans importing `invoke` outside `src/lib/commands.ts`.
 - The SQLite key lives in the OS keychain, never in env or config.
 - Every request carries `X-Client-Version`; a 426 from the server means "update required" and the till keeps selling offline.
-- The `module_state` command returns empty rows until feature 9 builds the till store, so the real till runs core only for now.
 - Tests are `*.spec.{ts,tsx}`; a component test opts into jsdom with a `// @vitest-environment jsdom` first line (Testing Library).
 
 ## Agent skills

@@ -1,0 +1,230 @@
+//! The whole till app, screens and all, driven through `tauri-driver` (spec 0008, AC-28). Linux only, in its own CI
+//! job. Run with `pnpm test:till-app`, which builds the API and a test build of the app first. It needs `tauri-driver`
+//! and `WebKitWebDriver`; `TAURI_DRIVER` and `WEBKIT_WEB_DRIVER` name them when they are not on the PATH.
+#![cfg(target_os = "linux")]
+#![allow(clippy::unwrap_used)]
+
+#[allow(dead_code, unused_imports)]
+mod support;
+
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+use support::{Network, Server, Trouble};
+use tokio::process::{Child, Command};
+
+const PATIENCE: Duration = Duration::from_secs(30);
+
+/// The copy `pnpm build:till-app-test` makes: `cargo test` replaces the one in `target/debug` with a plain build.
+fn app() -> PathBuf {
+    let app = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../target/till-app-test/pos-desktop");
+    app.canonicalize()
+        .expect("build the test app first: pnpm test:till-app does")
+}
+
+fn free_port() -> u16 {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.local_addr().unwrap().port()
+}
+
+/// `tauri-driver` with one data folder for the apps it starts. Speaks WebDriver over HTTP.
+struct Driver {
+    url: String,
+    folder: PathBuf,
+    http: reqwest::Client,
+    session: Option<String>,
+    child: Child,
+}
+
+impl Driver {
+    async fn start() -> Driver {
+        let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("app-{}", uuid::Uuid::now_v7()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let (port, native) = (free_port(), free_port());
+        let mut command = Command::new(std::env::var_os("TAURI_DRIVER").unwrap_or("tauri-driver".into()));
+        command.args(["--port", &port.to_string(), "--native-port", &native.to_string()]);
+        if let Some(webkit) = std::env::var_os("WEBKIT_WEB_DRIVER") {
+            command.arg("--native-driver").arg(webkit);
+        }
+        let child = command
+            .env("STACKPOS_TILL_DATA", &folder)
+            // Its own group, so it and everything it started can be ended together, also after a failure.
+            .process_group(0)
+            .stdout(Stdio::null())
+            .spawn()
+            .expect("tauri-driver is installed");
+        let driver = Driver {
+            url: format!("http://127.0.0.1:{port}"),
+            folder,
+            http: reqwest::Client::new(),
+            session: None,
+            child,
+        };
+        let started = Instant::now();
+        while driver.http.get(format!("{}/status", driver.url)).send().await.is_err() {
+            assert!(started.elapsed() < PATIENCE, "tauri-driver did not start");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        driver
+    }
+
+    async fn post(&self, path: &str, body: Value) -> Result<Value, String> {
+        let url = format!("{}/session{path}", self.url);
+        let answer = self.http.post(url).json(&body).send().await.unwrap();
+        let ok = answer.status().is_success();
+        let body: Value = answer.json().await.unwrap();
+        if ok {
+            Ok(body["value"].clone())
+        } else {
+            Err(body["value"].to_string())
+        }
+    }
+
+    async fn open_app(&mut self) {
+        let options = json!({ "alwaysMatch": { "tauri:options": { "application": app() } } });
+        let opened = self.post("", json!({ "capabilities": options })).await.unwrap();
+        self.session = Some(opened["sessionId"].as_str().unwrap().to_owned());
+    }
+
+    /// Ends the app the hard way, as a power cut would.
+    async fn kill_app(&mut self) {
+        let killed = std::fs::read_dir("/proc")
+            .unwrap()
+            .filter_map(|entry| Some(entry.ok()?.path()))
+            .filter(|process| is_our_app(process, &self.folder))
+            .filter_map(|process| process.file_name()?.to_str().map(str::to_owned))
+            .collect::<Vec<_>>();
+        assert_eq!(killed.len(), 1, "one app runs on this folder");
+        let status = Command::new("kill").arg("-9").arg(&killed[0]).status().await.unwrap();
+        assert!(status.success());
+        self.close().await;
+    }
+
+    async fn close(&mut self) {
+        if let Some(session) = self.session.take() {
+            let url = format!("{}/session/{session}", self.url);
+            drop(self.http.delete(url).send().await);
+        }
+    }
+
+    async fn in_session(&self, path: &str, body: Value) -> Result<Value, String> {
+        let session = self.session.as_deref().expect("the app is open");
+        self.post(&format!("/{session}{path}"), body).await
+    }
+
+    /// Waits for the element this XPath names, and returns its WebDriver ID.
+    async fn find(&self, xpath: &str) -> String {
+        let started = Instant::now();
+        loop {
+            let found = self
+                .in_session("/element", json!({ "using": "xpath", "value": xpath }))
+                .await;
+            match found {
+                Ok(element) => {
+                    return element
+                        .as_object()
+                        .unwrap()
+                        .values()
+                        .next()
+                        .unwrap()
+                        .as_str()
+                        .unwrap()
+                        .into();
+                }
+                Err(_) if started.elapsed() < PATIENCE => tokio::time::sleep(Duration::from_millis(150)).await,
+                Err(error) => panic!("never saw {xpath}: {error}\n{}", self.page_text().await),
+            }
+        }
+    }
+
+    async fn page_text(&self) -> String {
+        let script = json!({ "script": "return document.body.innerText", "args": [] });
+        self.in_session("/execute/sync", script).await.unwrap().to_string()
+    }
+
+    async fn see(&self, words: &str) {
+        self.find(&format!("//*[contains(normalize-space(text()), \"{words}\")]"))
+            .await;
+    }
+
+    async fn press(&self, button: &str) {
+        let element = self
+            .find(&format!(
+                "//button[not(@disabled)][normalize-space(.)=\"{button}\" or starts-with(@aria-label, \"{button}\")]"
+            ))
+            .await;
+        self.in_session(&format!("/element/{element}/click"), json!({}))
+            .await
+            .unwrap();
+    }
+
+    async fn type_into(&self, label: &str, text: &str) {
+        let element = self
+            .find(&format!("//input[@id=//label[contains(., \"{label}\")]/@for]"))
+            .await;
+        self.in_session(&format!("/element/{element}/value"), json!({ "text": text }))
+            .await
+            .unwrap();
+    }
+}
+
+impl Drop for Driver {
+    fn drop(&mut self) {
+        if let Some(group) = self.child.id() {
+            drop(
+                std::process::Command::new("kill")
+                    .args(["-9", "--", &format!("-{group}")])
+                    .status(),
+            );
+        }
+        drop(std::fs::remove_dir_all(&self.folder));
+    }
+}
+
+fn is_our_app(process: &Path, folder: &Path) -> bool {
+    let runs_app = std::fs::read_link(process.join("exe")).is_ok_and(|exe| exe == app());
+    let wanted = format!("STACKPOS_TILL_DATA={}", folder.display());
+    runs_app
+        && std::fs::read(process.join("environ"))
+            .is_ok_and(|environ| environ.split(|byte| *byte == 0).any(|entry| entry == wanted.as_bytes()))
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "drives the built app: pnpm test:till-app"]
+async fn a_sale_made_offline_survives_a_kill_and_reaches_the_server() {
+    let server = Server::start().await;
+    let network = Network::to(&server.url).await;
+    let (_, code) = server.add_till("MAIN").await;
+    let mut driver = Driver::start().await;
+
+    driver.open_app().await;
+    driver.see("Set up this till").await;
+    driver.type_into("Server address", &network.url).await;
+    driver.type_into("Pairing code", &code).await;
+    driver.press("Pair this till").await;
+    driver.see("Test sale").await;
+    driver.see("All sales sent").await;
+
+    network.set(Trouble::Cut).await;
+    driver.press("Add ").await;
+    driver.press("Sell for cash").await;
+    driver.see("1 sale not sent").await;
+    driver.see("Offline").await;
+    assert_eq!(server.count("SELECT count(*) FROM orders").await, 0);
+
+    driver.kill_app().await;
+    driver.open_app().await;
+    driver.see("1 sale not sent").await;
+
+    network.set(Trouble::None).await;
+    driver.press("Sync details").await;
+    driver.press("Sync now").await;
+    driver.see("All sales sent").await;
+    let done = "SELECT count(*) FROM orders WHERE status = 'completed' AND invoice_no IS NOT NULL";
+    assert_eq!(server.count(done).await, 1);
+    assert_eq!(server.count("SELECT count(*) FROM orders").await, 1);
+    assert_eq!(server.count("SELECT count(*) FROM payments").await, 1);
+    driver.close().await;
+}

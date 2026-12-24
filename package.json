@@ -18,6 +18,7 @@
     "openapi": "turbo run build --filter=@stackpos/api-client",
     "types:gen": "turbo run gen --filter=pos-types",
     "check:contracts": "node scripts/check-contract-compat.mjs",
+    "check:release-features": "node scripts/check-release-features.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
     "lint": "oxlint --type-aware",
     "lint:fix": "oxlint --type-aware --fix",
@@ -25,6 +26,9 @@
     "format:check": "prettier --check . && cargo fmt --all --check",
     "check:rust": "cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
     "test:till": "turbo run build --filter=api && cargo test -p pos-desktop --test real_api -- --ignored",
+    "test:till-size": "turbo run build --filter=api && cargo test --release -p pos-desktop --test size -- --ignored --nocapture",
+    "build:till-app-test": "VITE_TEST_SALE_PANEL=1 pnpm --filter pos-desktop tauri build --debug --no-bundle --features test-keychain && mkdir -p target/till-app-test && cp target/debug/pos-desktop target/till-app-test/",
+    "test:till-app": "turbo run build --filter=api --filter='pos-desktop^...' && pnpm build:till-app-test && cargo test -p pos-desktop --test app_run -- --ignored",
     "check:worker-no-db": "node scripts/check-worker-no-db.mjs",
     "prepare": "lefthook install",
     "check:boundaries": "node scripts/check-boundaries.mjs"

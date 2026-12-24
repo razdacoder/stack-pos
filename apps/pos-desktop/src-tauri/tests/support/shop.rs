@@ -42,7 +42,8 @@ pub struct Machine {
 impl Machine {
     pub fn new() -> Machine {
         let mut machine = Machine {
-            folder: std::env::temp_dir().join(format!("stackpos-real-{}", uuid::Uuid::now_v7())),
+            // On the disk, as a till's data is: `/tmp` is often memory, where a save costs nothing.
+            folder: PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("till-{}", uuid::Uuid::now_v7())),
             keychain: Arc::default(),
             signals: Arc::default(),
             app: None,
@@ -159,6 +160,13 @@ impl Machine {
     /// Sells one item for cash.
     pub async fn sell(&self) -> OrderId {
         self.commit(cash_sale).await.unwrap()
+    }
+
+    /// Cash sales of one item, ready to save.
+    pub async fn sales(&self, count: usize) -> Vec<CommitOrderArgs> {
+        let (item, staff) = self.counter().await;
+        let branch = self.status().await.till.unwrap().branch_id.to_string();
+        (0..count).map(|_| cash_sale(&branch, &item, &staff)).collect()
     }
 
     /// Saves an order that stays open.

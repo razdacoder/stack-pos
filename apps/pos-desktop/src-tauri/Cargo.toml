@@ -36,10 +36,10 @@ tracing-appender = "0.2"
 tracing-subscriber.workspace = true
 uuid = { version = "1", features = ["v7"] }
 
-# Windows and macOS have no system OpenSSL for SQLCipher to link.
 [dev-dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["json"] }
 tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "time"] }
 
+# Windows and macOS have no system OpenSSL for SQLCipher to link.
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 rusqlite = { version = "0.43", features = ["bundled-sqlcipher-vendored-openssl"] }

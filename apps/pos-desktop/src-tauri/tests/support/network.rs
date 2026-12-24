@@ -16,6 +16,8 @@ pub enum Trouble {
     LoseAnswers,
     /// Something else answers every request, like a hotel login page or a newer server.
     Answer(&'static str),
+    /// Everything arrives, at this many bytes a second.
+    Slow(usize),
     /// Any of the above, or a repeated, late or half answer, picked from this seed.
     Random(u64),
 }
@@ -82,6 +84,7 @@ async fn pass(mut client: TcpStream, upstream: &str, trouble: Trouble) -> std::i
     match trouble {
         Trouble::None | Trouble::Cut => client.write_all(&ask(upstream, &request).await?).await,
         Trouble::LoseAnswers => ask(upstream, &request).await.map(drop),
+        Trouble::Slow(rate) => slowly(client, upstream, &request, rate).await,
         Trouble::Answer(text) => client.write_all(text.as_bytes()).await,
         Trouble::Random(n) => match n % 8 {
             0 => Ok(()),
@@ -132,6 +135,24 @@ async fn read_request(client: &mut TcpStream) -> std::io::Result<Vec<u8>> {
             request.extend_from_slice(&bytes[head_end + 4..]);
             return Ok(request);
         }
+    }
+}
+
+/// Passes the answer on as it comes, never faster than the rate.
+async fn slowly(mut client: TcpStream, upstream: &str, request: &[u8], rate: usize) -> std::io::Result<()> {
+    let mut server = TcpStream::connect(upstream).await?;
+    server.write_all(request).await?;
+    let (started, mut sent) = (tokio::time::Instant::now(), 0);
+    let mut piece = [0; 32 * 1024];
+    loop {
+        let read = server.read(&mut piece).await?;
+        if read == 0 {
+            return Ok(());
+        }
+        client.write_all(&piece[..read]).await?;
+        sent += read;
+        let due = Duration::from_micros(u64::try_from(sent * 1_000_000 / rate).unwrap());
+        tokio::time::sleep_until(started + due).await;
     }
 }
 
