@@ -1,7 +1,7 @@
 # 0006. Pricing and totals engine
 
 **Date**: 2026-12-23
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

@@ -2,7 +2,7 @@
 
 One thin, real thread: set up a business, add a product, pair a till, log in with a PIN, sell it for cash offline, print the receipt, and see the order in the dashboard once synced. Back to [index](index.md).
 
-### 7. Pricing & totals engine · GA · in-progress
+### 7. Pricing & totals engine · done · GA
 Shared pricing code that runs the same on server and desktop: line pricing strategies, discounts, inclusive and exclusive tax, rounding once per line in minor units.
 **Done when:** server and desktop produce identical totals for the same order; unit tests cover every strategy, discount and tax mode and rounding edge; modules can register a new strategy.
 spec [0006](../specs/0006-pricing-totals-engine/index.md) · code in `packages/core/src/pricing`, `packages/core/fixtures/pricing`, `packages/core/src/values/{quantity,basis-points}.ts`, `packages/db/src/schema/sales.ts`, `packages/db/drizzle/20261223210840_pricing_engine`, `crates/pos-types/src/{quantity,basis_points}.rs`
@@ -16,7 +16,7 @@ spec [0006](../specs/0006-pricing-totals-engine/index.md) · code in `packages/c
 - [x] Verify it: `/check verify pricing & totals engine`
 - [x] Test it: `/test pricing & totals engine`
 - [x] Review it (fresh model): `/check review pricing & totals engine`
-- [ ] Document it: `/document pricing & totals engine`
+- [x] Document it: `/document pricing & totals engine`
 
 ### 8. Order workflow engine · needs a decision
 Configurable state machine per business type: states, transitions, guards and the permission each needs. Every status change goes through one path that writes history and emits an event.
