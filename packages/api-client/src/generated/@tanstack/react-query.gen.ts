@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { brandingControllerGetV1, brandingControllerRemoveLogoV1, brandingControllerUpdateV1, brandingControllerUploadLogoV1, healthControllerHealthz, healthControllerReadyz, laundryControllerInfoV1, modulesControllerListV1, modulesControllerUpdateBranchV1, modulesControllerUpdateBusinessV1, type Options, restaurantControllerInfoV1, retailControllerInfoV1, statusControllerStatusV1, systemControllerRequestV1 } from '../sdk.gen.js';
-import type { BrandingControllerGetV1Data, BrandingControllerGetV1Response, BrandingControllerRemoveLogoV1Data, BrandingControllerRemoveLogoV1Response, BrandingControllerUpdateV1Data, BrandingControllerUpdateV1Response, BrandingControllerUploadLogoV1Data, BrandingControllerUploadLogoV1Response, HealthControllerHealthzData, HealthControllerReadyzData, LaundryControllerInfoV1Data, ModulesControllerListV1Data, ModulesControllerListV1Response, ModulesControllerUpdateBranchV1Data, ModulesControllerUpdateBranchV1Response, ModulesControllerUpdateBusinessV1Data, ModulesControllerUpdateBusinessV1Response, RestaurantControllerInfoV1Data, RetailControllerInfoV1Data, StatusControllerStatusV1Data, StatusControllerStatusV1Response, SystemControllerRequestV1Data, SystemControllerRequestV1Response } from '../types.gen.js';
+import { branchesControllerListV1, brandingControllerGetV1, brandingControllerRemoveLogoV1, brandingControllerUpdateV1, brandingControllerUploadLogoV1, healthControllerHealthz, healthControllerReadyz, laundryControllerInfoV1, modulesControllerListV1, modulesControllerUpdateBranchV1, modulesControllerUpdateBusinessV1, type Options, pairingControllerPairV1, parkedControllerRetryV1, restaurantControllerInfoV1, retailControllerInfoV1, statusControllerStatusV1, syncControllerPullV1, syncControllerPushV1, syncControllerTakeOverV1, systemControllerRequestV1, tillsControllerAddV1, tillsControllerAllowRecoveryV1, tillsControllerListV1, tillsControllerNewCodeV1, tillsControllerRevokeV1 } from '../sdk.gen.js';
+import type { BranchesControllerListV1Data, BranchesControllerListV1Response, BrandingControllerGetV1Data, BrandingControllerGetV1Response, BrandingControllerRemoveLogoV1Data, BrandingControllerRemoveLogoV1Response, BrandingControllerUpdateV1Data, BrandingControllerUpdateV1Response, BrandingControllerUploadLogoV1Data, BrandingControllerUploadLogoV1Response, HealthControllerHealthzData, HealthControllerReadyzData, LaundryControllerInfoV1Data, ModulesControllerListV1Data, ModulesControllerListV1Response, ModulesControllerUpdateBranchV1Data, ModulesControllerUpdateBranchV1Response, ModulesControllerUpdateBusinessV1Data, ModulesControllerUpdateBusinessV1Response, PairingControllerPairV1Data, PairingControllerPairV1Response, ParkedControllerRetryV1Data, ParkedControllerRetryV1Response, RestaurantControllerInfoV1Data, RetailControllerInfoV1Data, StatusControllerStatusV1Data, StatusControllerStatusV1Response, SyncControllerPullV1Data, SyncControllerPullV1Response, SyncControllerPushV1Data, SyncControllerPushV1Response, SyncControllerTakeOverV1Data, SyncControllerTakeOverV1Response, SystemControllerRequestV1Data, SystemControllerRequestV1Response, TillsControllerAddV1Data, TillsControllerAddV1Response, TillsControllerAllowRecoveryV1Data, TillsControllerAllowRecoveryV1Response, TillsControllerListV1Data, TillsControllerListV1Response, TillsControllerNewCodeV1Data, TillsControllerNewCodeV1Response, TillsControllerRevokeV1Data, TillsControllerRevokeV1Response } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -188,6 +188,162 @@ export const brandingControllerUploadLogoV1Mutation = (options?: Partial<Options
     const mutationOptions: UseMutationOptions<BrandingControllerUploadLogoV1Response, DefaultError, Options<BrandingControllerUploadLogoV1Data>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await brandingControllerUploadLogoV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const branchesControllerListV1QueryKey = (options?: Options<BranchesControllerListV1Data>) => createQueryKey('branchesControllerListV1', options);
+
+export const branchesControllerListV1Options = (options?: Options<BranchesControllerListV1Data>) => queryOptions<BranchesControllerListV1Response, DefaultError, BranchesControllerListV1Response, ReturnType<typeof branchesControllerListV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await branchesControllerListV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: branchesControllerListV1QueryKey(options)
+});
+
+export const tillsControllerListV1QueryKey = (options?: Options<TillsControllerListV1Data>) => createQueryKey('tillsControllerListV1', options);
+
+export const tillsControllerListV1Options = (options?: Options<TillsControllerListV1Data>) => queryOptions<TillsControllerListV1Response, DefaultError, TillsControllerListV1Response, ReturnType<typeof tillsControllerListV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await tillsControllerListV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: tillsControllerListV1QueryKey(options)
+});
+
+export const tillsControllerAddV1Mutation = (options?: Partial<Options<TillsControllerAddV1Data>>): UseMutationOptions<TillsControllerAddV1Response, DefaultError, Options<TillsControllerAddV1Data>> => {
+    const mutationOptions: UseMutationOptions<TillsControllerAddV1Response, DefaultError, Options<TillsControllerAddV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await tillsControllerAddV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const tillsControllerNewCodeV1Mutation = (options?: Partial<Options<TillsControllerNewCodeV1Data>>): UseMutationOptions<TillsControllerNewCodeV1Response, DefaultError, Options<TillsControllerNewCodeV1Data>> => {
+    const mutationOptions: UseMutationOptions<TillsControllerNewCodeV1Response, DefaultError, Options<TillsControllerNewCodeV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await tillsControllerNewCodeV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const tillsControllerRevokeV1Mutation = (options?: Partial<Options<TillsControllerRevokeV1Data>>): UseMutationOptions<TillsControllerRevokeV1Response, DefaultError, Options<TillsControllerRevokeV1Data>> => {
+    const mutationOptions: UseMutationOptions<TillsControllerRevokeV1Response, DefaultError, Options<TillsControllerRevokeV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await tillsControllerRevokeV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const tillsControllerAllowRecoveryV1Mutation = (options?: Partial<Options<TillsControllerAllowRecoveryV1Data>>): UseMutationOptions<TillsControllerAllowRecoveryV1Response, DefaultError, Options<TillsControllerAllowRecoveryV1Data>> => {
+    const mutationOptions: UseMutationOptions<TillsControllerAllowRecoveryV1Response, DefaultError, Options<TillsControllerAllowRecoveryV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await tillsControllerAllowRecoveryV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const pairingControllerPairV1Mutation = (options?: Partial<Options<PairingControllerPairV1Data>>): UseMutationOptions<PairingControllerPairV1Response, DefaultError, Options<PairingControllerPairV1Data>> => {
+    const mutationOptions: UseMutationOptions<PairingControllerPairV1Response, DefaultError, Options<PairingControllerPairV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await pairingControllerPairV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const syncControllerPushV1Mutation = (options?: Partial<Options<SyncControllerPushV1Data>>): UseMutationOptions<SyncControllerPushV1Response, DefaultError, Options<SyncControllerPushV1Data>> => {
+    const mutationOptions: UseMutationOptions<SyncControllerPushV1Response, DefaultError, Options<SyncControllerPushV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await syncControllerPushV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const syncControllerPullV1Mutation = (options?: Partial<Options<SyncControllerPullV1Data>>): UseMutationOptions<SyncControllerPullV1Response, DefaultError, Options<SyncControllerPullV1Data>> => {
+    const mutationOptions: UseMutationOptions<SyncControllerPullV1Response, DefaultError, Options<SyncControllerPullV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await syncControllerPullV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const syncControllerTakeOverV1Mutation = (options?: Partial<Options<SyncControllerTakeOverV1Data>>): UseMutationOptions<SyncControllerTakeOverV1Response, DefaultError, Options<SyncControllerTakeOverV1Data>> => {
+    const mutationOptions: UseMutationOptions<SyncControllerTakeOverV1Response, DefaultError, Options<SyncControllerTakeOverV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await syncControllerTakeOverV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const parkedControllerRetryV1Mutation = (options?: Partial<Options<ParkedControllerRetryV1Data>>): UseMutationOptions<ParkedControllerRetryV1Response, DefaultError, Options<ParkedControllerRetryV1Data>> => {
+    const mutationOptions: UseMutationOptions<ParkedControllerRetryV1Response, DefaultError, Options<ParkedControllerRetryV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await parkedControllerRetryV1({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

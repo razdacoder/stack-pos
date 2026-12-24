@@ -1,6 +1,7 @@
 import type { DynamicModule, LoggerService, Type } from '@nestjs/common';
 import type { EventPoint, HookPayload, HookScope, ModuleDefinition } from '@stackpos/core';
 import type { AppRole } from '../config/env.js';
+import type { SyncApplier } from '../sync/applier.js';
 
 /** A module's Nest feature: controllers under `/api/v1/<key>/...`, services, job handlers. */
 export type FeatureModule = Type | DynamicModule;
@@ -33,6 +34,11 @@ export interface ServerModule {
    */
   readonly feature: (context: { role: AppRole }) => FeatureModule | Promise<FeatureModule>;
   readonly events: readonly EventHandlerRegistration[];
+  /**
+   * Applies this module's own till events (spec 0008), typed `<module>.<name>`. Registered for every known module,
+   * loaded or not, because a till may still send events of a module that was just switched off.
+   */
+  readonly syncAppliers?: readonly SyncApplier[];
 }
 
 /** Declares a module's server half. */

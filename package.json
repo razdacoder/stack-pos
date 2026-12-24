@@ -9,6 +9,7 @@
     "dev": "turbo run dev dev:jobs dev:worker dev:contracts",
     "dev:desktop": "pnpm --filter pos-desktop tauri dev",
     "db:create": "pnpm --filter api db:create",
+    "db:seed:dev": "pnpm --filter api db:seed:dev",
     "db:docker:up": "docker compose -f deploy/compose.dev.yml --env-file .env up -d --wait",
     "db:docker:down": "docker compose -f deploy/compose.dev.yml --env-file .env down",
     "build": "turbo run build",
@@ -23,6 +24,7 @@
     "format": "prettier --write . && cargo fmt --all",
     "format:check": "prettier --check . && cargo fmt --all --check",
     "check:rust": "cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "test:till": "turbo run build --filter=api && cargo test -p pos-desktop --test real_api -- --ignored",
     "check:worker-no-db": "node scripts/check-worker-no-db.mjs",
     "prepare": "lefthook install",
     "check:boundaries": "node scripts/check-boundaries.mjs"

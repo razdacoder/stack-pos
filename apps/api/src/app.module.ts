@@ -1,6 +1,7 @@
 import { Module, StandardSchemaValidationPipe, type DynamicModule } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
+import { BranchesModule } from './branches/branches.module.js';
 import { BrandingModule } from './branding/branding.module.js';
 import { EnvModule } from './config/env.module.js';
 import type { Env } from './config/env.js';
@@ -11,10 +12,12 @@ import type { BootModules } from './module-system/boot.js';
 import { ModuleSystemModule } from './module-system/module-system.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { StatusModule } from './status/status.module.js';
+import { SyncModule } from './sync/sync.module.js';
+import { TillsModule } from './tills/tills.module.js';
 
 /**
  * One Nest image, two roles (spec 0001, Process roles):
- * - `api`: REST under /api/v1, status page.
+ * - `api`: REST under /api/v1, till sync, status page.
  * - `jobs`: job runner and scheduler (features 21+), health endpoints only.
  * Both wire in core plus the modules the boot step loaded (spec 0004).
  */
@@ -40,7 +43,7 @@ export class AppModule {
         ModuleSystemModule.forRoot(boot),
         OrdersModule,
         HealthModule,
-        ...(isApi ? [StatusModule, BrandingModule] : []),
+        ...(isApi ? [StatusModule, BrandingModule, BranchesModule, TillsModule, SyncModule] : []),
       ],
       providers: [
         { provide: APP_FILTER, useClass: ApiErrorFilter },

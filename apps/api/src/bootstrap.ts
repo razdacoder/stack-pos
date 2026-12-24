@@ -4,8 +4,17 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 import type { Env } from './config/env.js';
 
+/** A till sends up to 100 events at once, and one big order can take 4 MiB (spec 0008). */
+const PUSH_BODY_LIMIT = 8 * 1024 * 1024;
+
 /** Prefix, versioning, CORS and multipart uploads, shared by the running server, tests and `openapi:emit`. */
 export async function configureApp(app: NestFastifyApplication, env: Env): Promise<void> {
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onRoute', (route) => {
+      if (route.url.endsWith('/till/sync/push')) route.bodyLimit = PUSH_BODY_LIMIT;
+    });
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   if (env.APP_ROLE === 'api') {

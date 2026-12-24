@@ -7,6 +7,7 @@ import {
   direction,
   hookPoints,
   newId,
+  orderAccess,
   orderStatusEventIdSchema,
   reconcileOrderCreate,
   reconcileOrderMove,
@@ -273,6 +274,12 @@ export class OrderWorkflow {
       });
     }
     return result;
+  }
+
+  /** What may still happen to a stored order besides moving it. Nothing, when no module owns its flow. */
+  async access(tx: Transaction, order: OrderRow): Promise<{ canEdit: boolean; canPay: boolean }> {
+    const flow = this.contextFor(order.branchId).flowFor(order);
+    return flow ? orderAccess(flow, await loadOrderView(tx, order)) : { canEdit: false, canPay: false };
   }
 
   private contextFor(branchId: string): WorkflowContext {
