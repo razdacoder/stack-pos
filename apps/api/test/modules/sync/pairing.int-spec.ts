@@ -142,6 +142,25 @@ describe('tills and pairing', () => {
     expect((await till.sendPull()).statusCode).toBe(400);
   });
 
+  it('keeps what a till says about itself, also when it refuses the request (AC-26)', async () => {
+    const till = await FakeTill.pair(app, shop.branchId, shop.userId);
+    till.unsent = 2;
+    till.protocolVersion += 1;
+    expect((await till.sendPull()).statusCode).toBe(409);
+    expect(await viewOf(till.id)).toMatchObject({ unsentCount: 2 });
+
+    till.protocolVersion -= 1;
+    await post(`${till.id}/revoke`);
+    till.unsent = 3;
+    expect((await till.sendPush(till.sale().events)).statusCode).toBe(403);
+    expect(await viewOf(till.id)).toMatchObject({ state: 'revoked', unsentCount: 3 });
+
+    // Its unsent sales are the new till's to report from here on.
+    const previous = { tillId: till.id, code: till.code, name: 'Front', branchId: till.branchId, token: till.token };
+    await FakeTill.pair(app, shop.branchId, shop.userId, [previous]);
+    expect(await viewOf(till.id)).toMatchObject({ state: 'replaced', unsentCount: 0, oldestUnsentAt: null });
+  });
+
   it('gives a machine that is paired again a new code, and takes its old sales (AC-23)', async () => {
     const old = await FakeTill.pair(app, shop.branchId, shop.userId);
     const open = old.rows([{ unitPrice: 500 }]);

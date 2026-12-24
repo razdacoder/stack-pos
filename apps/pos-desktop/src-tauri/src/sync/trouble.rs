@@ -83,16 +83,20 @@ impl Till {
                 self.signal(signal);
             }
         }
-        self.wipe_when_done().await
+        self.wipe_when_done().await?;
+        Ok(())
     }
 
-    /// Wipes a switched off till that has nothing left to send.
-    pub(super) async fn wipe_when_done(&self) -> Result<(), StoreError> {
+    /// Wipes a switched off till that has nothing left to send. Returns true when it did.
+    pub(super) async fn wipe_when_done(&self) -> Result<bool, StoreError> {
         let done = self
             .with_store(|store| {
                 Ok(store.identity()?.is_some_and(|till| till.revoked) && store.unsent()?.sales == SafeCount::ZERO)
             })
             .await?;
-        if done { self.wipe().await } else { Ok(()) }
+        if done {
+            self.wipe().await?;
+        }
+        Ok(done)
     }
 }

@@ -9,7 +9,6 @@ import {
   type SyncPushRequest,
   type SyncPushResponse,
   type TillEvent,
-  type TillHealth,
   type TillId,
 } from '@stackpos/core';
 import { schema } from '@stackpos/db';
@@ -22,18 +21,6 @@ import { EventSettler, type SettledOutcome } from './event-settler.js';
 import { loadSource } from './source-till.js';
 
 const { business, tills, orders } = schema;
-
-/** The till columns that come from its last health report. */
-export function healthColumns(health: TillHealth, protocolVersion: number) {
-  return {
-    appVersion: health.appVersion,
-    os: health.os,
-    protocolVersion,
-    unsentCount: health.unsentCount,
-    oldestUnsentAt: health.oldestUnsentAt === undefined ? null : new Date(health.oldestUnsentAt),
-    clockDriftMs: health.clockDriftMs ?? null,
-  };
-}
 
 /** The pull epoch: it changes when the server was restored from a backup. */
 export async function currentEpoch(db: Database): Promise<string> {
@@ -52,7 +39,7 @@ export class PushService {
     private readonly settler: EventSettler,
   ) {}
 
-  async push(till: TillRow, { envelope, health, epoch, events }: SyncPushRequest): Promise<SyncPushResponse> {
+  async push(till: TillRow, { envelope, epoch, events }: SyncPushRequest): Promise<SyncPushResponse> {
     const startedAt = Date.now();
     const source = await this.sourceFor(till, envelope.tillId);
     const serverEpoch = await currentEpoch(this.db);
@@ -63,7 +50,7 @@ export class PushService {
     }
     await this.db
       .update(tills)
-      .set({ ...healthColumns(health, envelope.protocolVersion), lastPushAt: sql`now()` })
+      .set({ lastPushAt: sql`now()` })
       .where(eq(tills.id, till.id));
 
     const outcomes = new Map<string, SettledOutcome>();

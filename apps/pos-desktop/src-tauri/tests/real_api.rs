@@ -133,6 +133,9 @@ async fn a_revoked_till_sends_its_last_sales_and_wipes_itself() {
     let staff = machine.till().with_store(|store| store.list_staff()).await.unwrap();
     assert!(staff.staff.is_empty());
     assert_eq!(server.count("SELECT count(*) FROM orders").await, 0);
+    // An owner decides on the final upload by this number.
+    let unsent = format!("SELECT unsent_count FROM tills WHERE id = '{id}'");
+    assert_eq!(server.count(&unsent).await, 1);
 
     server.dashboard(&format!("tills/{id}/recovery"), json!({})).await;
     machine
@@ -140,6 +143,15 @@ async fn a_revoked_till_sends_its_last_sales_and_wipes_itself() {
         .await;
     assert_clean(&server, 1).await;
     assert!(machine.holds_no_data());
+    let mut left = server.count(&unsent).await;
+    for _ in 0..50 {
+        if left == 0 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        left = server.count(&unsent).await;
+    }
+    assert_eq!(left, 0, "the dashboard still waits for sales that arrived");
 }
 
 #[tokio::test(flavor = "multi_thread")]

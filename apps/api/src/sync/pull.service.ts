@@ -20,7 +20,6 @@ import { ApiError } from '../errors/api-error.js';
 import type { TillRow } from '../tills/till-guard.js';
 import { poolOf } from './pool.js';
 import { pullTables } from './pull-tables.js';
-import { healthColumns } from './push.service.js';
 
 /** More would starve everyone else of database connections. */
 export const MAX_PULLS = 5;
@@ -54,10 +53,6 @@ export class PullService {
     this.active += 1;
     let client: pg.PoolClient | undefined;
     try {
-      await this.db
-        .update(schema.tills)
-        .set(healthColumns(request.health, request.envelope.protocolVersion))
-        .where(eq(schema.tills.id, till.id));
       client = await poolOf(this.db).connect();
       await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
       const start = await this.begin(client, request);

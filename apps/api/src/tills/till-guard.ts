@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { tillErrorCodes, type BranchId } from '@stackpos/core';
+import { tillErrorCodes, tillHealthSchema, type BranchId } from '@stackpos/core';
 import { schema } from '@stackpos/db';
 import { eq, sql } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
@@ -38,10 +38,29 @@ export const CurrentTill = createParamDecorator(
 );
 
 const versionOf = z.object({ envelope: z.object({ protocolVersion: z.int() }) });
+const reportOf = z.object({ envelope: z.object({ protocolVersion: z.int32() }), health: tillHealthSchema });
+
+/** The columns a till reports about itself, or none when the body holds no report. */
+function healthColumns(body: unknown) {
+  const report = reportOf.safeParse(body);
+  if (!report.success) return {};
+  const { envelope, health } = report.data;
+  return {
+    appVersion: health.appVersion,
+    os: health.os,
+    protocolVersion: envelope.protocolVersion,
+    unsentCount: health.unsentCount,
+    oldestUnsentAt: health.oldestUnsentAt === undefined ? null : new Date(health.oldestUnsentAt),
+    clockDriftMs: health.clockDriftMs ?? null,
+  };
+}
 
 /**
  * Knows a till by its device token (spec 0008, AC-4). Read from the database on every request, so a revoked till is
  * refused at once. The token is checked first, then the protocol. Sets `request.till` and `request.branchId`.
+ *
+ * It also keeps the till's report about itself, before any refusal: a till that is switched off or needs an update is
+ * the one whose unsent sales the dashboard must not get wrong (AC-26).
  */
 @Injectable()
 export class TillGuard implements CanActivate {
@@ -60,7 +79,7 @@ export class TillGuard implements CanActivate {
         ? []
         : await this.db
             .update(tills)
-            .set({ lastSeenAt: sql`now()` })
+            .set({ ...healthColumns(request.body), lastSeenAt: sql`now()` })
             .where(eq(tills.tokenHash, sha256(token)))
             .returning();
     if (!till)

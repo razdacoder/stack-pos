@@ -3,11 +3,11 @@
 use std::collections::{BTreeSet, VecDeque};
 use std::time::Duration;
 
-use pos_types::Timestamp;
-use pos_types::sync::SyncPushRequest;
+use pos_types::sync::{SyncPullRequest, SyncPushRequest, TillHealth};
+use pos_types::{SafeCount, Timestamp};
 use sync_protocol::{Backoff, CallError, codes};
 
-use super::connect::{SyncError, envelope};
+use super::connect::{Link, SyncError, envelope};
 use super::rest;
 use crate::store::Batch;
 use crate::till::{Signal, Till};
@@ -41,6 +41,26 @@ pub(super) async fn run(till: &Till) {
             // A person asked, so a till with nothing queued is not left thinking it still waits.
             wait = wait.map(|_| Duration::ZERO);
         }
+    }
+}
+
+/// Tells the dashboard that a switched off till has sent everything. Its last push still counted the sales it carried,
+/// and no later request would put that right. The server refuses the pull, but keeps the report that comes with it.
+/// Tried once: the sales are safe already, and the till is wiped.
+async fn say_all_sent(link: Link) {
+    let request = SyncPullRequest {
+        envelope: envelope(link.till.till_id),
+        health: TillHealth {
+            unsent_count: SafeCount::ZERO,
+            oldest_unsent_at: None,
+            ..link.health
+        },
+        cursor: None,
+        epoch: None,
+        refresh_order_ids: Vec::new(),
+    };
+    if let Err(CallError::Unreachable { .. }) = link.client.pull(&link.token, &request).await {
+        tracing::warn!("the server was not told that everything is sent");
     }
 }
 
@@ -100,7 +120,7 @@ impl Till {
                 envelope: envelope(batch.till_id),
                 epoch,
                 events: batch.events.clone(),
-                health: link.health,
+                health: link.health.clone(),
             };
             let sent_at = Timestamp::now();
             match link.client.push(&link.token, &request).await {
@@ -115,8 +135,8 @@ impl Till {
                     self.signal(Signal::SyncStatus);
                     self.signal(Signal::Orders);
                     self.pull_wake.notify_one();
-                    if link.till.revoked {
-                        self.wipe_when_done().await?;
+                    if link.till.revoked && self.wipe_when_done().await? {
+                        say_all_sent(link).await;
                     }
                 }
                 Err(CallError::Refused(refusal)) if matches!(refusal.status, 400 | 413) => {

@@ -98,7 +98,13 @@ export class PairingService {
     if (!old || old.id === next.id) return;
     await tx
       .update(tills)
-      .set({ revokedAt: old.revokedAt ?? sql`now()`, replacedByTillId: next.id })
+      .set({
+        revokedAt: old.revokedAt ?? sql`now()`,
+        replacedByTillId: next.id,
+        // The new till counts this machine's unsent sales from here on, also those made under the old code.
+        unsentCount: 0,
+        oldestUnsentAt: null,
+      })
       .where(eq(tills.id, old.id));
     if (old.branchId === next.branchId) {
       await tx
