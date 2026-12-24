@@ -103,6 +103,16 @@ describe('priceReturnLine (AC-10)', () => {
   });
 });
 
+describe('priceReturnLine: malformed ID or line number', () => {
+  it.each([
+    ['item ID', 'nope', 1],
+    ['line number', itemId(9), 2 ** 60],
+  ])('reports a bad %s as an issue, not a throw', (_what, id, lineNo) => {
+    const result = priceReturnLine(soldLine(), -1000, id as never, lineNo);
+    expect(result).toMatchObject({ ok: false, issues: [{ code: 'input_invalid' }] });
+  });
+});
+
 describe('return and exchange orders (AC-10)', () => {
   it('prices a return order from returned lines only', () => {
     const line = returned(soldLine(), -1000);

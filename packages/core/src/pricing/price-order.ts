@@ -1,5 +1,6 @@
 // priceOrder (spec 0006, *Pricing steps*): validate, resolve strategies, then the shared math in computeOrder,
 // which verifyPricedOrder reuses on stored snapshots.
+import { orderItemIdSchema } from '../values/ids.js';
 import { money } from '../values/money.js';
 import type { ChargeView } from './charges.js';
 import type { PricingContext } from './context.js';
@@ -232,6 +233,12 @@ export function computeOrder(input: CoreInput): PricingResult {
   const used = [...input.items.map((i) => i.lineNo), ...input.returned.map((l) => l.lineNo)];
   const made = input.charges(view, used);
   issues.push(...made.issues);
+  // A charge comes back only through priceReturnLine; the recheck can meet a stored one that did not (AC-10).
+  if (input.kind === 'return') {
+    for (const charge of made.drafts) {
+      issues.push(issue('return_line_not_negative', 'a return order holds returned lines only', charge.lineNo));
+    }
+  }
   const chargeLines = made.drafts.map((charge) => {
     const amount = BigInt(charge.amount);
     const tax = taxRows(amount, charge.taxes);
@@ -345,18 +352,15 @@ function resolveItem(line: ItemLineInput, ctx: PricingContext, issues: PricingIs
   if (!registered || (registered.module !== null && !ctx.isEnabled(registered.module))) {
     issues.push(issue('pricing_strategy_unknown', `no enabled pricing strategy "${line.strategy}"`, lineNo));
   } else {
-    const parsedInput = registered.strategy.input.safeParse(line.strategyInput);
-    if (!parsedInput.success) {
-      issues.push(issue('strategy_input_invalid', `input for "${line.strategy}" is invalid`, lineNo));
-    } else {
-      let output: unknown;
-      try {
-        output = registered.strategy.resolve(parsedInput.data, { settings: ctx.settingsFor(registered.module) });
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : 'unknown error';
-        issues.push(issue('strategy_failed', `strategy "${line.strategy}" failed: ${reason}`, lineNo));
-      }
-      if (output !== undefined) {
+    // Module code, its schema included, may throw; anything it returns, `undefined` included, must parse.
+    try {
+      const parsedInput = registered.strategy.input.safeParse(line.strategyInput);
+      if (!parsedInput.success) {
+        issues.push(issue('strategy_input_invalid', `input for "${line.strategy}" is invalid`, lineNo));
+      } else {
+        const output: unknown = registered.strategy.resolve(parsedInput.data, {
+          settings: ctx.settingsFor(registered.module),
+        });
         const parsedOutput = strategyResultSchema.safeParse(output);
         if (!parsedOutput.success) {
           issues.push(issue('strategy_result_invalid', `strategy "${line.strategy}" returned a bad result`, lineNo));
@@ -366,6 +370,9 @@ function resolveItem(line: ItemLineInput, ctx: PricingContext, issues: PricingIs
           resolved = parsedOutput.data;
         }
       }
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'unknown error';
+      issues.push(issue('strategy_failed', `strategy "${line.strategy}" failed: ${reason}`, lineNo));
     }
   }
 
@@ -408,9 +415,12 @@ export function priceOrder(input: PricingInput, ctx: PricingContext): PricingRes
 
   for (const line of input.lines) {
     if (line.type === 'item') {
-      if (!Number.isInteger(line.lineNo) || line.lineNo < 1) {
+      if (!Number.isSafeInteger(line.lineNo) || line.lineNo < 1) {
         issues.push(issue('input_invalid', 'a line number must be a whole number from 1'));
         continue;
+      }
+      if (!orderItemIdSchema.safeParse(line.itemId).success) {
+        issues.push(issue('input_invalid', 'the item ID is malformed', line.lineNo));
       }
       lineNos.push(line.lineNo);
       const draft = resolveItem(line, ctx, issues);
@@ -428,9 +438,12 @@ export function priceOrder(input: PricingInput, ctx: PricingContext): PricingRes
 
   const chargeRefs = new Map<string, { itemId: string; lineNo: number }>();
   for (const ref of input.chargeLines ?? []) {
-    if (!PRICING_KEY.test(ref.chargeKey) || !Number.isInteger(ref.lineNo) || ref.lineNo < 1) {
+    if (!PRICING_KEY.test(ref.chargeKey) || !Number.isSafeInteger(ref.lineNo) || ref.lineNo < 1) {
       issues.push(issue('input_invalid', `charge line "${ref.chargeKey}" is malformed`));
       continue;
+    }
+    if (!orderItemIdSchema.safeParse(ref.itemId).success) {
+      issues.push(issue('input_invalid', `charge line "${ref.chargeKey}" has a malformed item ID`, ref.lineNo));
     }
     if ((ref.discounts ?? []).length > 0) {
       issues.push(issue('line_discount_on_charge', 'a charge line takes no discount', ref.lineNo));
@@ -460,13 +473,13 @@ export function priceOrder(input: PricingInput, ctx: PricingContext): PricingRes
     let next = Math.max(0, ...used, ...chargeLineNos) + 1;
     const settings = ctx.settingsFor(input.module);
     for (const step of ctx.charges.get(input.module) ?? []) {
-      const options = step.options.safeParse(input.chargeOptions?.[step.key]);
-      if (!options.success) {
-        chargeIssues.push(issue('charge_options_invalid', `options for charge "${step.key}" are invalid`));
-        continue;
-      }
       let output: unknown;
       try {
+        const options = step.options.safeParse(input.chargeOptions?.[step.key]);
+        if (!options.success) {
+          chargeIssues.push(issue('charge_options_invalid', `options for charge "${step.key}" are invalid`));
+          continue;
+        }
         output = step.compute({ ...view, taxRates: ctx.taxRates }, options.data, { settings });
       } catch (error) {
         const reason = error instanceof Error ? error.message : 'unknown error';
@@ -481,6 +494,10 @@ export function priceOrder(input: PricingInput, ctx: PricingContext): PricingRes
       }
       const ref = chargeRefs.get(step.key);
       const placed = ref ?? { itemId: ctx.newItemId(), lineNo: next++ };
+      if (!Number.isSafeInteger(placed.lineNo)) {
+        chargeIssues.push(issue('input_invalid', `no line number is left for charge "${step.key}"`));
+        continue;
+      }
       const taxes = parseTaxes(parsed.data.taxes, placed.lineNo, chargeIssues);
       drafts.push({
         itemId: placed.itemId,

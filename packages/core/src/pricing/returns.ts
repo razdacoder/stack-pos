@@ -1,4 +1,4 @@
-import type { OrderItemId } from '../values/ids.js';
+import { orderItemIdSchema, type OrderItemId } from '../values/ids.js';
 import { issue, type PricingIssue } from './issues.js';
 import { taxRows } from './lines.js';
 import { isSafeAmount, roundHalfAwayFromZero, sizeOf, toSafeNumber } from './rounding.js';
@@ -35,6 +35,9 @@ export function priceReturnLine(
       ok: false,
       issues: [issue('return_quantity_invalid', 'return a negative quantity no larger than the sold quantity', lineNo)],
     };
+  }
+  if (!orderItemIdSchema.safeParse(itemId).success || !Number.isSafeInteger(lineNo)) {
+    return { ok: false, issues: [issue('input_invalid', 'the item ID or line number is malformed')] };
   }
   const numerator = BigInt(rq);
   const denominator = BigInt(original.quantityMilli);

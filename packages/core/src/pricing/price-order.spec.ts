@@ -3,6 +3,7 @@ import { checkModuleRegistry, defineModule } from '../modules/definition.js';
 import { z } from 'zod';
 import { buildPricingContext } from './context.js';
 import { resolveModuleState } from '../modules/state.js';
+import { defineCharge } from './charges.js';
 import { defineStrategy } from './strategies.js';
 import { priceOrder, type PricingResult } from './price-order.js';
 import {
@@ -383,5 +384,61 @@ describe('priceOrder: range (AC-12)', () => {
   it('refuses an amount outside the safe range instead of a wrong number', () => {
     const result = priceOrder(sale([item(1, Number.MAX_SAFE_INTEGER - 1, 5000)]), coreContext());
     expect(codes(result)).toContain('money_out_of_range');
+  });
+});
+
+describe('priceOrder: never throws, never drops a line (AC-8, AC-11)', () => {
+  const boom = (): never => {
+    throw new Error('boom');
+  };
+  const contextWith = (extra: object) => context([{ ...testModule, pricingStrategies: [], charges: [], ...extra }]);
+  const odd = { strategy: 'test.odd', strategyInput: {} };
+
+  it.each([undefined, null])('refuses a strategy that returns %s instead of dropping the line', (nothing) => {
+    const strategy = defineStrategy({ key: 'test.odd', input: z.object({}), resolve: () => nothing as never });
+    const result = priceOrder(
+      sale([item(1, 500, 1000), item(2, 0, 0, odd)]),
+      contextWith({ pricingStrategies: [strategy] }),
+    );
+    expect(result).toMatchObject({ ok: false, issues: [{ code: 'strategy_result_invalid', lineNo: 2 }] });
+  });
+
+  it('reports a strategy whose input schema throws', () => {
+    const strategy = defineStrategy({ key: 'test.odd', input: z.any().transform(boom), resolve: boom });
+    const result = priceOrder(sale([item(1, 0, 0, odd)]), contextWith({ pricingStrategies: [strategy] }));
+    expect(codes(result)).toEqual(['strategy_failed']);
+  });
+
+  it('reports a charge step whose options schema throws', () => {
+    const charge = defineCharge({
+      key: 'test.odd',
+      options: z.any().transform((value: unknown) => (value === undefined ? value : boom())),
+      compute: () => undefined,
+    });
+    const input = sale([item(1, 500, 1000)], { chargeOptions: { 'test.odd': 1 } });
+    expect(codes(priceOrder(input, contextWith({ charges: [charge] })))).toEqual(['charge_invalid']);
+  });
+
+  it('reports a malformed item ID on an item line and on a stored charge line', () => {
+    const bad = 'nope' as never;
+    const result = priceOrder(
+      sale([item(1, 500, 1000, { itemId: bad })], {
+        chargeLines: [{ chargeKey: 'test.service_charge', itemId: bad, lineNo: 2 }],
+      }),
+      context([testModule]),
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      issues: [
+        { code: 'input_invalid', lineNo: 1 },
+        { code: 'input_invalid', lineNo: 2 },
+      ],
+    });
+  });
+
+  it('reports a line number past the safe integer range, given or worked out for a charge', () => {
+    const at = (lineNo: number) => sale([{ ...item(1, 500, 1000), lineNo }]);
+    expect(codes(priceOrder(at(2 ** 60), coreContext()))).toEqual(['input_invalid']);
+    expect(codes(priceOrder(at(Number.MAX_SAFE_INTEGER), context([testModule])))).toEqual(['input_invalid']);
   });
 });

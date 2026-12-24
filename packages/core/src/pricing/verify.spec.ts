@@ -127,6 +127,33 @@ describe('verifyPricedOrder (AC-13)', () => {
   });
 });
 
+describe('verifyPricedOrder: return orders hold returned lines only (AC-10, AC-13)', () => {
+  it('refuses a charge line that was not returned, even when the totals add up', () => {
+    const sold = priced();
+    const original = sold.lines[0]!;
+    const charge = sold.lines.find((l) => l.chargeKey !== undefined)!;
+    const made = priceReturnLine(original, -1000, itemId(50), 1);
+    if (!made.ok) throw new Error('expected a returned line');
+    const result = priceOrder({ kind: 'return', module: 'test', lines: [{ type: 'returned', line: made.line }] }, ctx);
+    if (!result.ok) throw new Error('expected a return order');
+    const { order } = result;
+    const options = { chargeKeys, originals: new Map([[original.itemId as string, original]]) };
+    expect(verifyPricedOrder(order, options)).toEqual({ ok: true });
+
+    const forged = {
+      ...order,
+      lines: [...order.lines, charge],
+      subtotal: order.subtotal + charge.lineSubtotal,
+      taxTotal: order.taxTotal + charge.lineTax,
+      total: order.total + charge.lineTotal,
+    } as PricedOrder;
+    expect(verifyPricedOrder(forged, options)).toEqual({
+      ok: false,
+      differences: [{ path: 'order', expected: 'no pricing issues', actual: 'return_line_not_negative' }],
+    });
+  });
+});
+
 describe('toPricedOrder', () => {
   it('maps stored rows back to the priced order they came from', () => {
     const order = priced();
