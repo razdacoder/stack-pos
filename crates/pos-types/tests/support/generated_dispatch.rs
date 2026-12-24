@@ -29,6 +29,8 @@ pub const CONTRACT_IDS: &[&str] = &[
     "NonNegativeMoney",
     "OrderId",
     "OrderItemId",
+    "OrderStatusEventId",
+    "OrderTransition",
     "PaymentId",
     "PaymentProviderId",
     "PricedDiscount",
@@ -51,6 +53,7 @@ pub const CONTRACT_IDS: &[&str] = &[
     "UserId",
     "VariantId",
     "WorkerHealth",
+    "WorkflowKey",
 ];
 
 /// Parses `json` as the contract `id`, then serializes it back to a JSON value.
@@ -82,6 +85,8 @@ pub fn roundtrip(id: &str, json: &str) -> Result<serde_json::Value, String> {
         "NonNegativeMoney" => rt::<pos_types::NonNegativeMoney>(json),
         "OrderId" => rt::<pos_types::ids::OrderId>(json),
         "OrderItemId" => rt::<pos_types::ids::OrderItemId>(json),
+        "OrderStatusEventId" => rt::<pos_types::ids::OrderStatusEventId>(json),
+        "OrderTransition" => rt::<pos_types::OrderTransition>(json),
         "PaymentId" => rt::<pos_types::ids::PaymentId>(json),
         "PaymentProviderId" => rt::<pos_types::ids::PaymentProviderId>(json),
         "PricedDiscount" => rt::<pos_types::PricedDiscount>(json),
@@ -104,6 +109,7 @@ pub fn roundtrip(id: &str, json: &str) -> Result<serde_json::Value, String> {
         "UserId" => rt::<pos_types::ids::UserId>(json),
         "VariantId" => rt::<pos_types::ids::VariantId>(json),
         "WorkerHealth" => rt::<pos_types::WorkerHealth>(json),
+        "WorkflowKey" => rt::<pos_types::WorkflowKey>(json),
         other => Err(format!("no contract named {other}")),
     }
 }

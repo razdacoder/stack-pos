@@ -1,0 +1,4 @@
+{
+  "states": ["pending", "succeeded", "failed", "voided"],
+  "moves": ["pending>succeeded", "pending>failed", "succeeded>voided"]
+}

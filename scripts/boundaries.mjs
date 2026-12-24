@@ -178,7 +178,7 @@ export function wordHits(file, text, banned) {
 /**
  * Splits hits into failures and allowlisted ones, and reports allowlist entries that matched nothing.
  * `key` picks the kind of entry: `word` entries (`{ path, word }`) for the word scan, `style` entries
- * (`{ path, style }`) for the raw style scan. Entries of the other kind are left alone.
+ * (`{ path, style }`) for the raw style scan, `write` entries (`{ path, write }`, a table) for the order writes. Entries of the other kind are left alone.
  */
 export function applyAllowlist(hits, allow, key = 'word') {
   const entries = allow.map((entry, index) => ({ entry, index })).filter(({ entry }) => key in entry);
@@ -301,6 +301,139 @@ export function importsOf(text, fileName) {
   };
   visit(sourceFile);
   return out;
+}
+
+/** The one file that may write an order's status (spec 0007, AC-10). */
+export const ORDER_WRITER = 'apps/api/src/orders/order-workflow.service.ts';
+/** Columns of `orders` only that file may set, by Drizzle name. */
+export const PROTECTED_ORDER_COLUMNS = [
+  'status',
+  'completedAt',
+  'voidedAt',
+  'voidedByUserId',
+  'invoiceSeries',
+  'invoiceNo',
+  'businessDate',
+];
+const ORDER_TABLES = { orders: 'orders', orderStatusEvents: 'order_status_events' };
+const RAW_ORDER_WRITE =
+  /\b(?:insert\s+into|update(?:\s+only)?|merge\s+into)\s+(?:"?public"?\s*\.\s*)?"?(orders|order_status_events)\b/i;
+
+/** API source the order write scan reads: everything but the writer itself and tests. */
+export function inOrderWriteScan(file) {
+  return /^apps\/api\/src\/.*\.ts$/.test(file) && file !== ORDER_WRITER && !/\.(spec|test)\.ts$/.test(file);
+}
+
+/**
+ * Writes to an order's status outside `OrderWorkflow` (spec 0007, AC-10): any insert into `orders` or
+ * `order_status_events`, an update that sets a protected column or that can't be read from the code, and raw SQL
+ * that writes either table. Follows the names a file gives the tables: `schema.orders`, import aliases,
+ * destructuring and local constants. Names are tracked per file, not per scope.
+ */
+export function orderWriteHits(file, text) {
+  const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  /** Local name to what it stands for: `package`, `schema`, or a table name. */
+  const names = new Map();
+  const memberOf = (owner, key) => {
+    if (owner === 'package' && key === 'schema') return 'schema';
+    return owner === 'package' || owner === 'schema' ? ORDER_TABLES[key] : undefined;
+  };
+  const resolve = (node) => {
+    if (ts.isIdentifier(node)) return names.get(node.text);
+    if (ts.isPropertyAccessExpression(node)) return memberOf(resolve(node.expression), node.name.text);
+    if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
+      return memberOf(resolve(node.expression), node.argumentExpression.text);
+    }
+    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isNonNullExpression(node)) {
+      return resolve(node.expression);
+    }
+    return undefined;
+  };
+
+  const learn = (node) => {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text === '@stackpos/db'
+    ) {
+      const bindings = node.importClause?.namedBindings;
+      if (bindings && ts.isNamespaceImport(bindings)) names.set(bindings.name.text, 'package');
+      if (bindings && ts.isNamedImports(bindings)) {
+        for (const item of bindings.elements) {
+          const meaning = memberOf('package', (item.propertyName ?? item.name).text);
+          if (meaning) names.set(item.name.text, meaning);
+        }
+      }
+    }
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      const source = resolve(node.initializer);
+      if (source && ts.isIdentifier(node.name)) names.set(node.name.text, source);
+      if (source && ts.isObjectBindingPattern(node.name)) {
+        for (const item of node.name.elements) {
+          const meaning = memberOf(source, nameOf(item.propertyName ?? item.name));
+          if (meaning && ts.isIdentifier(item.name)) names.set(item.name.text, meaning);
+        }
+      }
+    }
+    ts.forEachChild(node, learn);
+  };
+  // Until nothing new is learned, so an alias of an alias is followed whatever the order in the file.
+  for (let before = -1; before !== names.size;) {
+    before = names.size;
+    learn(sourceFile);
+  }
+
+  const hits = [];
+  const hit = (node, write, problem) =>
+    hits.push({ file, line: lineOf(sourceFile, node.getStart(sourceFile)), rule: 'order-writer', write, problem });
+
+  const checkUpdate = (call, table) => {
+    if (table !== 'orders') {
+      hit(call, table, `updates ${table}`);
+      return;
+    }
+    const set = call.parent;
+    const args =
+      ts.isPropertyAccessExpression(set) &&
+      set.name.text === 'set' &&
+      ts.isCallExpression(set.parent) &&
+      set.parent.expression === set
+        ? set.parent.arguments
+        : [];
+    const [values] = args;
+    if (!values || !ts.isObjectLiteralExpression(values)) {
+      hit(call, table, 'updates orders with values this check cannot read');
+      return;
+    }
+    for (const property of values.properties) {
+      const key = ts.isSpreadAssignment(property) ? '' : nameOf(property.name);
+      if (key === '') hit(property, table, 'updates orders with values this check cannot read');
+      else if (PROTECTED_ORDER_COLUMNS.includes(key)) hit(property, table, `sets orders.${key}`);
+    }
+  };
+
+  const rawSql = (node, sql) => {
+    const match = RAW_ORDER_WRITE.exec(sql);
+    if (match) hit(node, match[1].toLowerCase(), `writes ${match[1].toLowerCase()} in raw SQL`);
+  };
+
+  const visit = (node) => {
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.arguments[0]) {
+      const table = resolve(node.arguments[0]);
+      if (Object.values(ORDER_TABLES).includes(table)) {
+        if (node.expression.name.text === 'insert') hit(node, table, `inserts into ${table}`);
+        if (node.expression.name.text === 'update') checkUpdate(node, table);
+      }
+    }
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) rawSql(node, node.text);
+    if (ts.isTemplateExpression(node)) {
+      const parts = node.templateSpans.map((span) => (resolve(span.expression) ?? '?') + span.literal.text);
+      rawSql(node, node.head.text + parts.join(''));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return hits;
 }
 
 const moduleOfPackage = (spec) =>

@@ -39,6 +39,11 @@ Returns and exchanges linked to the original order, refunds approved by a manage
 **Done when:** a return references its original order; a refund cannot exceed what was paid; an exchange settles the price difference; refunds show in shift cash.
 - [ ] Design it (spec): `/architect returns, refunds & exchanges`
 
+### 45. Sync conflicts review · needs a decision · from spec 0007
+A dashboard list where a manager sees what tills did offline that broke a rule (price differences, refused or flagged moves, payment mismatches) and marks each one resolved.
+**Done when:** every open conflict shows the order, the till and a plain reason; a manager can resolve one with a note; the dashboard shows how many are waiting.
+- [ ] Design it (spec): `/architect sync conflicts review`
+
 ## Slice 4: Background jobs & reports
 
 ### 21. Job queue & worker · needs a decision

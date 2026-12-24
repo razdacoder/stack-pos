@@ -1,0 +1,4 @@
+{
+  "states": ["open", "sent", "completed", "voided"],
+  "moves": ["open>sent", "open>completed", "sent>completed", "open>voided", "sent>voided"]
+}

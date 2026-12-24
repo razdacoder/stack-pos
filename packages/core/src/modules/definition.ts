@@ -1,28 +1,12 @@
 import type { ChargeStep } from '../pricing/charges.js';
 import { PRICING_KEY, type PricingStrategy } from '../pricing/strategies.js';
+import { checkOrderFlow, type OrderFlow } from '../workflow/order-flow.js';
 import type { GuardRegistration } from './hooks.js';
 import { moduleKeySchema } from './key.js';
+import { corePermissions, type PermissionDef } from './permissions.js';
 import { assertFlatSettings, type SettingsSchema } from './settings.js';
 
-/** A permission a module adds. Keys start with `<module key>.` (checked by `checkModuleRegistry`). */
-export interface PermissionDef {
-  key: string;
-  description: string;
-  /** Role keys that get it in the default role seed (feature 14). */
-  defaultRoles: readonly string[];
-}
-
-/** Core permission keys (spec 0004, plus spec 0005's branding). Owner only by default. */
-export const corePermissions = {
-  modulesManage: 'modules.manage',
-  systemRestart: 'system.restart',
-  brandingManage: 'branding.manage',
-} as const;
-
-/**
- * Everything a vertical contributes that both the till and the server run. Later features add
- * slots here: `workflows` (feature 8).
- */
+/** Everything a vertical contributes that both the till and the server run. */
 export interface ModuleDefinition<S extends SettingsSchema = SettingsSchema> {
   /** Equals `stackpos.key` in the module's package.json (a unit test checks it). */
   readonly key: string;
@@ -38,6 +22,8 @@ export interface ModuleDefinition<S extends SettingsSchema = SettingsSchema> {
   readonly pricingStrategies?: readonly PricingStrategy[];
   /** Order charge steps, keys `<module key>.<name>` (spec 0006). */
   readonly charges?: readonly ChargeStep[];
+  /** The flow this module's orders follow (spec 0007). */
+  readonly workflows?: { readonly order: OrderFlow };
 }
 
 /** Declares a module. Throws on a bad key, nested settings, or settings that do not parse `{}`. */
@@ -58,7 +44,7 @@ export function defineModule<S extends SettingsSchema>(definition: ModuleDefinit
 /**
  * Checks a runtime's full module list: unique keys, valid keys, permission keys inside each
  * module's prefix and unique, guard names unique per module, pricing strategy and charge keys under
- * the module's prefix and unique (spec 0006). A violation is a build bug, so the
+ * the module's prefix and unique (spec 0006), and the order flow's rules (spec 0007). A violation is a build bug, so the
  * caller fails boot (spec 0004, boot step 3). Returns the problems found.
  */
 export function checkModuleRegistry(modules: readonly ModuleDefinition[]): string[] {
@@ -90,6 +76,12 @@ export function checkModuleRegistry(modules: readonly ModuleDefinition[]): strin
         const id = `${slot}:${entry.key}`;
         if (pricingKeys.has(id)) problems.push(`${slot} "${entry.key}" is registered twice`);
         pricingKeys.add(id);
+      }
+    }
+    if (module.workflows) {
+      const allowed = new Set([...Object.values(corePermissions), ...module.permissions.map((p) => p.key)]);
+      for (const problem of checkOrderFlow(module.workflows.order, allowed)) {
+        problems.push(`module ${module.key}: order flow: ${problem}`);
       }
     }
     const guardNames = new Set<string>();

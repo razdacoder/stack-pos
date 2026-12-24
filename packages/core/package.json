@@ -11,6 +11,10 @@
     "./emit": {
       "types": "./dist/contracts/emit.d.ts",
       "default": "./dist/contracts/emit.js"
+    },
+    "./workflow-corpus": {
+      "types": "./dist/workflow/corpus.d.ts",
+      "default": "./dist/workflow/corpus.js"
     }
   },
   "scripts": {

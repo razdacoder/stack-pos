@@ -8,6 +8,7 @@ import type {
   ModifierId,
   OrderId,
   OrderItemId,
+  OrderStatusEventId,
   ProductId,
   ShiftId,
   TaxRateId,
@@ -102,6 +103,8 @@ export const orders = pgTable(
     check('orders_invoice_pair_check', sql`(${t.invoiceSeries} IS NULL) = (${t.invoiceNo} IS NULL)`),
     check('orders_order_seq_check', sql`${t.orderSeq} >= 1`),
     check('orders_pricing_version_check', sql`${t.pricingVersion} >= 1`),
+    // Spec 0007: an order is open, completed or voided, never two of them.
+    check('orders_closed_once_check', sql`${t.completedAt} IS NULL OR ${t.voidedAt} IS NULL`),
     check('orders_return_original_check', sql`${t.kind} <> 'return' OR ${t.originalOrderId} IS NOT NULL`),
     index('orders_branch_id_business_date_idx').on(t.branchId, t.businessDate),
     index('orders_branch_id_occurred_at_idx').on(t.branchId, t.occurredAt),
@@ -186,17 +189,29 @@ export const orderItemTaxes = pgTable(
   ],
 );
 
-/** The status history of an order. Append only. */
+/**
+ * The status history of an order, creation included. Append only, and written only by the API's `OrderWorkflow`
+ * (spec 0007). The ID is made by whoever makes the move, so a repeat is recognised.
+ */
 export const orderStatusEvents = pgTable(
   'order_status_events',
   {
-    ...appendOnlyBase(),
+    ...appendOnlyBase<OrderStatusEventId>(),
     orderId: fk<OrderId>('order_id', () => orders.id).notNull(),
     fromStatus: text('from_status'),
     toStatus: requiredText('to_status'),
     userId: fk<UserId>('user_id', () => users.id),
     tillId: fk<TillId>('till_id', () => tills.id),
+    /** The free text note. It may name a person, so it is never copied to events, conflicts, audit rows or logs. */
     reason: text('reason'),
+    reasonCode: text('reason_code'),
+    /** Set only when the approver's permission was needed. */
+    approvedByUserId: fk<UserId>('approved_by_user_id', () => users.id),
+    /** Rules that were waived, e.g. `balance_due`. */
+    overrides: text('overrides')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     occurredAt: occurredAt(),
   },
   (t) => [
@@ -204,6 +219,7 @@ export const orderStatusEvents = pgTable(
     index('order_status_events_order_id_idx').on(t.orderId),
     index('order_status_events_user_id_idx').on(t.userId),
     index('order_status_events_till_id_idx').on(t.tillId),
+    index('order_status_events_approved_by_user_id_idx').on(t.approvedByUserId),
   ],
 );
 

@@ -2,7 +2,7 @@
 // only in this test (AC-14, AC-15).
 import { Module } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { defineModule, guard, hookPoints, type OrderEventPayload } from '@stackpos/core';
+import { defineModule, guard, hookPoints, money, type OrderEventPayload } from '@stackpos/core';
 import { schema } from '@stackpos/db';
 import { like } from 'drizzle-orm';
 import { inject } from 'vitest';
@@ -159,8 +159,18 @@ describe('module hooks', () => {
     expect(calls).toEqual(['beta.watch:o3', 'alpha.count:o4:3']);
   });
 
+  const guardPayload = (orderId: string, module?: string, branchId?: string) => ({
+    ...payload(orderId, module, branchId),
+    kind: 'sale',
+    status: 'open',
+    total: money(0),
+    paidTotal: money(0),
+    hasPendingPayment: false,
+    activeLineCount: 1,
+  });
+
   it('runs every guard in module key order; a throw blocks as hook_failed (AC-14)', () => {
-    const outcome = app.get(GuardRunner).check(hookPoints.orderBeforeComplete, { ...payload('o5'), kind: 'sale' });
+    const outcome = app.get(GuardRunner).check(hookPoints.orderBeforeComplete, guardPayload('o5'));
     expect(outcome).toEqual({
       ok: false,
       blocks: [
@@ -173,7 +183,7 @@ describe('module hooks', () => {
   it('skips the guards of a module that is off for the branch (AC-5, AC-14)', () => {
     const outcome = app
       .get(GuardRunner)
-      .check(hookPoints.orderBeforeComplete, { ...payload('o6', 'alpha', offShop.branchId), kind: 'sale' });
+      .check(hookPoints.orderBeforeComplete, guardPayload('o6', 'alpha', offShop.branchId));
     expect(outcome).toEqual({ ok: false, blocks: [expect.objectContaining({ module: 'alpha' })] });
     expect(app.get(ModuleStateService).current().isEnabledFor('beta', offShop.branchId)).toBe(false);
   });

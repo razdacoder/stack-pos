@@ -6,8 +6,8 @@ import { BOOT_MODULES } from './tokens.js';
 
 /**
  * Runs the loaded modules' guards on a core guard point with the live state (spec 0004, hooks):
- * the same `runGuards` the till runs, so both reach the same verdict. Feature 8 calls it before it
- * completes or voids an order.
+ * the same `runGuards` the till runs, so both reach the same verdict. The order
+ * guards run inside the workflow engine instead (spec 0007); this is for points outside it.
  */
 @Injectable()
 export class GuardRunner {

@@ -18,7 +18,7 @@ mod timestamp;
 mod value_error;
 
 pub use basis_points::BasisPoints;
-pub use codes::{ErrorCode, JobType};
+pub use codes::{ErrorCode, JobType, WorkflowKey};
 pub use currency::{Currency, CurrencyCode};
 pub use generated::*;
 pub use money::{MAX_SAFE_MINOR, Money, NonNegativeMoney};

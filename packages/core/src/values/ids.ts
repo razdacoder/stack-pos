@@ -77,6 +77,10 @@ export type CustomerId = z.infer<typeof customerIdSchema>;
 export const orderIdSchema = defineId('Order');
 export type OrderId = z.infer<typeof orderIdSchema>;
 
+/** One move of an order (its status history row), made by whoever makes the move. */
+export const orderStatusEventIdSchema = defineId('OrderStatusEvent');
+export type OrderStatusEventId = z.infer<typeof orderStatusEventIdSchema>;
+
 /** One line of an order. */
 export const orderItemIdSchema = defineId('OrderItem');
 export type OrderItemId = z.infer<typeof orderItemIdSchema>;

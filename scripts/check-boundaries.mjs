@@ -1,5 +1,6 @@
 // Spec 0004: the core never imports or names a vertical module, and modules never import each
 // other. Spec 0005: apps and modules style with tokens only, no raw colors or arbitrary values.
+// Spec 0007: only OrderWorkflow writes an order's status.
 // Run with `pnpm check:boundaries`; CI and lefthook run it too.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,7 +11,10 @@ import {
   importFailures,
   importsOf,
   inCoreArea,
+  inOrderWriteScan,
   inStyleScan,
+  ORDER_WRITER,
+  orderWriteHits,
   packageFailures,
   rawStyleHits,
   wordHits,
@@ -69,21 +73,26 @@ for (const hit of styleFailures) {
         : `"${hit.style}" is a Tailwind arbitrary value. Fix: use a token or scale class, or var(--token) inside the brackets.`,
   });
 }
-for (const entry of [...stale, ...staleStyles]) {
+const orderHits = files.filter(inOrderWriteScan).flatMap((file) => orderWriteHits(file, read(file)));
+const { failures: orderFailures, stale: staleWrites } = applyAllowlist(orderHits, allow, 'write');
+for (const hit of orderFailures) {
+  failures.push({ ...hit, message: `${hit.problem}. Fix: go through OrderWorkflow (${ORDER_WRITER}).` });
+}
+for (const entry of [...stale, ...staleStyles, ...staleWrites]) {
   failures.push({
     file: allowFile,
     line: 0,
     rule: 'stale-allowlist',
-    message: `entry ${entry.path} / ${entry.word ?? entry.style} matches nothing; remove it.`,
+    message: `entry ${entry.path} / ${entry.word ?? entry.style ?? entry.write} matches nothing; remove it.`,
   });
 }
 
 if (failures.length > 0) {
   for (const f of failures) console.error(`${f.file}${f.line ? `:${f.line}` : ''} [${f.rule}] ${f.message}`);
-  console.error(`\n${failures.length} boundary problem(s) (specs 0004 and 0005).`);
+  console.error(`\n${failures.length} boundary problem(s) (specs 0004, 0005 and 0007).`);
   process.exit(1);
 }
 console.log(
   `Core boundary holds: ${importScanned.length} files' imports checked, banned words [${banned.join(', ')}], ` +
-    `${styleScanned.length} app and module files free of raw styles.`,
+    `${styleScanned.length} app and module files free of raw styles, one order status writer.`,
 );

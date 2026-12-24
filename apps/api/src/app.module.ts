@@ -9,6 +9,7 @@ import { ApiErrorFilter } from './errors/api-error.filter.js';
 import { HealthModule } from './health/health.module.js';
 import type { BootModules } from './module-system/boot.js';
 import { ModuleSystemModule } from './module-system/module-system.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 import { StatusModule } from './status/status.module.js';
 
 /**
@@ -37,6 +38,7 @@ export class AppModule {
         }),
         DatabaseModule.forRoot(),
         ModuleSystemModule.forRoot(boot),
+        OrdersModule,
         HealthModule,
         ...(isApi ? [StatusModule, BrandingModule] : []),
       ],

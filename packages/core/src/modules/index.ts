@@ -3,6 +3,7 @@
 export * from './key.js';
 export * from './settings.js';
 export * from './hooks.js';
+export * from './permissions.js';
 export * from './definition.js';
 export * from './state.js';
 export * from './hook-points.js';

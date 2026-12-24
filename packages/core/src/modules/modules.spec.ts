@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { money } from '../values/money.js';
 import {
   checkModuleRegistry,
   defineModule,
@@ -190,7 +191,17 @@ describe('runGuards', () => {
     gate: allow,
     definitions: modules,
   });
-  const payload = { orderId: 'o1', branchId: B1, module: 'blocker', kind: 'sale' };
+  const payload = {
+    orderId: 'o1',
+    branchId: B1,
+    module: 'blocker',
+    kind: 'sale',
+    status: 'open',
+    total: money(0),
+    paidTotal: money(0),
+    hasPendingPayment: false,
+    activeLineCount: 1,
+  };
 
   it('returns every block in module key order, a throw as hook_failed', () => {
     const outcome = runGuards(modules, s, hookPoints.orderBeforeComplete, payload);
