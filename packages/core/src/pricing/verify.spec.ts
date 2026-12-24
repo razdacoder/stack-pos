@@ -127,6 +127,105 @@ describe('verifyPricedOrder (AC-13)', () => {
   });
 });
 
+describe('verifyPricedOrder: rows as the database hands them back (AC-13)', () => {
+  it('passes the same order with its lines, tax rows and discounts in any order', () => {
+    const order = priced();
+    const shuffled = {
+      ...order,
+      lines: order.lines.toReversed().map((l) => ({ ...l, taxes: l.taxes.toReversed() })),
+      discounts: order.discounts.toReversed(),
+    };
+    expect(verifyPricedOrder(shuffled, { chargeKeys })).toEqual({ ok: true });
+  });
+
+  it('passes several line discounts stored out of line order', () => {
+    const lines = [1, 2, 3].map((n) => item(n, 1000 * n, 1000, { discounts: [fixed(n)] }));
+    const result = priceOrder(sale(lines), ctx);
+    if (!result.ok) throw new Error('setup');
+    const [a, b, c] = result.order.discounts;
+    const shuffled = { ...result.order, discounts: [b!, c!, a!] };
+    expect(verifyPricedOrder(shuffled, { chargeKeys })).toEqual({ ok: true });
+  });
+
+  it('passes a picked and approved discount, keeping its ID and approver', () => {
+    const approved = { ...percent(1000), discountId: uuid(80) as never, approvedByUserId: uuid(81) as never };
+    const input = sale([item(1, 1000, 1000, { discounts: [approved] })], { orderDiscounts: [approved] });
+    const result = priceOrder(input, ctx);
+    if (!result.ok) throw new Error('setup');
+    expect(result.order.discounts).toMatchObject([
+      { scope: 'line', discountId: uuid(80), approvedByUserId: uuid(81) },
+      { scope: 'order', discountId: uuid(80), approvedByUserId: uuid(81) },
+    ]);
+    expect(verifyPricedOrder(result.order, { chargeKeys })).toEqual({ ok: true });
+  });
+});
+
+describe('verifyPricedOrder: what a tampered order reports (AC-13)', () => {
+  const differences = (order: PricedOrder) => {
+    const result = verifyPricedOrder(order, { chargeKeys });
+    if (result.ok !== false) throw new Error(`expected differences, got ${JSON.stringify(result)}`);
+    return result.differences;
+  };
+
+  it('names a changed text field on a charge line', () => {
+    const order = tamper(priced(), (o) => {
+      (o.lines.find((l) => l.chargeKey) as { unit: string }).unit = 'kg';
+    });
+    expect(differences(order)).toEqual([{ path: 'lines[lineNo=4].unit', expected: 'each', actual: 'kg' }]);
+  });
+
+  it('names a sale line that claims to be a return', () => {
+    const order = tamper(priced(), (o) => {
+      (o.lines[0] as { originalItemId?: string }).originalItemId = uuid(90);
+    });
+    expect(differences(order)).toEqual([{ path: 'lines[lineNo=1].originalItemId', expected: null, actual: uuid(90) }]);
+  });
+
+  it('names a voided flag set on a charge line', () => {
+    const order = tamper(priced(), (o) => {
+      (o.lines.find((l) => l.chargeKey) as { voided: boolean }).voided = true;
+    });
+    expect(differences(order)).toEqual([{ path: 'lines[lineNo=4].voided', expected: false, actual: true }]);
+  });
+
+  it('refuses a negative line that names no original', () => {
+    const order = tamper(priced(), (o) => {
+      (o.lines[2] as { quantityMilli: number }).quantityMilli = -1500;
+    });
+    expect(differences(order)).toEqual([
+      { path: 'order', expected: 'no pricing issues', actual: 'quantity_not_positive' },
+    ]);
+  });
+
+  it('names a discount amount by its place, and a second line discount as an extra row', () => {
+    const changed = tamper(priced(), (o) => {
+      (o.discounts[1] as { amount: number }).amount += 1;
+    });
+    expect(differences(changed)).toEqual([{ path: 'discounts[1].amount', expected: 700, actual: 701 }]);
+
+    const extra = { ...priced(), discounts: [...priced().discounts, priced().discounts[0]!] };
+    expect(differences(extra)).toContainEqual({ path: 'discounts[3]', expected: null, actual: 'present' });
+  });
+
+  it('refuses a return of more than the original line held', () => {
+    const sold = priced().lines[0]!;
+    const back = priceReturnLine(sold, -2000, itemId(60), 1);
+    if (!back.ok) throw new Error('setup');
+    const made = priceOrder({ kind: 'return', module: 'test', lines: [{ type: 'returned', line: back.line }] }, ctx);
+    if (!made.ok) throw new Error('setup');
+    const originals = new Map([[sold.itemId as string, sold]]);
+    const order = tamper(made.order, (o) => {
+      (o.lines[0] as { quantityMilli: number }).quantityMilli = -2001;
+    });
+    expect(verifyPricedOrder(order, { chargeKeys, originals })).toMatchObject({
+      ok: false,
+      differences: expect.arrayContaining([
+        { path: 'lines[lineNo=1]', expected: 'a valid return of its original line', actual: 'return_quantity_invalid' },
+      ]),
+    });
+  });
+});
+
 describe('verifyPricedOrder: return orders hold returned lines only (AC-10, AC-13)', () => {
   it('refuses a charge line that was not returned, even when the totals add up', () => {
     const sold = priced();

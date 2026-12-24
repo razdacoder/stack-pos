@@ -44,5 +44,7 @@ describe('percentOf and range (AC-12)', () => {
   it('refuses a number outside the safe range', () => {
     expect(toSafeNumber(9_007_199_254_740_991n)).toBe(Number.MAX_SAFE_INTEGER);
     expect(() => toSafeNumber(9_007_199_254_740_992n)).toThrow('safe integer');
+    expect(toSafeNumber(-9_007_199_254_740_991n)).toBe(-Number.MAX_SAFE_INTEGER);
+    expect(() => toSafeNumber(-9_007_199_254_740_992n)).toThrow('safe integer');
   });
 });

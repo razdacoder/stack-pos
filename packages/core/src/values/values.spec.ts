@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
+import { basisPoints } from './basis-points.js';
 import { errorCodeSchema, jobTypeSchema } from './codes.js';
 import { currencySchema } from './currency.js';
 import { ValueError } from './errors.js';
@@ -14,9 +15,31 @@ import {
   subtractMoney,
 } from './money.js';
 import { openEnum } from './open-enum.js';
+import { quantityMilli } from './quantity.js';
 import { nowTimestamp, timestampSchema, toTimestamp } from './timestamp.js';
 
 const MAX = Number.MAX_SAFE_INTEGER;
+
+describe('quantityMilli (spec 0006, AC-14)', () => {
+  it.each([1, 1234, -1500, MAX])('accepts %s', (value) => {
+    expect(quantityMilli(value)).toBe(value);
+  });
+
+  it('refuses zero, a fraction and a number past the safe range', () => {
+    expect(() => quantityMilli(0)).toThrow('must not be zero');
+    for (const bad of [1.5, MAX + 1, Number.NaN]) expect(() => quantityMilli(bad)).toThrow('safe integer');
+  });
+});
+
+describe('basisPoints (spec 0006, AC-14)', () => {
+  it.each([0, 750, 10_000])('accepts %s', (value) => {
+    expect(basisPoints(value)).toBe(value);
+  });
+
+  it.each([-1, 10_001, 7.5, Number.NaN])('refuses %s', (value) => {
+    expect(() => basisPoints(value)).toThrow(ValueError);
+  });
+});
 
 describe('Money', () => {
   it('accepts the full safe range and rejects the rest', () => {

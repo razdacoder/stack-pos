@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { priceOrder } from './price-order.js';
 import { priceReturnLine } from './returns.js';
-import { VAT_ADDED, coreContext, fixed, item, itemId, percent, sale, uuid } from './pricing.spec-helpers.js';
+import {
+  CONSUMPTION_ADDED,
+  VAT_ADDED,
+  coreContext,
+  fixed,
+  item,
+  itemId,
+  percent,
+  sale,
+  uuid,
+} from './pricing.spec-helpers.js';
 import type { PricedLine } from './schemas.js';
 
 const cheese = { modifierId: uuid(77) as never, groupName: 'Extras', name: 'Cheese', unitPrice: 333 };
@@ -64,7 +74,30 @@ describe('priceReturnLine (AC-10)', () => {
       lineTax: 68 as never,
       lineTotal: 968 as never,
     };
-    expect(returned(charge, -1000)).toMatchObject({ chargeKey: 'test.service_charge', lineTotal: -968 });
+    expect(returned(charge, -1000)).toMatchObject({
+      chargeKey: 'test.service_charge',
+      chargeName: 'Service charge',
+      lineTotal: -968,
+    });
+  });
+
+  it('lists tax rows by rate ID even when the stored original does not', () => {
+    const taxes = [CONSUMPTION_ADDED, VAT_ADDED].map((t) => ({ ...t, amount: 0 })) as never;
+    const line = returned({ ...soldLine(), taxes }, -1000);
+    expect(line.taxes.map((t) => t.taxRateId)).toEqual([VAT_ADDED.taxRateId, CONSUMPTION_ADDED.taxRateId]);
+  });
+
+  it('refuses a return whose recomputed total leaves the safe range', () => {
+    const huge: PricedLine = {
+      ...soldLine(),
+      modifiers: [],
+      lineSubtotal: Number.MAX_SAFE_INTEGER as never,
+      lineDiscount: 0 as never,
+    };
+    expect(priceReturnLine(huge, -3000, itemId(50), 2)).toMatchObject({
+      ok: false,
+      issues: [{ code: 'money_out_of_range', lineNo: 2 }],
+    });
   });
 
   it.each([0, 1000, -3001, 1.5])('refuses a return quantity of %s', (quantity) => {

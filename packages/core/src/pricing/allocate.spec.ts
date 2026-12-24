@@ -13,6 +13,11 @@ describe('allocate (AC-5)', () => {
     expect(allocate(2n, w(100, 100, 100))).toEqual([1n, 1n, 0n]);
   });
 
+  it('breaks ties by line number, not by the order the lines come in', () => {
+    const weights = [3, 1, 2].map((lineNo) => ({ lineNo, weight: 100n }));
+    expect(allocate(2n, weights)).toEqual([0n, 1n, 1n]);
+  });
+
   it('gives a line of weight 0 nothing', () => {
     expect(allocate(10n, w(0, 5, 5))).toEqual([0n, 5n, 5n]);
     expect(allocate(1n, w(0, 1, 1))).toEqual([0n, 1n, 0n]);

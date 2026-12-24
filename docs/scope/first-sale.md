@@ -14,7 +14,7 @@ spec [0006](../specs/0006-pricing-totals-engine/index.md) · code in `packages/c
   - [x] Module slots: `pricingStrategies` and `charges`, context builder, charge lines (AC-8, AC-9, AC-11)
   - [x] Returns and coverage: `priceReturnLine`, exchange rules, recheck against originals, full test matrix (AC-10, AC-13, AC-16)
 - [x] Verify it: `/check verify pricing & totals engine`
-- [ ] Test it: `/test pricing & totals engine`
+- [x] Test it: `/test pricing & totals engine`
 - [ ] Review it (fresh model): `/check review pricing & totals engine`
 - [ ] Document it: `/document pricing & totals engine`
 
