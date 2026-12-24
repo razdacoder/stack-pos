@@ -43,6 +43,45 @@ describe('illegal moves', () => {
   });
 });
 
+describe('every pair of states (AC-2, AC-5)', () => {
+  const declared = new Set(sampleFlow.moves.map((m) => `${m.from}>${m.to}`));
+  const keys = sampleFlow.states.map((s) => s.key);
+  it.each(keys.flatMap((from) => keys.map((to) => [from, to] as const)))(
+    '%s to %s is legal only when declared',
+    (from, to) => {
+      const decision = decide({ order: order({ status: from }), to });
+      // Nobody is named, so a declared move is always blocked, never allowed and never illegal.
+      expect(decision).toMatchObject({ ok: false, kind: declared.has(`${from}>${to}`) ? 'blocked' : 'illegal' });
+    },
+  );
+
+  it('gives every block a code and a message a person can read', () => {
+    const everything = decide({
+      order: order({ status: 'busy', paid: 5, activeLineCount: 0 }),
+      to: 'done',
+      reasonCode: 'bored',
+    });
+    expect(everything).toMatchObject({
+      kind: 'blocked',
+      blocks: [
+        { code: 'permission_missing', permission: 'orders.process' },
+        { code: 'reason_unknown' },
+        { code: 'order_empty' },
+        { code: 'balance_due' },
+        { code: 'needs_customer', module: 'sample', guard: 'customer' },
+      ],
+    });
+    for (const block of everything.ok ? [] : everything.blocks) expect(block.message).toMatch(/^.+\.$/);
+  });
+
+  it('gives the same answer twice and leaves the request as it was', () => {
+    const request = { order: order(), to: 'voided', actor: manager, reasonCode: 'mistake', overrides: ['balance_due'] };
+    const before = structuredClone(request);
+    expect(decide(request)).toEqual(decide(request));
+    expect(request).toEqual(before);
+  });
+});
+
 describe('permissions', () => {
   it('lets the actor move, and does not record an approver who was not needed', () => {
     expect(decide({ order: order(), to: 'busy', actor: cashier, approver: manager })).toEqual({
@@ -85,6 +124,30 @@ describe('completion', () => {
     expect(approved).toMatchObject({ ok: true, move: { overrides: ['balance_due'], approvedByUserId: MANAGER_ID } });
   });
 
+  it('lets one approver cover both the move and the balance', () => {
+    const nobody = { ...cashier, permissions: new Set<string>() };
+    const request = { order: at({}), to: 'done', actor: nobody, approver: manager, overrides: ['balance_due'] };
+    expect(decide(request)).toMatchObject({
+      ok: true,
+      move: { overrides: ['balance_due'], approvedByUserId: MANAGER_ID },
+    });
+  });
+
+  it('records no waiver when the order turned out to be paid', () => {
+    const request = { order: at({ paid: 1000 }), to: 'done', actor: cashier, approver: manager };
+    expect(decide({ ...request, overrides: ['balance_due'] })).toEqual({
+      ok: true,
+      move: { from: 'checked', to: 'done', phase: 'completed', overrides: [] },
+    });
+  });
+
+  it('cannot be waived on a move that declares no override', () => {
+    const request = { order: order({ status: 'busy', paid: 999 }), to: 'done', actor: manager };
+    const decision = decide({ ...request, overrides: ['balance_due'] });
+    expect(decision).toMatchObject({ blocks: [{ code: 'balance_due' }, { code: 'needs_customer' }] });
+    expect(decision.ok || decision.blocks[0]).not.toHaveProperty('permission');
+  });
+
   it('never waives money owed to the customer', () => {
     expect(
       codes({ order: at({ paid: 1001 }), to: 'done', actor: manager, overrides: ['balance_due', 'refund_due'] }),
@@ -111,6 +174,7 @@ describe('voids and reasons', () => {
     expect(codes(base)).toEqual(['reason_required']);
     expect(codes({ ...base, reasonCode: 'bored' })).toEqual(['reason_unknown']);
     expect(codes({ ...base, reasonCode: 'other' })).toEqual(['reason_note_required']);
+    expect(codes({ ...base, reasonCode: 'other', reason: '   ' })).toEqual(['reason_note_required']);
     expect(codes({ ...base, reasonCode: 'other', reason: 'Till fell over' })).toEqual([]);
   });
 
@@ -187,7 +251,9 @@ describe('automaticMove (AC-6)', () => {
 
   it('is not due while a balance remains, when no money was taken, or where the flow has none', () => {
     expect(automaticMove(context, order({ status: 'busy', paid: 999 }))).toBeUndefined();
+    expect(automaticMove(context, order({ status: 'busy', paid: 1001 }))).toBeUndefined();
     expect(automaticMove(context, order({ status: 'busy', total: 0 }))).toBeUndefined();
+    expect(automaticMove(context, order({ module: 'other', paid: 1000 }))).toBeUndefined();
     expect(automaticMove(context, order({ status: 'checked', paid: 1000 }))).toBeUndefined();
     expect(automaticMove(context, order({ status: 'done', paid: 1000 }))).toBeUndefined();
   });
@@ -201,6 +267,20 @@ describe('automaticMove (AC-6)', () => {
     expect(codes({ order: order({ status: 'checked', paid: 1000 }), to: 'done', automatic: true })).toEqual([
       'permission_missing',
     ]);
+  });
+});
+
+describe('a request that only claims to be automatic (AC-3, AC-6)', () => {
+  it('still needs someone with the permission when no money was taken', () => {
+    const free = order({ status: 'busy', total: 0 });
+    expect(codes({ order: free, to: 'done', automatic: true })).toEqual(['permission_missing']);
+    expect(codes({ order: free, to: 'done', automatic: true, actor: cashier })).toEqual([]);
+  });
+
+  it('still needs the order to be paid', () => {
+    expect(codes({ order: order({ status: 'busy', paid: 400 }), to: 'done', automatic: true })).toContain(
+      'balance_due',
+    );
   });
 });
 

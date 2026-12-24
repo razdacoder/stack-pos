@@ -80,6 +80,12 @@ describe('checkOrderFlow', () => {
       }),
       /"aa" is declared twice/,
     ],
+    ['an empty list of reasons', editMove('start', 'busy', { reasons: [] }), /start to busy has an empty list/],
+    [
+      'a bad reason code',
+      editMove('busy', 'start', { reasons: [{ code: 'Not Sure', name: 'Not sure' }] }),
+      /reason code "Not Sure" is not valid/,
+    ],
     [
       'an unknown permission',
       editMove('start', 'busy', { permission: 'other.thing' }),

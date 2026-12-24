@@ -7,8 +7,11 @@ import { ModuleSettingsPage, type ModuleSettingsActions } from '../module-host/M
 
 const NAME = 'Allow skipping the processing step';
 
-function show(settings: JsonSettings) {
-  const update = vi.fn<ModuleSettingsActions['update']>(() => Promise.resolve({ ok: true, data: null }));
+function show(
+  settings: JsonSettings,
+  answer: ModuleSettingsActions['update'] = () => Promise.resolve({ ok: true, data: null }),
+) {
+  const update = vi.fn<ModuleSettingsActions['update']>(answer);
   const actions: ModuleSettingsActions = {
     update,
     restart: () => Promise.resolve({ ok: true, data: null }),
@@ -38,6 +41,36 @@ describe('laundry settings', () => {
     expect(control.checked).toBe(false);
     await act(async () => fireEvent.click(control));
     expect(update).toHaveBeenCalledWith({ key: 'laundry', settings: { allowSkipProcessing: true, later: 'x' } });
+  });
+
+  it('reads a missing setting as off', () => {
+    expect(show({}).control.checked).toBe(false);
+  });
+
+  it('cannot be switched again while a save is running', async () => {
+    let finish = () => {};
+    const { update, control } = show(
+      { allowSkipProcessing: false },
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ ok: true, data: null });
+        }),
+    );
+    await act(async () => fireEvent.click(control));
+    expect(control.disabled || control.getAttribute('aria-disabled') === 'true').toBe(true);
+    await act(async () => fireEvent.click(control));
+    expect(update).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    expect(control.disabled || control.getAttribute('aria-disabled') === 'true').toBe(false);
+  });
+
+  it('says so when the save is refused, and stays off', async () => {
+    const { control } = show({ allowSkipProcessing: false }, () =>
+      Promise.resolve({ ok: false, status: 0, code: 'unreachable', message: 'The API did not answer' }),
+    );
+    await act(async () => fireEvent.click(control));
+    expect(screen.getByRole('alert').textContent).not.toBe('');
+    expect(control.checked).toBe(false);
   });
 
   it('switches it back off', async () => {

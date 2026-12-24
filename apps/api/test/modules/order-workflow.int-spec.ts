@@ -336,6 +336,77 @@ describe('OrderWorkflow', () => {
     });
   });
 
+  describe('money and lines the engine counts (AC-4, AC-6)', () => {
+    it('ignores payments that are pending, failed or voided', async () => {
+      const id = await given('retail');
+      expect(await pay(id, 1000, { status: 'pending' })).toBeUndefined();
+      expect(await pay(id, 1000, { status: 'failed' })).toBeUndefined();
+      expect(await pay(id, 1000, { status: 'voided' })).toBeUndefined();
+      expect(await apply(move(id, 'open', 'completed'))).toMatchObject({ blocks: [{ code: 'balance_due' }] });
+      expect((await read(id)).status).toBe('open');
+    });
+
+    it('refuses to complete an order whose only line was voided', async () => {
+      const id = await given('retail', undefined, 0);
+      await t.db
+        .update(schema.orderItems)
+        .set({ voidedAt: new Date(T0) })
+        .where(eq(schema.orderItems.orderId, id));
+      expect(await apply(move(id, 'open', 'completed'))).toMatchObject({
+        outcome: 'refused',
+        blocks: [{ code: 'order_empty' }],
+      });
+    });
+
+    it('does not complete an overpaid sale until the extra is given back', async () => {
+      const id = await given('retail');
+      expect(await pay(id, 1200)).toBeUndefined();
+      expect(await apply(move(id, 'open', 'completed'))).toMatchObject({ blocks: [{ code: 'refund_due' }] });
+      expect(await pay(id, -200, { occurredAt: new Date(at(6)) })).toMatchObject({ outcome: 'applied' });
+      expect((await read(id)).completedAt).toEqual(new Date(at(6)));
+    });
+
+    it('reports a payment on an order the server does not have, and writes nothing', async () => {
+      const missing = newId(orderIdSchema);
+      const result = { outcome: 'refused', blocks: [{ code: 'order_missing' }] };
+      expect(await run((flow, tx, events) => flow.afterPayment(tx, events, missing))).toMatchObject(result);
+      expect(await run((flow, tx, events) => flow.finishSyncedOrder(tx, events, missing, sync()))).toMatchObject(
+        result,
+      );
+      expect(await conflicts(missing)).toEqual([]);
+    });
+  });
+
+  describe('invoice numbers and the currency lock (AC-12)', () => {
+    it('a completion that rolls back gives its number to the next one', async () => {
+      const branch = await seedShop(t.db);
+      const [lost, kept] = [
+        await given('retail', undefined, 1000, branch),
+        await given('retail', undefined, 1000, branch),
+      ];
+      await expect(
+        run(async (flow, tx, events) => {
+          await tx.insert(schema.payments).values(payment(lost, 1000));
+          expect(await flow.afterPayment(tx, events, lost)).toMatchObject({ outcome: 'applied' });
+          throw new Error('caller failed');
+        }),
+      ).rejects.toThrow('caller failed');
+      expect(await read(lost)).toMatchObject({ status: 'open', invoiceNo: null, paidTotal: 0 });
+      expect(fired).toEqual([]);
+      await pay(kept, 1000);
+      expect((await read(kept)).invoiceNo).toBe(1);
+    });
+
+    it('keeps the moment the currency was first locked', async () => {
+      await pay(await given('retail'), 1000);
+      const [first] = await t.db.select().from(schema.business);
+      await pay(await given('retail'), 1000);
+      const [second] = await t.db.select().from(schema.business);
+      expect(first?.currencyLockedAt).toBeInstanceOf(Date);
+      expect(second?.currencyLockedAt).toEqual(first?.currencyLockedAt);
+    });
+  });
+
   describe('live moves', () => {
     it('refuse and write nothing when a rule or the flow says no', async () => {
       const id = await given('retail');
@@ -414,6 +485,30 @@ describe('OrderWorkflow', () => {
       });
     });
 
+    it('take the till from the caller, and store none when there is none', async () => {
+      const id = await given('laundry');
+      await apply(move(id, 'received', 'processing', { tillId: newId(orderIdSchema) }), { kind: 'live' });
+      expect((await history(id)).at(-1)).toMatchObject({ toStatus: 'processing', tillId: null });
+    });
+
+    it('can be tried again with the same ID after a refusal', async () => {
+      const id = await given('retail');
+      const complete = move(id, 'open', 'completed');
+      expect(await apply(complete)).toMatchObject({ outcome: 'refused' });
+      await t.db.insert(schema.payments).values(payment(id, 1000));
+      expect(await apply(complete)).toMatchObject({ outcome: 'applied', status: 'completed' });
+      expect((await history(id)).at(-1)?.id).toBe(complete.id);
+    });
+
+    it('refuse to create an order from a transition that is not its creation', async () => {
+      const row = newOrder('retail');
+      const create = (transition: OrderTransition) =>
+        run((flow, tx, events) => flow.create(tx, events, row, transition, live()));
+      await expect(create(move(row.id, 'open', 'completed'))).rejects.toThrow('no `from`');
+      await expect(create(move(newId(orderIdSchema), undefined, 'open'))).rejects.toThrow('names the new order');
+      expect(await read(row.id)).toBeUndefined();
+    });
+
     it('give an archived person no permissions', async () => {
       const gone = await staff('gone', ['orders.process']);
       await t.db.update(schema.users).set({ archivedAt: new Date() }).where(eq(schema.users.id, gone));
@@ -421,6 +516,44 @@ describe('OrderWorkflow', () => {
       expect(await apply(move(id, 'received', 'processing', { userId: gone }))).toMatchObject({
         blocks: [{ code: 'permission_missing' }],
       });
+    });
+  });
+
+  describe('who may do what (AC-3)', () => {
+    const start = (orderId: OrderId, userId: UserId | undefined) =>
+      apply(move(orderId, 'received', 'processing', { userId }));
+    const missing = { outcome: 'refused', blocks: [{ code: 'permission_missing', permission: 'orders.process' }] };
+
+    it('follows a role as it is now', async () => {
+      const id = await given('laundry');
+      const person = await staff('changing', []);
+      expect(await start(id, person)).toMatchObject(missing);
+      await t.db
+        .update(schema.roles)
+        .set({ permissions: ['orders.process'] })
+        .where(eq(schema.roles.key, 'changing'));
+      expect(await start(id, person)).toMatchObject({ outcome: 'applied' });
+    });
+
+    it('gives nothing to an archived role, an unknown person, or nobody', async () => {
+      const id = await given('laundry');
+      const person = await staff('closed_role', ['orders.process']);
+      await t.db.update(schema.roles).set({ archivedAt: new Date() }).where(eq(schema.roles.key, 'closed_role'));
+      expect(await start(id, person)).toMatchObject(missing);
+      expect(await start(id, newId(userIdSchema))).toMatchObject(missing);
+      expect(await start(id, undefined)).toMatchObject(missing);
+      expect((await read(id)).status).toBe('received');
+    });
+
+    it('does not accept the approval of an archived manager', async () => {
+      const gone = await staff('gone_manager', ['orders.void']);
+      await t.db.update(schema.users).set({ archivedAt: new Date() }).where(eq(schema.users.id, gone));
+      const id = await given('retail');
+      expect(await apply(move(id, 'open', 'voided', { reasonCode: 'mistake', approvedByUserId: gone }))).toMatchObject({
+        outcome: 'refused',
+        blocks: [{ code: 'permission_missing', permission: 'orders.void' }],
+      });
+      expect(await audits(id)).toEqual([]);
     });
   });
 
@@ -493,6 +626,24 @@ describe('OrderWorkflow', () => {
       await app.get(ModuleStateService).reload();
       expect(await skip()).toBe('applied');
     });
+  });
+
+  it('the skip setting saved over HTTP reaches the next move, and a branch value wins (AC-8)', async () => {
+    const put = async (url: string, allowSkipProcessing: boolean) => {
+      const payload = { enabled: true, settings: { allowSkipProcessing } };
+      const res = await app.inject({ method: 'PUT', url: `/api/v1/modules/laundry${url}`, payload });
+      expect(res.statusCode).toBe(200);
+    };
+    const [here, there] = [await seedShop(t.db), await seedShop(t.db)];
+    const skip = async (where: Shop) =>
+      (await apply(move(await given('laundry', undefined, 1000, where), 'received', 'ready'))).outcome;
+    expect(await skip(here)).toBe('refused');
+    await put('', true);
+    await put(`/branches/${there.branchId}`, false);
+    expect(await skip(here)).toBe('applied');
+    expect(await skip(there)).toBe('refused');
+    await put('', false);
+    expect(await skip(here)).toBe('refused');
   });
 
   describe('voids (AC-3, AC-5, AC-21)', () => {
@@ -684,6 +835,46 @@ describe('OrderWorkflow', () => {
         { reason: 'transition_refused', details: { serverStatus: 'voided' } },
       ]);
       expect((await read(id)).completedAt).toBeNull();
+    });
+
+    it('are refused when the server completed the order the till voided, and keep the sale', async () => {
+      const id = await given('retail');
+      await pay(id, 1000);
+      const cancel = move(id, 'open', 'voided', { userId: manager, reasonCode: 'mistake', reason: 'Ada left' });
+      expect(await apply(cancel, sync())).toMatchObject({
+        outcome: 'refused',
+        status: 'completed',
+        blocks: [{ code: 'order_closed' }],
+      });
+      expect(await read(id)).toMatchObject({ status: 'completed', voidedAt: null });
+      const rows = await conflicts(id);
+      expect(rows).toMatchObject([{ reason: 'transition_refused' }]);
+      expect(JSON.stringify(rows)).not.toContain('Ada');
+      expect(await audits(id)).toEqual([]);
+    });
+
+    it('of a void that broke a rule are applied, flagged and audited', async () => {
+      const id = await given('retail');
+      await pay(id, 400);
+      fired.length = 0;
+      expect(await apply(move(id, 'open', 'voided', { reasonCode: 'mistake' }), sync())).toMatchObject({
+        outcome: 'applied',
+        status: 'voided',
+        flagged: [{ code: 'permission_missing' }, { code: 'payments_outstanding' }],
+      });
+      expect(await read(id)).toMatchObject({ voidedByUserId: cashier, invoiceNo: null });
+      expect(await audits(id)).toMatchObject([{ action: 'order.void', changes: { approvedByUserId: null } }]);
+      expect(await conflicts(id)).toMatchObject([{ reason: 'transition_rule_broken' }]);
+      expect(fired.map((f) => f.point)).toEqual(['order.statusChanged', 'order.voided']);
+    });
+
+    it('two pushes of one move at the same time store it once', async () => {
+      const id = await given('laundry');
+      const transition = move(id, 'received', 'processing');
+      const results = await Promise.all([1, 2].map(() => apply(transition, sync())));
+      expect(results.map((r) => r.outcome).toSorted()).toEqual(['applied', 'duplicate']);
+      expect(await history(id)).toHaveLength(2);
+      expect(await conflicts(id)).toEqual([]);
     });
 
     it('write one conflict for an order the server does not have', async () => {

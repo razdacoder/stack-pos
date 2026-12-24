@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { migrationsFolder } from '@stackpos/db';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
@@ -84,13 +85,30 @@ export async function serverMajorVersion(url: string): Promise<number> {
   });
 }
 
+/**
+ * Drops one test database. `FORCE` may not end autovacuum, which belongs to the superuser, so a drop that meets it
+ * fails with 42501. Autovacuum leaves these small databases within moments: wait and try again, for up to 5 seconds.
+ */
+async function dropDatabase(client: Pick<pg.Client, 'query'>, name: string): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await client.query(`DROP DATABASE IF EXISTS ${quoteIdent(name)} WITH (FORCE)`);
+      return;
+    } catch (error) {
+      const busy = error instanceof pg.DatabaseError && error.code === '42501';
+      if (!busy || attempt === 50) throw error;
+      await wait(100);
+    }
+  }
+}
+
 async function dropDatabases(client: pg.Client, likePattern: string): Promise<string[]> {
   const { rows } = await client.query<{ datname: string }>(
     `SELECT datname FROM pg_database WHERE datname LIKE $1 ESCAPE '\\' AND datname <> $2`,
     [likePattern, TEMPLATE_DB],
   );
   for (const { datname } of rows) {
-    await client.query(`DROP DATABASE IF EXISTS ${quoteIdent(datname)} WITH (FORCE)`);
+    await dropDatabase(client, datname);
   }
   return rows.map((row) => row.datname);
 }
@@ -117,7 +135,7 @@ export async function ensureTemplate(url: string, hash: string = migrationsHash(
   if (current?.comment === `migrations:${hash}`) return false;
 
   await withClient(url, async (client) => {
-    await client.query(`DROP DATABASE IF EXISTS ${quoteIdent(TEMPLATE_DB)} WITH (FORCE)`);
+    await dropDatabase(client, TEMPLATE_DB);
     await client.query(`CREATE DATABASE ${quoteIdent(TEMPLATE_DB)} TEMPLATE template0 ${CREATE_OPTIONS}`);
   });
 
@@ -191,7 +209,7 @@ export async function freshMigratedDatabase(provided: ProvidedTestDatabase, suff
 export async function freshEmptyDatabase(provided: ProvidedTestDatabase, suffix: string): Promise<string> {
   const name = workerDatabaseName(provided.runId, suffix);
   await withClient(provided.maintenanceUrl, async (client) => {
-    await client.query(`DROP DATABASE IF EXISTS ${quoteIdent(name)} WITH (FORCE)`);
+    await dropDatabase(client, name);
     await client.query(`CREATE DATABASE ${quoteIdent(name)} TEMPLATE template0 ${CREATE_OPTIONS}`);
   });
   return urlFor(provided.maintenanceUrl, name);
