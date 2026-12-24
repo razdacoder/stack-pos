@@ -1,0 +1,1839 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "32c6e6f1-18cc-4089-80bc-64f74d6c8290",
+  "prevIds": [
+    "57b0cb23-b4ed-4026-85d5-5dd2665bd7a2"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "till_pairing_codes"
+      ],
+      "writes": [
+        "s|tbl|public.till_pairing_codes",
+        "n|tbl|public.till_pairing_codes",
+        "e|tbl|public.till_pairing_codes",
+        "n|rel|public.till_pairing_codes",
+        "n|type|public.till_pairing_codes",
+        "n|rel|public.till_pairing_codes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sync_parked_events"
+      ],
+      "writes": [
+        "s|tbl|public.sync_parked_events",
+        "n|tbl|public.sync_parked_events",
+        "e|tbl|public.sync_parked_events",
+        "n|rel|public.sync_parked_events",
+        "n|type|public.sync_parked_events",
+        "n|rel|public.sync_parked_events_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "os"
+      ],
+      "writes": [
+        "s|col|public.tills.os",
+        "n|col|public.tills.os",
+        "e|col|public.tills.os"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "app_version"
+      ],
+      "writes": [
+        "s|col|public.tills.app_version",
+        "n|col|public.tills.app_version",
+        "e|col|public.tills.app_version"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "protocol_version"
+      ],
+      "writes": [
+        "s|col|public.tills.protocol_version",
+        "n|col|public.tills.protocol_version",
+        "e|col|public.tills.protocol_version"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "unsent_count"
+      ],
+      "writes": [
+        "s|col|public.tills.unsent_count",
+        "n|col|public.tills.unsent_count",
+        "e|col|public.tills.unsent_count"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "oldest_unsent_at"
+      ],
+      "writes": [
+        "s|col|public.tills.oldest_unsent_at",
+        "n|col|public.tills.oldest_unsent_at",
+        "e|col|public.tills.oldest_unsent_at"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "last_push_at"
+      ],
+      "writes": [
+        "s|col|public.tills.last_push_at",
+        "n|col|public.tills.last_push_at",
+        "e|col|public.tills.last_push_at"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "last_pull_at"
+      ],
+      "writes": [
+        "s|col|public.tills.last_pull_at",
+        "n|col|public.tills.last_pull_at",
+        "e|col|public.tills.last_pull_at"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "clock_drift_ms"
+      ],
+      "writes": [
+        "s|col|public.tills.clock_drift_ms",
+        "n|col|public.tills.clock_drift_ms",
+        "e|col|public.tills.clock_drift_ms"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "recovery_until"
+      ],
+      "writes": [
+        "s|col|public.tills.recovery_until",
+        "n|col|public.tills.recovery_until",
+        "e|col|public.tills.recovery_until"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tills",
+        "replaced_by_till_id"
+      ],
+      "writes": [
+        "s|col|public.tills.replaced_by_till_id",
+        "n|col|public.tills.replaced_by_till_id",
+        "e|col|public.tills.replaced_by_till_id"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "order_discounts",
+        "removed_at"
+      ],
+      "writes": [
+        "s|col|public.order_discounts.removed_at",
+        "n|col|public.order_discounts.removed_at",
+        "e|col|public.order_discounts.removed_at"
+      ],
+      "reads": [
+        "n|tbl|public.order_discounts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "order_item_modifiers",
+        "removed_at"
+      ],
+      "writes": [
+        "s|col|public.order_item_modifiers.removed_at",
+        "n|col|public.order_item_modifiers.removed_at",
+        "e|col|public.order_item_modifiers.removed_at"
+      ],
+      "reads": [
+        "n|tbl|public.order_item_modifiers",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "order_item_taxes",
+        "removed_at"
+      ],
+      "writes": [
+        "s|col|public.order_item_taxes.removed_at",
+        "n|col|public.order_item_taxes.removed_at",
+        "e|col|public.order_item_taxes.removed_at"
+      ],
+      "reads": [
+        "n|tbl|public.order_item_taxes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "held_by_till_id"
+      ],
+      "writes": [
+        "s|col|public.orders.held_by_till_id",
+        "n|col|public.orders.held_by_till_id",
+        "e|col|public.orders.held_by_till_id"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "revision"
+      ],
+      "writes": [
+        "s|col|public.orders.revision",
+        "n|col|public.orders.revision",
+        "e|col|public.orders.revision"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "pricing_unverified"
+      ],
+      "writes": [
+        "s|col|public.orders.pricing_unverified",
+        "n|col|public.orders.pricing_unverified",
+        "e|col|public.orders.pricing_unverified"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sync_receipts",
+        "entity_id"
+      ],
+      "writes": [
+        "s|col|public.sync_receipts.entity_id",
+        "n|col|public.sync_receipts.entity_id",
+        "e|col|public.sync_receipts.entity_id"
+      ],
+      "reads": [
+        "n|tbl|public.sync_receipts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "till_pairing_codes",
+        "till_pairing_codes_code_hash_live_key"
+      ],
+      "writes": [
+        "s|idx|public.till_pairing_codes_code_hash_live_key",
+        "n|idx|public.till_pairing_codes_code_hash_live_key",
+        "e|idx|public.till_pairing_codes_code_hash_live_key",
+        "n|rel|public.till_pairing_codes_code_hash_live_key"
+      ],
+      "reads": [
+        "n|tbl|public.till_pairing_codes",
+        "n|sch|public",
+        "n|col|public.till_pairing_codes.code_hash"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "till_pairing_codes",
+        "till_pairing_codes_till_id_live_key"
+      ],
+      "writes": [
+        "s|idx|public.till_pairing_codes_till_id_live_key",
+        "n|idx|public.till_pairing_codes_till_id_live_key",
+        "e|idx|public.till_pairing_codes_till_id_live_key",
+        "n|rel|public.till_pairing_codes_till_id_live_key"
+      ],
+      "reads": [
+        "n|tbl|public.till_pairing_codes",
+        "n|sch|public",
+        "n|col|public.till_pairing_codes.till_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "till_pairing_codes",
+        "till_pairing_codes_till_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.till_pairing_codes_till_id_idx",
+        "n|idx|public.till_pairing_codes_till_id_idx",
+        "e|idx|public.till_pairing_codes_till_id_idx",
+        "n|rel|public.till_pairing_codes_till_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.till_pairing_codes",
+        "n|sch|public",
+        "n|col|public.till_pairing_codes.till_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "till_pairing_codes",
+        "till_pairing_codes_created_by_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.till_pairing_codes_created_by_user_id_idx",
+        "n|idx|public.till_pairing_codes_created_by_user_id_idx",
+        "e|idx|public.till_pairing_codes_created_by_user_id_idx",
+        "n|rel|public.till_pairing_codes_created_by_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.till_pairing_codes",
+        "n|sch|public",
+        "n|col|public.till_pairing_codes.created_by_user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tills",
+        "tills_replaced_by_till_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.tills_replaced_by_till_id_idx",
+        "n|idx|public.tills_replaced_by_till_id_idx",
+        "e|idx|public.tills_replaced_by_till_id_idx",
+        "n|rel|public.tills_replaced_by_till_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public",
+        "n|col|public.tills.replaced_by_till_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "orders",
+        "orders_held_by_till_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.orders_held_by_till_id_idx",
+        "n|idx|public.orders_held_by_till_id_idx",
+        "e|idx|public.orders_held_by_till_id_idx",
+        "n|rel|public.orders_held_by_till_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.held_by_till_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "orders",
+        "orders_pricing_unverified_idx"
+      ],
+      "writes": [
+        "s|idx|public.orders_pricing_unverified_idx",
+        "n|idx|public.orders_pricing_unverified_idx",
+        "e|idx|public.orders_pricing_unverified_idx",
+        "n|rel|public.orders_pricing_unverified_idx"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.pricing_unverified"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sync_parked_events",
+        "sync_parked_events_till_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.sync_parked_events_till_id_idx",
+        "n|idx|public.sync_parked_events_till_id_idx",
+        "e|idx|public.sync_parked_events_till_id_idx",
+        "n|rel|public.sync_parked_events_till_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sync_parked_events",
+        "n|sch|public",
+        "n|col|public.sync_parked_events.till_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sync_parked_events",
+        "sync_parked_events_waits_for_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.sync_parked_events_waits_for_id_idx",
+        "n|idx|public.sync_parked_events_waits_for_id_idx",
+        "e|idx|public.sync_parked_events_waits_for_id_idx",
+        "n|rel|public.sync_parked_events_waits_for_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sync_parked_events",
+        "n|sch|public",
+        "n|col|public.sync_parked_events.waits_for_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sync_parked_events",
+        "sync_parked_events_unresolved_idx"
+      ],
+      "writes": [
+        "s|idx|public.sync_parked_events_unresolved_idx",
+        "n|idx|public.sync_parked_events_unresolved_idx",
+        "e|idx|public.sync_parked_events_unresolved_idx",
+        "n|rel|public.sync_parked_events_unresolved_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sync_parked_events",
+        "n|sch|public",
+        "n|col|public.sync_parked_events.entity_id",
+        "n|col|public.sync_parked_events.till_id",
+        "n|col|public.sync_parked_events.seq"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sync_receipts",
+        "sync_receipts_entity_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.sync_receipts_entity_id_idx",
+        "n|idx|public.sync_receipts_entity_id_idx",
+        "e|idx|public.sync_receipts_entity_id_idx",
+        "n|rel|public.sync_receipts_entity_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sync_receipts",
+        "n|sch|public",
+        "n|col|public.sync_receipts.entity_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "till_pairing_codes"
+      ],
+      "writes": [
+        "s|fk|public.till_pairing_codes.till_pairing_codes_till_id_tills_id_fkey",
+        "n|fk|public.till_pairing_codes.till_pairing_codes_till_id_tills_id_fkey",
+        "e|fk|public.till_pairing_codes.till_pairing_codes_till_id_tills_id_fkey",
+        "n|con|public.till_pairing_codes.till_pairing_codes_till_id_tills_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.till_pairing_codes",
+        "n|sch|public",
+        "n|tbl|public.tills",
+        "n|sch|public",
+        "n|col|public.till_pairing_codes.till_id",
+        "n|col|public.tills.id",
+        "e|uniqueness|public.tills.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "till_pairing_codes"
+      ],
+      "writes": [
+        "s|fk|public.till_pairing_codes.till_pairing_codes_created_by_user_id_users_id_fkey",
+        "n|fk|public.till_pairing_codes.till_pairing_codes_created_by_user_id_users_id_fkey",
+        "e|fk|public.till_pairing_codes.till_pairing_codes_created_by_user_id_users_id_fkey",
+        "n|con|public.till_pairing_codes.till_pairing_codes_created_by_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.till_pairing_codes",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.till_pairing_codes.created_by_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tills"
+      ],
+      "writes": [
+        "s|fk|public.tills.tills_replaced_by_till_id_tills_id_fkey",
+        "n|fk|public.tills.tills_replaced_by_till_id_tills_id_fkey",
+        "e|fk|public.tills.tills_replaced_by_till_id_tills_id_fkey",
+        "n|con|public.tills.tills_replaced_by_till_id_tills_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public",
+        "n|tbl|public.tills",
+        "n|sch|public",
+        "n|col|public.tills.replaced_by_till_id",
+        "n|col|public.tills.id",
+        "e|uniqueness|public.tills.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "orders"
+      ],
+      "writes": [
+        "s|fk|public.orders.orders_held_by_till_id_tills_id_fkey",
+        "n|fk|public.orders.orders_held_by_till_id_tills_id_fkey",
+        "e|fk|public.orders.orders_held_by_till_id_tills_id_fkey",
+        "n|con|public.orders.orders_held_by_till_id_tills_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|tbl|public.tills",
+        "n|sch|public",
+        "n|col|public.orders.held_by_till_id",
+        "n|col|public.tills.id",
+        "e|uniqueness|public.tills.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sync_parked_events"
+      ],
+      "writes": [
+        "s|fk|public.sync_parked_events.sync_parked_events_till_id_tills_id_fkey",
+        "n|fk|public.sync_parked_events.sync_parked_events_till_id_tills_id_fkey",
+        "e|fk|public.sync_parked_events.sync_parked_events_till_id_tills_id_fkey",
+        "n|con|public.sync_parked_events.sync_parked_events_till_id_tills_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sync_parked_events",
+        "n|sch|public",
+        "n|tbl|public.tills",
+        "n|sch|public",
+        "n|col|public.sync_parked_events.till_id",
+        "n|col|public.tills.id",
+        "e|uniqueness|public.tills.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tills"
+      ],
+      "writes": [
+        "s|ck|public.tills.tills_unsent_count_non_negative",
+        "n|ck|public.tills.tills_unsent_count_non_negative",
+        "e|ck|public.tills.tills_unsent_count_non_negative",
+        "n|con|public.tills.tills_unsent_count_non_negative"
+      ],
+      "reads": [
+        "n|tbl|public.tills",
+        "n|sch|public",
+        "n|col|public.tills.unsent_count"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "orders"
+      ],
+      "writes": [
+        "s|ck|public.orders.orders_revision_check",
+        "n|ck|public.orders.orders_revision_check",
+        "e|ck|public.orders.orders_revision_check",
+        "n|con|public.orders.orders_revision_check"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.revision"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "till_pairing_codes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sync_parked_events",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "created_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "updated_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "code_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "expires_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "used_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "cancelled_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "created_by_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "os",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "app_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "protocol_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "unsent_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "oldest_unsent_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "last_push_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "last_pull_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "clock_drift_ms",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "recovery_until",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "replaced_by_till_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_discounts",
+        "name": "removed_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_item_modifiers",
+        "name": "removed_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_item_taxes",
+        "name": "removed_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "held_by_till_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "revision",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "pricing_unverified",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "event_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "till_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "entity",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "seq",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "event_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "error_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "error_message",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "last_attempt_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "waits_for_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "resolved_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "created_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "updated_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_receipts",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_pairing_codes_code_hash_live_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "code_hash",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"used_at\" IS NULL AND \"cancelled_at\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_pairing_codes_till_id_live_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "till_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"used_at\" IS NULL AND \"cancelled_at\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_pairing_codes_till_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "till_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_pairing_codes_created_by_user_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_by_user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "tills_replaced_by_till_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "replaced_by_till_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_held_by_till_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "held_by_till_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_pricing_unverified_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "pricing_unverified",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"pricing_unverified\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "sync_parked_events_till_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "till_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "sync_parked_events_waits_for_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "waits_for_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "sync_parked_events_unresolved_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "till_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "seq",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"resolved_at\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_receipts",
+        "name": "sync_receipts_entity_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_pairing_codes_till_id_tills_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "till_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tills",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_pairing_codes_created_by_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "tills_replaced_by_till_id_tills_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "replaced_by_till_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tills",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_held_by_till_id_tills_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "held_by_till_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tills",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "sync_parked_events_till_id_tills_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "till_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tills",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_pairing_codes_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "sync_parked_events_pkey",
+        "columns": [
+          "event_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "till_pairing_codes",
+        "name": "till_pairing_codes_id_v7_check",
+        "value": "uuid_extract_version(\"id\") IS NOT DISTINCT FROM 7",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tills",
+        "name": "tills_unsent_count_non_negative",
+        "value": "\"unsent_count\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_revision_check",
+        "value": "\"revision\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sync_parked_events",
+        "name": "sync_parked_events_event_id_v7_check",
+        "value": "uuid_extract_version(\"event_id\") IS NOT DISTINCT FROM 7",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

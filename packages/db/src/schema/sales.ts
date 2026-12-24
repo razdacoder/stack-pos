@@ -6,8 +6,11 @@ import type {
   CustomerId,
   DiscountId,
   ModifierId,
+  OrderDiscountId,
   OrderId,
   OrderItemId,
+  OrderItemModifierId,
+  OrderItemTaxId,
   OrderStatusEventId,
   ProductId,
   ShiftId,
@@ -42,6 +45,7 @@ import {
   occurredAt,
   pullableBase,
   quantityMilli,
+  removedAt,
   requiredText,
   rowVersionIndex,
   timestamptz,
@@ -90,6 +94,12 @@ export const orders = pgTable(
     completedAt: timestamptz('completed_at'),
     voidedAt: timestamptz('voided_at'),
     voidedByUserId: fk<UserId>('voided_by_user_id', () => users.id),
+    /** The till that may change the lines while the order is open (spec 0008). */
+    heldByTillId: fk<TillId>('held_by_till_id', () => tills.id),
+    /** Goes up by one with each applied edit. */
+    revision: integer('revision').notNull().default(1),
+    /** Why the price recheck is still owed; null once it ran. */
+    pricingUnverified: text('pricing_unverified'),
   },
   (t) => [
     v7Check('orders', t.id),
@@ -114,6 +124,11 @@ export const orders = pgTable(
     index('orders_user_id_idx').on(t.userId),
     index('orders_original_order_id_idx').on(t.originalOrderId),
     index('orders_voided_by_user_id_idx').on(t.voidedByUserId),
+    check('orders_revision_check', sql`${t.revision} >= 1`),
+    index('orders_held_by_till_id_idx').on(t.heldByTillId),
+    index('orders_pricing_unverified_idx')
+      .on(t.pricingUnverified)
+      .where(sql`${t.pricingUnverified} IS NOT NULL`),
   ],
 );
 
@@ -173,13 +188,15 @@ export const orderItems = pgTable(
 export const orderItemTaxes = pgTable(
   'order_item_taxes',
   {
-    ...pullableBase(),
+    ...pullableBase<OrderItemTaxId>(),
     orderItemId: fk<OrderItemId>('order_item_id', () => orderItems.id).notNull(),
     taxRateId: fk<TaxRateId>('tax_rate_id', () => taxRates.id).notNull(),
     name: requiredText('name'),
     rateBp: integer('rate_bp').notNull(),
     inclusive: boolean('inclusive').notNull(),
     amount: money('amount').notNull(),
+    /** An edit took it off the order; the row stays so tills hear about it (spec 0008). */
+    removedAt: removedAt(),
   },
   (t) => [
     v7Check('order_item_taxes', t.id),
@@ -227,7 +244,7 @@ export const orderStatusEvents = pgTable(
 export const orderItemModifiers = pgTable(
   'order_item_modifiers',
   {
-    ...pullableBase(),
+    ...pullableBase<OrderItemModifierId>(),
     orderItemId: fk<OrderItemId>('order_item_id', () => orderItems.id).notNull(),
     modifierId: fk<ModifierId>('modifier_id', () => modifiers.id).notNull(),
     groupName: requiredText('group_name'),
@@ -235,6 +252,8 @@ export const orderItemModifiers = pgTable(
     unitPrice: nonNegativeMoney('unit_price').notNull(),
     quantityMilli: quantityMilli('quantity_milli').notNull().default(1000),
     amount: money('amount').notNull(),
+    /** An edit took it off the order; the row stays so tills hear about it (spec 0008). */
+    removedAt: removedAt(),
   },
   (t) => [
     v7Check('order_item_modifiers', t.id),
@@ -252,7 +271,7 @@ export const orderItemModifiers = pgTable(
 export const orderDiscounts = pgTable(
   'order_discounts',
   {
-    ...pullableBase(),
+    ...pullableBase<OrderDiscountId>(),
     orderId: fk<OrderId>('order_id', () => orders.id).notNull(),
     orderItemId: fk<OrderItemId>('order_item_id', () => orderItems.id),
     discountId: fk<DiscountId>('discount_id', () => discounts.id),
@@ -264,6 +283,8 @@ export const orderDiscounts = pgTable(
       .notNull()
       .default(sql`0`),
     approvedByUserId: fk<UserId>('approved_by_user_id', () => users.id),
+    /** An edit took it off the order; the row stays so tills hear about it (spec 0008). */
+    removedAt: removedAt(),
   },
   (t) => [
     v7Check('order_discounts', t.id),
