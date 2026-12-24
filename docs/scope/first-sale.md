@@ -5,14 +5,14 @@ One thin, real thread: set up a business, add a product, pair a till, log in wit
 ### 7. Pricing & totals engine · GA · in-progress
 Shared pricing code that runs the same on server and desktop: line pricing strategies, discounts, inclusive and exclusive tax, rounding once per line in minor units.
 **Done when:** server and desktop produce identical totals for the same order; unit tests cover every strategy, discount and tax mode and rounding edge; modules can register a new strategy.
-spec [0006](../specs/0006-pricing-totals-engine/index.md) · code in `packages/core/src/pricing`, `packages/core/fixtures/pricing`, `packages/db/src/schema/sales.ts`
+spec [0006](../specs/0006-pricing-totals-engine/index.md) · code in `packages/core/src/pricing`, `packages/core/fixtures/pricing`, `packages/core/src/values/{quantity,basis-points}.ts`, `packages/db/src/schema/sales.ts`, `packages/db/drizzle/20261223210840_pricing_engine`, `crates/pos-types/src/{quantity,basis_points}.rs`
 - [x] Design it (spec): `/architect pricing & totals engine`
-- [ ] Build it: `/develop pricing & totals engine`
-  - [ ] Foundations: bigint rounding, issues, rules version, value and `Priced*` contracts, the three column migration (AC-2, AC-11, AC-12, AC-14, AC-15, AC-17)
-  - [ ] Thin thread: `unit` strategy, tax, totals, voided lines, golden corpus, `toPricedOrder` and `verifyPricedOrder` (AC-1, AC-3, AC-6, AC-7, AC-13)
-  - [ ] Modifiers and discounts: per unit modifiers, line discounts, order discounts with position and largest remainder allocation (AC-3, AC-4, AC-5)
-  - [ ] Module slots: `pricingStrategies` and `charges`, context builder, charge lines (AC-8, AC-9, AC-11)
-  - [ ] Returns and coverage: `priceReturnLine`, exchange rules, recheck against originals, full test matrix (AC-10, AC-13, AC-16)
+- [x] Build it: `/develop pricing & totals engine`
+  - [x] Foundations: bigint rounding, issues, rules version, value and `Priced*` contracts, the three column migration (AC-2, AC-11, AC-12, AC-14, AC-15, AC-17)
+  - [x] Thin thread: `unit` strategy, tax, totals, voided lines, golden corpus, `toPricedOrder` and `verifyPricedOrder` (AC-1, AC-3, AC-6, AC-7, AC-13)
+  - [x] Modifiers and discounts: per unit modifiers, line discounts, order discounts with position and largest remainder allocation (AC-3, AC-4, AC-5)
+  - [x] Module slots: `pricingStrategies` and `charges`, context builder, charge lines (AC-8, AC-9, AC-11)
+  - [x] Returns and coverage: `priceReturnLine`, exchange rules, recheck against originals, full test matrix (AC-10, AC-13, AC-16)
 - [ ] Verify it: `/check verify pricing & totals engine`
 - [ ] Test it: `/test pricing & totals engine`
 - [ ] Review it (fresh model): `/check review pricing & totals engine`
