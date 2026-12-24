@@ -1,0 +1,11 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-000000000005",
+  "notifyOptIn": false,
+  "creditBalance": 0,
+  "name": "Bola",
+  "phoneE164": "+2348000000001",
+  "email": "bola@example.com",
+  "note": "VIP",
+  "mergedIntoId": "01890a5d-ac96-774b-bcce-000000000069",
+  "erasedAt": "2026-12-24T10:15:30.123Z"
+}

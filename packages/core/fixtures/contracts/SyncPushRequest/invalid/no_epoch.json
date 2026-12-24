@@ -1,0 +1,32 @@
+{
+  "envelope": {
+    "protocolVersion": 1,
+    "tillId": "01890a5d-ac96-774b-bcce-000000000001",
+    "sentAt": "2026-12-24T10:15:30.123Z"
+  },
+  "health": {
+    "appVersion": "0.1.0",
+    "os": "linux",
+    "unsentCount": 0
+  },
+  "events": [
+    {
+      "id": "01890a5d-ac96-774b-bcce-000000000050",
+      "seq": 1,
+      "entity": "order",
+      "entityId": "01890a5d-ac96-774b-bcce-00000000000a",
+      "type": "order.moved",
+      "payload": {
+        "transition": {
+          "id": "01890a5d-ac96-774b-bcce-000000000047",
+          "orderId": "01890a5d-ac96-774b-bcce-00000000000a",
+          "from": "open",
+          "to": "completed",
+          "occurredAt": "2026-12-24T10:15:30.123Z",
+          "overrides": [],
+          "automatic": true
+        }
+      }
+    }
+  ]
+}

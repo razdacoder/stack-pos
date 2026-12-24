@@ -1,0 +1,9 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-000000000033",
+  "name": "Ten off",
+  "kind": "percent",
+  "value": 1000,
+  "scope": "order",
+  "requiresApproval": false,
+  "archivedAt": "2026-12-24T10:15:30.123Z"
+}

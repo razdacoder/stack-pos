@@ -6,3 +6,5 @@ export * from './modules/index.js';
 export * from './branding/index.js';
 export * from './pricing/index.js';
 export * from './workflow/index.js';
+export * from './sync/index.js';
+export * from './tills/schemas.js';

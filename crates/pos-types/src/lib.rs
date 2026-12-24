@@ -6,6 +6,7 @@
 
 mod basis_points;
 mod codes;
+mod count;
 mod currency;
 mod generated;
 pub mod ids;
@@ -19,6 +20,7 @@ mod value_error;
 
 pub use basis_points::BasisPoints;
 pub use codes::{ErrorCode, JobType, WorkflowKey};
+pub use count::SafeCount;
 pub use currency::{Currency, CurrencyCode};
 pub use generated::*;
 pub use money::{MAX_SAFE_MINOR, Money, NonNegativeMoney};

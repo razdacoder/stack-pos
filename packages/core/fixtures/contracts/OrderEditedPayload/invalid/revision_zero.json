@@ -1,0 +1,64 @@
+{
+  "order": {
+    "order": {
+      "id": "01890a5d-ac96-774b-bcce-00000000000a",
+      "kind": "sale",
+      "module": "sample",
+      "branchId": "01890a5d-ac96-774b-bcce-000000000002",
+      "userId": "01890a5d-ac96-774b-bcce-000000000003",
+      "subtotal": 300000,
+      "discountTotal": 30000,
+      "taxTotal": 20250,
+      "total": 290250,
+      "occurredAt": "2026-12-24T10:15:30.123Z"
+    },
+    "items": [
+      {
+        "id": "01890a5d-ac96-774b-bcce-000000000014",
+        "lineNo": 1,
+        "productName": "Zobo",
+        "unit": "each",
+        "unitPrice": 140000,
+        "quantityMilli": 2000,
+        "lineSubtotal": 300000,
+        "lineDiscount": 30000,
+        "lineTax": 20250,
+        "lineTotal": 290250
+      }
+    ],
+    "modifiers": [
+      {
+        "id": "01890a5d-ac96-774b-bcce-00000000001e",
+        "orderItemId": "01890a5d-ac96-774b-bcce-000000000014",
+        "modifierId": "01890a5d-ac96-774b-bcce-00000000001f",
+        "groupName": "Extras",
+        "name": "Ginger",
+        "unitPrice": 10000,
+        "quantityMilli": 1000,
+        "amount": 20000
+      }
+    ],
+    "taxes": [
+      {
+        "id": "01890a5d-ac96-774b-bcce-000000000028",
+        "orderItemId": "01890a5d-ac96-774b-bcce-000000000014",
+        "taxRateId": "01890a5d-ac96-774b-bcce-000000000029",
+        "name": "VAT",
+        "rateBp": 750,
+        "inclusive": false,
+        "amount": 20250
+      }
+    ],
+    "discounts": [
+      {
+        "id": "01890a5d-ac96-774b-bcce-000000000032",
+        "name": "Ten off",
+        "kind": "percent",
+        "value": 1000,
+        "amount": 30000
+      }
+    ]
+  },
+  "baseRevision": 0,
+  "userId": "01890a5d-ac96-774b-bcce-000000000003"
+}

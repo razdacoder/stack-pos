@@ -1,0 +1,7 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-000000000066",
+  "key": "cashier",
+  "name": "Cashier",
+  "permissions": ["orders.process"],
+  "isSystem": true
+}

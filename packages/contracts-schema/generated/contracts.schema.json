@@ -49,6 +49,12 @@
       "type": "object",
       "x-boundary": "tauri"
     },
+    "BusinessId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::BusinessId"
+    },
     "CashMovementId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -60,6 +66,49 @@
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::CategoryId"
+    },
+    "CommitOrderArgs": {
+      "properties": {
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/definitions/OrderStep"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": ["orderId", "steps"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "CommitOrderResult": {
+      "properties": {
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "orderSeq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "tillCode": {
+          "type": "string"
+        }
+      },
+      "required": ["orderId", "tillCode", "orderSeq", "revision", "status"],
+      "type": "object",
+      "x-boundary": "tauri"
     },
     "Currency": {
       "properties": {
@@ -95,6 +144,12 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::DiscountId"
     },
+    "EntityId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::EntityId"
+    },
     "ErrorBody": {
       "properties": {
         "code": {
@@ -124,6 +179,16 @@
       "required": ["error"],
       "type": "object",
       "x-boundary": "common"
+    },
+    "GetOrderArgs": {
+      "properties": {
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        }
+      },
+      "required": ["orderId"],
+      "type": "object",
+      "x-boundary": "tauri"
     },
     "JobHeader": {
       "properties": {
@@ -157,6 +222,49 @@
       "x-boundary": "worker",
       "x-rust": "crate::JobType"
     },
+    "ListOrdersArgs": {
+      "properties": {
+        "limit": {
+          "$ref": "#/definitions/SafeCount"
+        },
+        "openOnly": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "ListOrdersResult": {
+      "properties": {
+        "orders": {
+          "items": {
+            "$ref": "#/definitions/TillOrderSummary"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["orders"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "ListStaffArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "ListStaffResult": {
+      "properties": {
+        "staff": {
+          "items": {
+            "$ref": "#/definitions/TillStaff"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["staff"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "ModifierGroupId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -168,6 +276,12 @@
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::ModifierId"
+    },
+    "ModuleSettingId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::ModuleSettingId"
     },
     "ModuleState": {
       "properties": {
@@ -207,6 +321,70 @@
       "x-boundary": "value",
       "x-rust": "crate::NonNegativeMoney"
     },
+    "OrderDiscountId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::OrderDiscountId"
+    },
+    "OrderDiscountRow": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "approvedByUserId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "discountId": {
+          "$ref": "#/definitions/DiscountId"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderDiscountId"
+        },
+        "kind": {
+          "enum": ["percent", "fixed"],
+          "title": "OrderDiscountRowKind",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "orderItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "position": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "value": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": ["id", "name", "kind", "value", "amount"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "OrderEditedPayload": {
+      "properties": {
+        "baseRevision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "order": {
+          "$ref": "#/definitions/OrderRows"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["order", "baseRevision", "userId"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
     "OrderId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -219,11 +397,328 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::OrderItemId"
     },
+    "OrderItemModifierId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::OrderItemModifierId"
+    },
+    "OrderItemModifierRow": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "groupName": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderItemModifierId"
+        },
+        "modifierId": {
+          "$ref": "#/definitions/ModifierId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "orderItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "quantityMilli": {
+          "$ref": "#/definitions/QuantityMilli"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        }
+      },
+      "required": ["id", "orderItemId", "modifierId", "groupName", "name", "unitPrice", "quantityMilli", "amount"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "OrderItemRow": {
+      "properties": {
+        "categoryId": {
+          "$ref": "#/definitions/CategoryId"
+        },
+        "chargeKey": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "lineDiscount": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineNo": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "lineSubtotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineTax": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "note": {
+          "type": "string"
+        },
+        "originalItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "productId": {
+          "$ref": "#/definitions/ProductId"
+        },
+        "productName": {
+          "type": "string"
+        },
+        "quantityMilli": {
+          "$ref": "#/definitions/QuantityMilli"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "variantId": {
+          "$ref": "#/definitions/VariantId"
+        },
+        "variantName": {
+          "type": "string"
+        },
+        "voidedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "voidedByUserId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": [
+        "id",
+        "lineNo",
+        "productName",
+        "unit",
+        "unitPrice",
+        "quantityMilli",
+        "lineSubtotal",
+        "lineDiscount",
+        "lineTax",
+        "lineTotal"
+      ],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "OrderItemTaxId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::OrderItemTaxId"
+    },
+    "OrderItemTaxRow": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderItemTaxId"
+        },
+        "inclusive": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "orderItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "rateBp": {
+          "$ref": "#/definitions/BasisPoints"
+        },
+        "taxRateId": {
+          "$ref": "#/definitions/TaxRateId"
+        }
+      },
+      "required": ["id", "orderItemId", "taxRateId", "name", "rateBp", "inclusive", "amount"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "OrderMovedPayload": {
+      "properties": {
+        "transition": {
+          "$ref": "#/definitions/OrderTransition"
+        }
+      },
+      "required": ["transition"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "OrderRow": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "customerId": {
+          "$ref": "#/definitions/CustomerId"
+        },
+        "discountTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "kind": {
+          "enum": ["sale", "return"],
+          "title": "OrderRowKind",
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "originalOrderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "pricingVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "shiftId": {
+          "$ref": "#/definitions/ShiftId"
+        },
+        "subtotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "taxTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "total": {
+          "$ref": "#/definitions/Money"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "module",
+        "branchId",
+        "userId",
+        "subtotal",
+        "discountTotal",
+        "taxTotal",
+        "total",
+        "occurredAt"
+      ],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "OrderRows": {
+      "properties": {
+        "discounts": {
+          "items": {
+            "$ref": "#/definitions/OrderDiscountRow"
+          },
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/OrderItemRow"
+          },
+          "type": "array"
+        },
+        "modifiers": {
+          "items": {
+            "$ref": "#/definitions/OrderItemModifierRow"
+          },
+          "type": "array"
+        },
+        "order": {
+          "$ref": "#/definitions/OrderRow"
+        },
+        "taxes": {
+          "items": {
+            "$ref": "#/definitions/OrderItemTaxRow"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["order", "items", "modifiers", "taxes", "discounts"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "OrderSavedPayload": {
+      "properties": {
+        "order": {
+          "$ref": "#/definitions/OrderRows"
+        },
+        "orderSeq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "transition": {
+          "$ref": "#/definitions/OrderTransition"
+        }
+      },
+      "required": ["order", "orderSeq", "transition"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
     "OrderStatusEventId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::OrderStatusEventId"
+    },
+    "OrderStep": {
+      "properties": {
+        "payload": {},
+        "phase": {
+          "enum": ["open", "completed", "voided"],
+          "title": "OrderStepPhase",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/TillEventType"
+        }
+      },
+      "required": ["type", "payload"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "OrderSyncState": {
+      "properties": {
+        "heldByTillId": {
+          "$ref": "#/definitions/TillId"
+        },
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": ["orderId", "status", "revision"],
+      "type": "object",
+      "x-boundary": "sync"
     },
     "OrderTransition": {
       "properties": {
@@ -270,6 +765,71 @@
       "type": "object",
       "x-boundary": "common"
     },
+    "PairTillArgs": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "serverUrl": {
+          "type": "string"
+        }
+      },
+      "required": ["serverUrl", "code"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "PairTillRequest": {
+      "properties": {
+        "appVersion": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "previousTills": {
+          "items": {
+            "$ref": "#/definitions/PreviousTill"
+          },
+          "type": "array"
+        },
+        "protocolVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": ["protocolVersion", "code", "token", "appVersion", "os"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PairTillResponse": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "serverTime": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "tillCode": {
+          "type": "string"
+        },
+        "tillId": {
+          "$ref": "#/definitions/TillId"
+        },
+        "tillName": {
+          "type": "string"
+        }
+      },
+      "required": ["tillId", "tillCode", "tillName", "branchId", "serverTime"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
     "PaymentId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -281,6 +841,90 @@
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::PaymentProviderId"
+    },
+    "PaymentRecord": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "approvedByUserId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "changeGiven": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "id": {
+          "$ref": "#/definitions/PaymentId"
+        },
+        "manualRef": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "providerId": {
+          "$ref": "#/definitions/PaymentProviderId"
+        },
+        "providerRef": {
+          "type": "string"
+        },
+        "refundOfPaymentId": {
+          "$ref": "#/definitions/PaymentId"
+        },
+        "shiftId": {
+          "$ref": "#/definitions/ShiftId"
+        },
+        "status": {
+          "type": "string"
+        },
+        "tendered": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["id", "orderId", "method", "amount", "status", "occurredAt"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PaymentRecordedPayload": {
+      "properties": {
+        "payment": {
+          "$ref": "#/definitions/PaymentRecord"
+        }
+      },
+      "required": ["payment"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PreviousTill": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tillId": {
+          "$ref": "#/definitions/TillId"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": ["tillId", "code", "name", "branchId", "token"],
+      "type": "object",
+      "x-boundary": "sync"
     },
     "PricedDiscount": {
       "properties": {
@@ -493,6 +1137,920 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::ProductId"
     },
+    "PulledBranch": {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "code": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "phoneNumber": {
+          "type": "string"
+        },
+        "receiptFooter": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "code"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledBranchVariant": {
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "priceOverride": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "removedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "variantId": {
+          "$ref": "#/definitions/VariantId"
+        }
+      },
+      "required": ["branchId", "variantId", "available"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledBusiness": {
+      "properties": {
+        "brandAccent": {
+          "type": "string"
+        },
+        "currencyCode": {
+          "$ref": "#/definitions/CurrencyCode"
+        },
+        "currencyLockedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "currencyMinorUnitDigits": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "id": {
+          "$ref": "#/definitions/BusinessId"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "logoHeight": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "logoKey": {
+          "type": "string"
+        },
+        "logoMime": {
+          "type": "string"
+        },
+        "logoSizeBytes": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "logoWidth": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "primaryModule": {
+          "type": "string"
+        },
+        "pullEpoch": {
+          "type": "string"
+        },
+        "singleton": {
+          "type": "boolean"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "singleton",
+        "name",
+        "primaryModule",
+        "currencyCode",
+        "currencyMinorUnitDigits",
+        "timezone",
+        "pullEpoch",
+        "locale"
+      ],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledCategory": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "id": {
+          "$ref": "#/definitions/CategoryId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "$ref": "#/definitions/CategoryId"
+        },
+        "sortOrder": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": ["id", "name", "sortOrder"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledCustomer": {
+      "properties": {
+        "creditBalance": {
+          "$ref": "#/definitions/Money"
+        },
+        "email": {
+          "type": "string"
+        },
+        "erasedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "id": {
+          "$ref": "#/definitions/CustomerId"
+        },
+        "mergedIntoId": {
+          "$ref": "#/definitions/CustomerId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "notifyOptIn": {
+          "type": "boolean"
+        },
+        "phoneE164": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "notifyOptIn", "creditBalance"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledDiscount": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "id": {
+          "$ref": "#/definitions/DiscountId"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "requiresApproval": {
+          "type": "boolean"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "value": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": ["id", "name", "kind", "value", "scope", "requiresApproval"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledModifier": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "groupId": {
+          "$ref": "#/definitions/ModifierGroupId"
+        },
+        "id": {
+          "$ref": "#/definitions/ModifierId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "sortOrder": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": ["id", "groupId", "name", "price", "sortOrder"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledModifierGroup": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "id": {
+          "$ref": "#/definitions/ModifierGroupId"
+        },
+        "maxSelect": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minSelect": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "minSelect"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledModuleSetting": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "$ref": "#/definitions/ModuleSettingId"
+        },
+        "module": {
+          "type": "string"
+        },
+        "settings": {}
+      },
+      "required": ["id", "module", "enabled", "settings"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledOrder": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "businessDate": {
+          "type": "string"
+        },
+        "completedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "customerId": {
+          "$ref": "#/definitions/CustomerId"
+        },
+        "discountTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "heldByTillId": {
+          "$ref": "#/definitions/TillId"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "invoiceNo": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "invoiceSeries": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "orderSeq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "originalOrderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "paidTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "pricingVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "shiftId": {
+          "$ref": "#/definitions/ShiftId"
+        },
+        "status": {
+          "type": "string"
+        },
+        "subtotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "taxTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "tillCode": {
+          "type": "string"
+        },
+        "tillId": {
+          "$ref": "#/definitions/TillId"
+        },
+        "total": {
+          "$ref": "#/definitions/Money"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "voidedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "voidedByUserId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "module",
+        "status",
+        "branchId",
+        "tillId",
+        "tillCode",
+        "userId",
+        "orderSeq",
+        "subtotal",
+        "discountTotal",
+        "taxTotal",
+        "total",
+        "pricingVersion",
+        "paidTotal",
+        "occurredAt",
+        "revision"
+      ],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledOrderDiscount": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "approvedByUserId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "discountId": {
+          "$ref": "#/definitions/DiscountId"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderDiscountId"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "orderItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "position": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "removedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "value": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": ["id", "orderId", "name", "kind", "value", "amount", "position"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledOrderItem": {
+      "properties": {
+        "categoryId": {
+          "$ref": "#/definitions/CategoryId"
+        },
+        "chargeKey": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "lineDiscount": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineNo": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "lineSubtotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineTax": {
+          "$ref": "#/definitions/Money"
+        },
+        "lineTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "note": {
+          "type": "string"
+        },
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "originalItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "productId": {
+          "$ref": "#/definitions/ProductId"
+        },
+        "productName": {
+          "type": "string"
+        },
+        "quantityMilli": {
+          "$ref": "#/definitions/QuantityMilli"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "variantId": {
+          "$ref": "#/definitions/VariantId"
+        },
+        "variantName": {
+          "type": "string"
+        },
+        "voidedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "voidedByUserId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "lineNo",
+        "productName",
+        "unit",
+        "unitPrice",
+        "quantityMilli",
+        "lineSubtotal",
+        "lineDiscount",
+        "lineTax",
+        "lineTotal"
+      ],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledOrderItemModifier": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "groupName": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderItemModifierId"
+        },
+        "modifierId": {
+          "$ref": "#/definitions/ModifierId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "orderItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "quantityMilli": {
+          "$ref": "#/definitions/QuantityMilli"
+        },
+        "removedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        }
+      },
+      "required": ["id", "orderItemId", "modifierId", "groupName", "name", "unitPrice", "quantityMilli", "amount"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledOrderItemTax": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "id": {
+          "$ref": "#/definitions/OrderItemTaxId"
+        },
+        "inclusive": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "orderItemId": {
+          "$ref": "#/definitions/OrderItemId"
+        },
+        "rateBp": {
+          "$ref": "#/definitions/BasisPoints"
+        },
+        "removedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "taxRateId": {
+          "$ref": "#/definitions/TaxRateId"
+        }
+      },
+      "required": ["id", "orderItemId", "taxRateId", "name", "rateBp", "inclusive", "amount"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledOrderState": {
+      "anyOf": [
+        {
+          "enum": ["sent", "parked", "missing"],
+          "type": "string"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "x-boundary": "sync",
+      "x-open-enum": true,
+      "x-rust": "crate::open::PulledOrderState"
+    },
+    "PulledPayment": {
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Money"
+        },
+        "approvedByUserId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "changeGiven": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "id": {
+          "$ref": "#/definitions/PaymentId"
+        },
+        "manualRef": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "providerId": {
+          "$ref": "#/definitions/PaymentProviderId"
+        },
+        "providerRef": {
+          "type": "string"
+        },
+        "refundOfPaymentId": {
+          "$ref": "#/definitions/PaymentId"
+        },
+        "shiftId": {
+          "$ref": "#/definitions/ShiftId"
+        },
+        "status": {
+          "type": "string"
+        },
+        "tendered": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "tillId": {
+          "$ref": "#/definitions/TillId"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["id", "orderId", "method", "amount", "status", "occurredAt"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledPaymentProvider": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "config": {},
+        "enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "$ref": "#/definitions/PaymentProviderId"
+        },
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "key", "kind", "name", "enabled", "config"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledProduct": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "categoryId": {
+          "$ref": "#/definitions/CategoryId"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/definitions/ProductId"
+        },
+        "module": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "trackStock": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "name", "trackStock"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledProductModifierGroup": {
+      "properties": {
+        "groupId": {
+          "$ref": "#/definitions/ModifierGroupId"
+        },
+        "productId": {
+          "$ref": "#/definitions/ProductId"
+        },
+        "removedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "sortOrder": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": ["productId", "groupId", "sortOrder"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledProductTaxRate": {
+      "properties": {
+        "productId": {
+          "$ref": "#/definitions/ProductId"
+        },
+        "removedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "taxRateId": {
+          "$ref": "#/definitions/TaxRateId"
+        }
+      },
+      "required": ["productId", "taxRateId"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledRole": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "id": {
+          "$ref": "#/definitions/RoleId"
+        },
+        "isSystem": {
+          "type": "boolean"
+        },
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "permissions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["id", "key", "name", "permissions", "isSystem"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledTaxRate": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "id": {
+          "$ref": "#/definitions/TaxRateId"
+        },
+        "inclusive": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rateBp": {
+          "$ref": "#/definitions/BasisPoints"
+        }
+      },
+      "required": ["id", "name", "rateBp", "inclusive"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledUser": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "id": {
+          "$ref": "#/definitions/UserId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pinHash": {
+          "type": "string"
+        },
+        "roleId": {
+          "$ref": "#/definitions/RoleId"
+        }
+      },
+      "required": ["id", "roleId", "name"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledUserBranch": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "removedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["userId", "branchId"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PulledVariant": {
+      "properties": {
+        "archivedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "barcode": {
+          "type": "string"
+        },
+        "costPrice": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "id": {
+          "$ref": "#/definitions/VariantId"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "productId": {
+          "$ref": "#/definitions/ProductId"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "sortOrder": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "productId", "price", "unit", "isDefault", "sortOrder"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "PushOutcome": {
+      "anyOf": [
+        {
+          "enum": ["applied", "conflict", "parked", "retry"],
+          "type": "string"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "x-boundary": "sync",
+      "x-open-enum": true,
+      "x-rust": "crate::open::PushOutcome"
+    },
+    "PushResult": {
+      "properties": {
+        "eventId": {
+          "$ref": "#/definitions/SyncEventId"
+        },
+        "outcome": {
+          "$ref": "#/definitions/PushOutcome"
+        }
+      },
+      "required": ["eventId", "outcome"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
     "QuantityMilli": {
       "maximum": 9007199254740991,
       "minimum": -9007199254740991,
@@ -500,17 +2058,149 @@
       "x-boundary": "value",
       "x-rust": "crate::QuantityMilli"
     },
+    "RemovedOrderRows": {
+      "properties": {
+        "discounts": {
+          "items": {
+            "$ref": "#/definitions/OrderDiscountRow"
+          },
+          "type": "array"
+        },
+        "modifiers": {
+          "items": {
+            "$ref": "#/definitions/OrderItemModifierRow"
+          },
+          "type": "array"
+        },
+        "taxes": {
+          "items": {
+            "$ref": "#/definitions/OrderItemTaxRow"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["modifiers", "taxes", "discounts"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "ResetStoreArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "RoleId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::RoleId"
     },
+    "SafeCount": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer",
+      "x-boundary": "value",
+      "x-rust": "crate::SafeCount"
+    },
+    "SellableItem": {
+      "properties": {
+        "categoryId": {
+          "$ref": "#/definitions/CategoryId"
+        },
+        "productId": {
+          "$ref": "#/definitions/ProductId"
+        },
+        "productName": {
+          "type": "string"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "taxes": {
+          "items": {
+            "properties": {
+              "inclusive": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              },
+              "rateBp": {
+                "$ref": "#/definitions/BasisPoints"
+              },
+              "taxRateId": {
+                "$ref": "#/definitions/TaxRateId"
+              }
+            },
+            "required": ["taxRateId", "name", "rateBp", "inclusive"],
+            "title": "SellableItemTax",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/NonNegativeMoney"
+        },
+        "variantId": {
+          "$ref": "#/definitions/VariantId"
+        },
+        "variantName": {
+          "type": "string"
+        }
+      },
+      "required": ["variantId", "productId", "productName", "unit", "unitPrice", "taxes"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "SellableItemsArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "SellableItemsResult": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/SellableItem"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["items"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "SetServerAddressArgs": {
+      "properties": {
+        "serverUrl": {
+          "type": "string"
+        }
+      },
+      "required": ["serverUrl"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "ShiftId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::ShiftId"
+    },
+    "SyncBlock": {
+      "anyOf": [
+        {
+          "enum": ["upgrade_required", "server_behind", "till_unknown"],
+          "type": "string"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "x-boundary": "tauri",
+      "x-open-enum": true,
+      "x-rust": "crate::open::SyncBlock"
     },
     "SyncEnvelope": {
       "properties": {
@@ -535,6 +2225,254 @@
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::SyncEventId"
+    },
+    "SyncNowArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "SyncPullLine": {
+      "oneOf": [
+        {
+          "properties": {
+            "epoch": {
+              "type": "string"
+            },
+            "full": {
+              "type": "boolean"
+            },
+            "serverTime": {
+              "$ref": "#/definitions/Timestamp"
+            },
+            "type": {
+              "const": "start",
+              "type": "string"
+            }
+          },
+          "required": ["type", "epoch", "full", "serverTime"],
+          "title": "PullStart",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "orderId": {
+              "$ref": "#/definitions/OrderId"
+            },
+            "state": {
+              "$ref": "#/definitions/PulledOrderState"
+            },
+            "type": {
+              "const": "order",
+              "type": "string"
+            }
+          },
+          "required": ["type", "orderId", "state"],
+          "title": "PullOrder",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "row": {},
+            "table": {
+              "type": "string"
+            },
+            "type": {
+              "const": "row",
+              "type": "string"
+            }
+          },
+          "required": ["type", "table", "row"],
+          "title": "PullRow",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "cursor": {
+              "type": "string"
+            },
+            "rowCount": {
+              "$ref": "#/definitions/SafeCount"
+            },
+            "type": {
+              "const": "end",
+              "type": "string"
+            }
+          },
+          "required": ["type", "cursor", "rowCount"],
+          "title": "PullEnd",
+          "type": "object"
+        }
+      ],
+      "x-boundary": "sync"
+    },
+    "SyncPullRequest": {
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "envelope": {
+          "$ref": "#/definitions/SyncEnvelope"
+        },
+        "epoch": {
+          "type": "string"
+        },
+        "health": {
+          "$ref": "#/definitions/TillHealth"
+        },
+        "refreshOrderIds": {
+          "items": {
+            "$ref": "#/definitions/OrderId"
+          },
+          "maxItems": 500,
+          "type": "array"
+        }
+      },
+      "required": ["envelope", "health", "refreshOrderIds"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "SyncPushRequest": {
+      "properties": {
+        "envelope": {
+          "$ref": "#/definitions/SyncEnvelope"
+        },
+        "epoch": {
+          "type": "string"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/definitions/TillEvent"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "type": "array"
+        },
+        "health": {
+          "$ref": "#/definitions/TillHealth"
+        }
+      },
+      "required": ["envelope", "health", "epoch", "events"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "SyncPushResponse": {
+      "properties": {
+        "epoch": {
+          "type": "string"
+        },
+        "orders": {
+          "items": {
+            "$ref": "#/definitions/OrderSyncState"
+          },
+          "type": "array"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/definitions/PushResult"
+          },
+          "type": "array"
+        },
+        "serverTime": {
+          "$ref": "#/definitions/Timestamp"
+        }
+      },
+      "required": ["results", "orders", "epoch", "serverTime"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "SyncStatus": {
+      "properties": {
+        "appVersion": {
+          "type": "string"
+        },
+        "block": {
+          "$ref": "#/definitions/SyncBlock"
+        },
+        "clockDriftMs": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "lastError": {
+          "type": "string"
+        },
+        "lastPullAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "lastPushAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "lostTillCode": {
+          "type": "string"
+        },
+        "lostUnsentSales": {
+          "$ref": "#/definitions/SafeCount"
+        },
+        "oldestUnsentAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "online": {
+          "type": "boolean"
+        },
+        "os": {
+          "type": "string"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/definitions/TillState"
+        },
+        "stuckSales": {
+          "$ref": "#/definitions/SafeCount"
+        },
+        "till": {
+          "$ref": "#/definitions/TillIdentity"
+        },
+        "unsentSales": {
+          "$ref": "#/definitions/SafeCount"
+        }
+      },
+      "required": ["state", "online", "ready", "unsentSales", "stuckSales", "appVersion", "os"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "SyncStatusArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "TakeOverOrderArgs": {
+      "properties": {
+        "approvedByUserId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["orderId", "userId"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "TakeOverRequest": {
+      "properties": {
+        "approvedByUserId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "envelope": {
+          "$ref": "#/definitions/SyncEnvelope"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["envelope", "userId"],
+      "type": "object",
+      "x-boundary": "sync"
     },
     "TaxRateId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -587,11 +2525,97 @@
       "type": "object",
       "x-boundary": "tauri"
     },
+    "TillEvent": {
+      "properties": {
+        "entity": {
+          "type": "string"
+        },
+        "entityId": {
+          "$ref": "#/definitions/EntityId"
+        },
+        "id": {
+          "$ref": "#/definitions/SyncEventId"
+        },
+        "payload": {},
+        "seq": {
+          "$ref": "#/definitions/SafeCount"
+        },
+        "type": {
+          "$ref": "#/definitions/TillEventType"
+        }
+      },
+      "required": ["id", "seq", "entity", "entityId", "type", "payload"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "TillEventType": {
+      "anyOf": [
+        {
+          "enum": ["order.saved", "order.edited", "order.moved", "payment.recorded"],
+          "type": "string"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "x-boundary": "sync",
+      "x-open-enum": true,
+      "x-rust": "crate::open::TillEventType"
+    },
+    "TillHealth": {
+      "properties": {
+        "appVersion": {
+          "type": "string"
+        },
+        "clockDriftMs": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "oldestUnsentAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "os": {
+          "type": "string"
+        },
+        "unsentCount": {
+          "$ref": "#/definitions/SafeCount"
+        }
+      },
+      "required": ["appVersion", "os", "unsentCount"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
     "TillId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
       "x-boundary": "value",
       "x-rust": "crate::ids::TillId"
+    },
+    "TillIdentity": {
+      "properties": {
+        "branchId": {
+          "$ref": "#/definitions/BranchId"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pairedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "serverUrl": {
+          "type": "string"
+        },
+        "tillId": {
+          "$ref": "#/definitions/TillId"
+        }
+      },
+      "required": ["tillId", "code", "name", "branchId", "serverUrl", "pairedAt"],
+      "type": "object",
+      "x-boundary": "tauri"
     },
     "TillModuleSetting": {
       "properties": {
@@ -609,6 +2633,129 @@
       "required": ["module", "enabled", "settings"],
       "type": "object",
       "x-boundary": "tauri"
+    },
+    "TillOrder": {
+      "properties": {
+        "payments": {
+          "items": {
+            "$ref": "#/definitions/PaymentRecord"
+          },
+          "type": "array"
+        },
+        "removed": {
+          "$ref": "#/definitions/RemovedOrderRows"
+        },
+        "rows": {
+          "$ref": "#/definitions/OrderRows"
+        },
+        "summary": {
+          "$ref": "#/definitions/TillOrderSummary"
+        }
+      },
+      "required": ["summary", "rows", "removed", "payments"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "TillOrderSummary": {
+      "properties": {
+        "completedAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "heldByTillId": {
+          "$ref": "#/definitions/TillId"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "orderSeq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "paidTotal": {
+          "$ref": "#/definitions/Money"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "tillCode": {
+          "type": "string"
+        },
+        "total": {
+          "$ref": "#/definitions/Money"
+        },
+        "unsent": {
+          "type": "boolean"
+        },
+        "voidedAt": {
+          "$ref": "#/definitions/Timestamp"
+        }
+      },
+      "required": [
+        "orderId",
+        "tillCode",
+        "orderSeq",
+        "kind",
+        "module",
+        "status",
+        "total",
+        "paidTotal",
+        "revision",
+        "occurredAt",
+        "unsent"
+      ],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "TillStaff": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "permissions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "roleKey": {
+          "type": "string"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["userId", "name", "roleKey", "permissions"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "TillState": {
+      "anyOf": [
+        {
+          "enum": ["unpaired", "active", "locked", "store_unreadable", "keychain_unavailable"],
+          "type": "string"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "x-boundary": "tauri",
+      "x-open-enum": true,
+      "x-rust": "crate::open::TillState"
     },
     "Timestamp": {
       "format": "date-time",
@@ -652,5 +2799,20 @@
     }
   },
   "x-protocol-version": 1,
-  "x-tauri-commands": ["app_info", "branding_state", "module_state"]
+  "x-tauri-commands": [
+    "app_info",
+    "branding_state",
+    "commit_order",
+    "get_order",
+    "list_orders",
+    "list_staff",
+    "module_state",
+    "pair_till",
+    "reset_store",
+    "sellable_items",
+    "set_server_address",
+    "sync_now",
+    "sync_status",
+    "take_over_order"
+  ]
 }

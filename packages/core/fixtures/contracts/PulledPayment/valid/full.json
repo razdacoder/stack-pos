@@ -1,0 +1,18 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-00000000003c",
+  "orderId": "01890a5d-ac96-774b-bcce-00000000000a",
+  "method": "cash",
+  "amount": 290250,
+  "status": "succeeded",
+  "occurredAt": "2026-12-24T10:15:30.123Z",
+  "shiftId": "01890a5d-ac96-774b-bcce-000000000004",
+  "providerId": "01890a5d-ac96-774b-bcce-00000000003d",
+  "providerRef": "ref_1",
+  "manualRef": "slip 9",
+  "refundOfPaymentId": "01890a5d-ac96-774b-bcce-00000000003e",
+  "tendered": 300000,
+  "changeGiven": 9750,
+  "userId": "01890a5d-ac96-774b-bcce-000000000003",
+  "approvedByUserId": "01890a5d-ac96-774b-bcce-000000000006",
+  "tillId": "01890a5d-ac96-774b-bcce-000000000001"
+}

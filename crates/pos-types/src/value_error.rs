@@ -21,4 +21,6 @@ pub enum ValueError {
     QuantityZero,
     #[error("basis points must be 0 to 10000, got {0}")]
     BasisPointsOutOfRange(i64),
+    #[error("a count must be a safe integer of 0 or more, got {0}")]
+    CountOutOfRange(i64),
 }

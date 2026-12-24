@@ -2,12 +2,45 @@ import type { z } from 'zod';
 import { appInfoArgsSchema, appInfoSchema } from './app-info.js';
 import { brandingStateArgsSchema, brandingStateSchema } from './branding-state.js';
 import { moduleStateArgsSchema, moduleStateSchema } from './module-state.js';
+import {
+  commitOrderArgsSchema,
+  commitOrderResultSchema,
+  getOrderArgsSchema,
+  listOrdersArgsSchema,
+  listOrdersResultSchema,
+  listStaffArgsSchema,
+  listStaffResultSchema,
+  sellableItemsArgsSchema,
+  sellableItemsResultSchema,
+  takeOverOrderArgsSchema,
+  tillOrderSchema,
+  tillOrderSummarySchema,
+} from './orders.js';
+import {
+  pairTillArgsSchema,
+  resetStoreArgsSchema,
+  setServerAddressArgsSchema,
+  syncNowArgsSchema,
+  syncStatusArgsSchema,
+  syncStatusSchema,
+} from './sync.js';
 
 /** Every Tauri command the webview may call: its args and result schemas. The Rust side must register each. */
 export const tauriCommands = {
   app_info: { args: appInfoArgsSchema, result: appInfoSchema },
   module_state: { args: moduleStateArgsSchema, result: moduleStateSchema },
   branding_state: { args: brandingStateArgsSchema, result: brandingStateSchema },
+  pair_till: { args: pairTillArgsSchema, result: syncStatusSchema },
+  sync_status: { args: syncStatusArgsSchema, result: syncStatusSchema },
+  sync_now: { args: syncNowArgsSchema, result: syncStatusSchema },
+  set_server_address: { args: setServerAddressArgsSchema, result: syncStatusSchema },
+  reset_store: { args: resetStoreArgsSchema, result: syncStatusSchema },
+  commit_order: { args: commitOrderArgsSchema, result: commitOrderResultSchema },
+  take_over_order: { args: takeOverOrderArgsSchema, result: tillOrderSummarySchema },
+  get_order: { args: getOrderArgsSchema, result: tillOrderSchema },
+  list_orders: { args: listOrdersArgsSchema, result: listOrdersResultSchema },
+  sellable_items: { args: sellableItemsArgsSchema, result: sellableItemsResultSchema },
+  list_staff: { args: listStaffArgsSchema, result: listStaffResultSchema },
 } as const satisfies Record<string, { args: z.ZodObject; result: z.ZodType }>;
 
 export type TauriCommandName = keyof typeof tauriCommands;

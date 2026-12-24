@@ -1,0 +1,9 @@
+{
+  "state": "unpaired",
+  "online": false,
+  "ready": false,
+  "unsentSales": 0,
+  "stuckSales": 0,
+  "appVersion": "0.1.0",
+  "os": "linux"
+}
