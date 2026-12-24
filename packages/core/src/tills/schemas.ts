@@ -58,7 +58,7 @@ export const tillCreateSchema = z.object({
 });
 export type TillCreate = z.infer<typeof tillCreateSchema>;
 
-/** A pairing code, shown once. */
+/** A pairing code, shown once. `pairingCode` is ready to show, like `K7QP-3WMX`. */
 export const pairingCodeResponseSchema = z.object({ pairingCode: z.string(), expiresAt: z.string() });
 export type PairingCodeResponse = z.infer<typeof pairingCodeResponseSchema>;
 

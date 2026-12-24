@@ -144,7 +144,7 @@ createServer(async (request, response) => {
       os: null,
       clockDriftMs: null,
     });
-    json(response, 201, { till, pairingCode: 'K7QP3WMX', expiresAt });
+    json(response, 201, { till, pairingCode: 'K7QP-3WMX', expiresAt });
     return;
   }
   json(response, 503, { error: { code: 'unavailable', message: 'fake API' } });

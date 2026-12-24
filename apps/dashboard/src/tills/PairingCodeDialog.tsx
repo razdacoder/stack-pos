@@ -1,4 +1,4 @@
-import { formatPairingCode, type TillListState } from '@stackpos/core';
+import type { TillListState } from '@stackpos/core';
 import { Banner, Button, Dialog, DialogHeader, HStack, Text, VStack } from '@stackpos/ui';
 
 /** A code as the page holds it, until the dialog closes. The server never shows it again. */
@@ -36,7 +36,7 @@ export function PairingCodeDialog({
               aria-label="Pairing code"
               className="rounded-lg bg-muted p-4 text-center font-mono text-4xl font-semibold tracking-widest"
             >
-              {formatPairingCode(code.pairingCode)}
+              {code.pairingCode}
             </output>
             <Text as="p" color="secondary">
               It works once, until {clockTime(code.expiresAt)}. You won&apos;t see it again after you close this, but

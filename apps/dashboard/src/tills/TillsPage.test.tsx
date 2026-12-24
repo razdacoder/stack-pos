@@ -34,7 +34,7 @@ const till = (change: Partial<TillView> = {}): TillView => ({
 const page = (...tills: TillView[]): TillsPageData => ({ tills, branches: [branch], now: NOW });
 
 function setup(data: TillsPageData | null) {
-  const code = { pairingCode: 'K7QP3WMX', expiresAt: '2026-12-24T12:15:00.000Z' };
+  const code = { pairingCode: 'K7QP-3WMX', expiresAt: '2026-12-24T12:15:00.000Z' };
   const actions = {
     add: vi.fn<TillsActions['add']>(async () => ({
       ok: true,
