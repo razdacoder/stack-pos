@@ -1,0 +1,387 @@
+import { describe, expect, it } from 'vitest';
+import { checkModuleRegistry, defineModule } from '../modules/definition.js';
+import { z } from 'zod';
+import { buildPricingContext } from './context.js';
+import { resolveModuleState } from '../modules/state.js';
+import { defineStrategy } from './strategies.js';
+import { priceOrder, type PricingResult } from './price-order.js';
+import {
+  CONSUMPTION_ADDED,
+  VAT_ADDED,
+  VAT_INCLUDED,
+  context,
+  coreContext,
+  fixed,
+  item,
+  itemId,
+  otherModule,
+  percent,
+  sale,
+  testModule,
+  uuid,
+} from './pricing.spec-helpers.js';
+import type { PricedOrder } from './schemas.js';
+
+function ok(result: PricingResult): PricedOrder {
+  if (!result.ok) throw new Error(`expected a priced order, got ${JSON.stringify(result.issues)}`);
+  return result.order;
+}
+function codes(result: PricingResult): string[] {
+  if (result.ok) throw new Error('expected issues, got a priced order');
+  return result.issues.map((i) => i.code);
+}
+
+describe('priceOrder: the happy path (AC-1, AC-5, AC-6, AC-7)', () => {
+  it('prices added and included VAT with a 10% order discount', () => {
+    const order = ok(
+      priceOrder(
+        sale([item(1, 150_000, 2000, { taxes: [VAT_ADDED] }), item(2, 322_500, 1000, { taxes: [VAT_INCLUDED] })], {
+          orderDiscounts: [percent(1000, 'Staff 10%')],
+        }),
+        coreContext(),
+      ),
+    );
+    expect(order).toEqual({
+      pricingVersion: 1,
+      kind: 'sale',
+      lines: [
+        {
+          itemId: itemId(1),
+          lineNo: 1,
+          unitPrice: 150_000,
+          quantityMilli: 2000,
+          unit: 'each',
+          lineSubtotal: 300_000,
+          lineDiscount: 30_000,
+          lineTax: 20_250,
+          lineTotal: 290_250,
+          voided: false,
+          modifiers: [],
+          taxes: [{ ...VAT_ADDED, amount: 20_250 }],
+        },
+        {
+          itemId: itemId(2),
+          lineNo: 2,
+          unitPrice: 322_500,
+          quantityMilli: 1000,
+          unit: 'each',
+          lineSubtotal: 322_500,
+          lineDiscount: 32_250,
+          lineTax: 20_250,
+          lineTotal: 290_250,
+          voided: false,
+          modifiers: [],
+          taxes: [{ ...VAT_INCLUDED, amount: 20_250 }],
+        },
+      ],
+      discounts: [{ scope: 'order', position: 0, name: 'Staff 10%', kind: 'percent', value: 1000, amount: 62_250 }],
+      subtotal: 622_500,
+      discountTotal: 62_250,
+      taxTotal: 40_500,
+      total: 580_500,
+    });
+  });
+
+  it('gives the same output for the same input, in canonical order', () => {
+    const input = sale([item(2, 100, 1000, { taxes: [CONSUMPTION_ADDED, VAT_ADDED] }), item(1, 333, 1500)]);
+    const a = ok(priceOrder(input, coreContext()));
+    const b = ok(priceOrder(structuredClone(input), coreContext()));
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(a.lines.map((l) => l.lineNo)).toEqual([1, 2]);
+    expect(a.lines[1]?.taxes.map((t) => t.taxRateId)).toEqual([VAT_ADDED.taxRateId, CONSUMPTION_ADDED.taxRateId]);
+  });
+
+  it('prices an empty order as zero', () => {
+    expect(ok(priceOrder(sale([]), coreContext()))).toMatchObject({ lines: [], subtotal: 0, total: 0 });
+  });
+});
+
+describe('priceOrder: rounding and modifiers (AC-2, AC-3)', () => {
+  it('rounds 7.5% on ₦3.33 to 25 kobo', () => {
+    const order = ok(priceOrder(sale([item(1, 333, 1000, { taxes: [VAT_ADDED] })]), coreContext()));
+    expect(order.lines[0]).toMatchObject({ lineTax: 25, lineTotal: 358 });
+  });
+
+  it('rounds the base and each modifier once on a fractional quantity', () => {
+    const cheese = { modifierId: uuid(77) as never, groupName: 'Extras', name: 'Cheese', unitPrice: 30_000 };
+    const order = ok(priceOrder(sale([item(1, 150_000, 1234, { modifiers: [cheese] })]), coreContext()));
+    expect(order.lines[0]).toMatchObject({ lineSubtotal: 185_100 + 37_020, lineTotal: 222_120 });
+    expect(order.lines[0]?.modifiers[0]).toMatchObject({ quantityMilli: 1000, amount: 37_020 });
+  });
+});
+
+describe('priceOrder: discounts (AC-4, AC-5, AC-11)', () => {
+  it('applies one line discount and keeps a 0 row for a percent on a free line', () => {
+    const order = ok(
+      priceOrder(
+        sale([item(1, 1000, 1000, { discounts: [fixed(1000)] }), item(2, 0, 1000, { discounts: [percent(500)] })]),
+        coreContext(),
+      ),
+    );
+    expect(order.lines.map((l) => l.lineTotal)).toEqual([0, 0]);
+    expect(order.discounts.map((d) => [d.scope, d.lineNo, d.amount])).toEqual([
+      ['line', 1, 1000],
+      ['line', 2, 0],
+    ]);
+  });
+
+  it('refuses a second line discount, an oversized fixed discount and a bad value, all at once', () => {
+    const result = priceOrder(
+      sale(
+        [
+          item(1, 1000, 1000, { discounts: [percent(100), percent(200)] }),
+          item(2, 300, 1000, { discounts: [fixed(500)] }),
+          item(3, 300, 1000, { discounts: [percent(20_000)] }),
+        ],
+        { orderDiscounts: [fixed(0)] },
+      ),
+      coreContext(),
+    );
+    expect(codes(result)).toEqual(['multiple_line_discounts', 'discount_invalid', 'discount_invalid']);
+    const oversize = priceOrder(sale([item(2, 300, 1000, { discounts: [fixed(500)] })]), coreContext());
+    expect(codes(oversize)).toEqual(['discount_exceeds_line']);
+  });
+
+  it('applies order discounts in sequence and records their position', () => {
+    const lines = [item(1, 10_000, 1000)];
+    const fixedFirst = ok(priceOrder(sale(lines, { orderDiscounts: [fixed(1000), percent(1000)] }), coreContext()));
+    const percentFirst = ok(priceOrder(sale(lines, { orderDiscounts: [percent(1000), fixed(1000)] }), coreContext()));
+    expect(fixedFirst.discountTotal).toBe(1000 + 900);
+    expect(percentFirst.discountTotal).toBe(1000 + 1000);
+    expect(fixedFirst.discounts.map((d) => [d.position, d.kind, d.amount])).toEqual([
+      [0, 'fixed', 1000],
+      [1, 'percent', 900],
+    ]);
+  });
+
+  it('spreads an order discount by largest remainder, after line discounts', () => {
+    const order = ok(
+      priceOrder(
+        sale([item(1, 3000, 1000), item(2, 2500, 1000, { discounts: [fixed(500)] }), item(3, 1000, 1000)], {
+          orderDiscounts: [fixed(1000)],
+        }),
+        coreContext(),
+      ),
+    );
+    expect(order.lines.map((l) => l.lineDiscount)).toEqual([500, 500 + 333, 167]);
+    expect(order.discountTotal).toBe(1500);
+  });
+
+  it('refuses an order discount larger than what remains', () => {
+    const result = priceOrder(sale([item(1, 1000, 1000)], { orderDiscounts: [fixed(1001)] }), coreContext());
+    expect(codes(result)).toEqual(['discount_exceeds_order']);
+  });
+});
+
+describe('priceOrder: tax modes (AC-6)', () => {
+  it('mixes an included VAT and an added consumption tax on a discounted line', () => {
+    const order = ok(
+      priceOrder(
+        sale([item(1, 21_500, 1000, { taxes: [VAT_INCLUDED, { ...CONSUMPTION_ADDED }], discounts: [percent(5000)] })]),
+        coreContext(),
+      ),
+    );
+    expect(order.lines[0]).toMatchObject({ lineSubtotal: 21_500, lineDiscount: 10_750, lineTax: 1250 });
+    expect(order.lines[0]?.taxes.map((t) => t.amount)).toEqual([750, 500]);
+    expect(order.lines[0]?.lineTotal).toBe(10_750 + 500);
+  });
+
+  it('refuses the same tax rate twice on a line', () => {
+    expect(codes(priceOrder(sale([item(1, 100, 1000, { taxes: [VAT_ADDED, VAT_ADDED] })]), coreContext()))).toEqual([
+      'tax_rate_duplicate',
+    ]);
+  });
+});
+
+describe('priceOrder: voided lines (AC-7)', () => {
+  it('keeps a voided line priced but out of totals, allocation and charges', () => {
+    const ctx = context([testModule]);
+    const order = ok(
+      priceOrder(
+        sale(
+          [
+            item(1, 10_000, 1000, { taxes: [VAT_ADDED] }),
+            item(2, 5000, 1000, { voided: true, discounts: [fixed(100)], taxes: [VAT_ADDED] }),
+          ],
+          { orderDiscounts: [fixed(1000)] },
+        ),
+        ctx,
+      ),
+    );
+    const voided = order.lines.find((l) => l.lineNo === 2);
+    expect(voided).toMatchObject({ voided: true, lineDiscount: 100, lineTax: 368 });
+    expect(order.lines.find((l) => l.lineNo === 1)?.lineDiscount).toBe(1000);
+    const charge = order.lines.find((l) => l.chargeKey !== undefined);
+    expect(charge?.lineSubtotal).toBe(900); // 10% of the 9000 net of line 1 only
+    expect(order.subtotal).toBe(10_000 + 900);
+    expect(order.discounts.map((d) => [d.scope, d.lineNo, d.amount])).toEqual([
+      ['line', 2, 100],
+      ['order', undefined, 1000],
+    ]);
+  });
+});
+
+describe('priceOrder: strategies (AC-8, AC-11)', () => {
+  it('prices a module strategy and refuses it once the module is off', () => {
+    const line = { ...item(1, 0, 0), strategy: 'test.per_kg', strategyInput: { pricePerKg: 150_000, grams: 1234 } };
+    const order = ok(priceOrder(sale([line]), context([testModule])));
+    expect(order.lines[0]).toMatchObject({ unit: 'kg', quantityMilli: 1234, lineSubtotal: 185_100 });
+    expect(codes(priceOrder(sale([line]), context([testModule], [])))).toEqual(['pricing_strategy_unknown']);
+    expect(codes(priceOrder(sale([{ ...line, strategy: 'test.nope' }]), context([testModule])))).toEqual([
+      'pricing_strategy_unknown',
+    ]);
+  });
+
+  it('turns bad strategy input, a float result and a throw into issues', () => {
+    const ctx = context([testModule]);
+    const bad = priceOrder(
+      sale([
+        { ...item(1, 0, 0), strategy: 'test.per_kg', strategyInput: { pricePerKg: 'x' } },
+        { ...item(2, 0, 0), strategy: 'test.float', strategyInput: {} },
+        { ...item(3, 0, 0), strategy: 'test.throws', strategyInput: {} },
+      ]),
+      ctx,
+    );
+    expect(codes(bad)).toEqual(['strategy_input_invalid', 'strategy_result_invalid', 'strategy_failed']);
+  });
+
+  it('refuses an item line without a positive quantity', () => {
+    expect(codes(priceOrder(sale([item(1, 100, -1000)]), coreContext()))).toEqual(['quantity_not_positive']);
+    expect(codes(priceOrder(sale([item(1, 100, 0)]), coreContext()))).toEqual(['quantity_not_positive']);
+  });
+
+  it('reports duplicate keys and bad prefixes at registry check', () => {
+    const strategy = defineStrategy({
+      key: 'test.per_kg',
+      input: z.object({}),
+      resolve: () => ({ unitPrice: 0, quantityMilli: 1000, unit: 'each' }),
+    });
+    const twin = defineModule({ ...testModule, key: 'twin', pricingStrategies: [strategy] });
+    const problems = checkModuleRegistry([testModule, twin]);
+    expect(problems.some((p) => p.includes('must be "twin.<name>"'))).toBe(true);
+    const state = resolveModuleState({ knownKeys: [], primaryModule: null, rows: [], gate: () => true });
+    expect(() => buildPricingContext({ modules: [testModule, twin], state, branchId: uuid(1), taxRates: [] })).toThrow(
+      'module registry is invalid',
+    );
+  });
+
+  it('refuses duplicate line numbers across every kind of line', () => {
+    const result = priceOrder(
+      sale([item(1, 100, 1000), item(1, 100, 1000)], {
+        chargeLines: [{ chargeKey: 'test.service_charge', itemId: itemId(5), lineNo: 1 }],
+      }),
+      context([testModule]),
+    );
+    expect(codes(result)).toEqual(['duplicate_line_no', 'duplicate_line_no']);
+  });
+});
+
+describe('priceOrder: charges (AC-9)', () => {
+  it('adds a service charge with VAT on the discounted items, after them', () => {
+    const order = ok(
+      priceOrder(
+        sale([item(1, 10_000, 1000, { taxes: [VAT_ADDED] })], { orderDiscounts: [percent(1000)] }),
+        context([testModule, otherModule]),
+      ),
+    );
+    expect(order.lines.map((l) => [l.lineNo, l.chargeKey])).toEqual([
+      [1, undefined],
+      [2, 'test.service_charge'],
+    ]);
+    expect(order.lines[1]).toMatchObject({
+      itemId: itemId(900),
+      unitPrice: 900,
+      quantityMilli: 1000,
+      unit: 'each',
+      lineSubtotal: 900,
+      lineDiscount: 0,
+      lineTax: 68,
+      lineTotal: 968,
+      chargeName: 'Service charge',
+    });
+    expect(order.discounts).toHaveLength(1);
+    expect(order.lines[0]?.lineDiscount).toBe(1000);
+  });
+
+  it("runs only the order's own module's charges, and honours options", () => {
+    const ctx = context([testModule, otherModule]);
+    const lines = [item(1, 10_000, 1000)];
+    expect(ok(priceOrder(sale(lines, { module: 'other' }), ctx)).lines.map((l) => l.chargeKey)).toEqual([
+      undefined,
+      'other.delivery',
+    ]);
+    const takeaway = sale(lines, { chargeOptions: { 'test.service_charge': 'takeaway' } });
+    expect(ok(priceOrder(takeaway, ctx)).lines).toHaveLength(1);
+    const bad = sale(lines, { chargeOptions: { 'test.service_charge': 'drive_through' } });
+    expect(codes(priceOrder(bad, ctx))).toEqual(['charge_options_invalid']);
+  });
+
+  it('keeps a stored charge line ID and number when an item is added after it', () => {
+    const ctx = context([testModule]);
+    const order = ok(
+      priceOrder(
+        sale([item(1, 10_000, 1000), item(3, 5000, 1000)], {
+          chargeLines: [{ chargeKey: 'test.service_charge', itemId: itemId(42), lineNo: 2 }],
+        }),
+        ctx,
+      ),
+    );
+    expect(order.lines.map((l) => [l.lineNo, l.itemId])).toEqual([
+      [1, itemId(1)],
+      [2, itemId(42)],
+      [3, itemId(3)],
+    ]);
+    expect(order.lines[1]?.lineSubtotal).toBe(1500);
+  });
+
+  it('numbers a new charge above every line in use', () => {
+    const order = ok(priceOrder(sale([item(4, 10_000, 1000), item(2, 100, 1000)]), context([testModule])));
+    expect(order.lines.map((l) => l.lineNo)).toEqual([2, 4, 5]);
+  });
+
+  it('refuses a discount on a charge line', () => {
+    const result = priceOrder(
+      sale([item(1, 10_000, 1000)], {
+        chargeLines: [{ chargeKey: 'test.service_charge', itemId: itemId(42), lineNo: 2, discounts: [percent(100)] }],
+      }),
+      context([testModule]),
+    );
+    expect(codes(result)).toEqual(['line_discount_on_charge']);
+  });
+
+  it('turns a bad charge step into charge_invalid', () => {
+    const broken = defineModule({
+      ...testModule,
+      key: 'broken',
+      pricingStrategies: [],
+      charges: [
+        {
+          key: 'broken.throws',
+          options: z.undefined().optional(),
+          compute: () => {
+            throw new Error('boom');
+          },
+        },
+        {
+          key: 'broken.wrong_key',
+          options: z.undefined().optional(),
+          compute: () => ({ chargeKey: 'broken.other', name: 'X', amount: 1, taxes: [] }),
+        },
+        {
+          key: 'broken.float',
+          options: z.undefined().optional(),
+          compute: () => ({ chargeKey: 'broken.float', name: 'X', amount: 1.5, taxes: [] }),
+        },
+      ],
+    });
+    const result = priceOrder(sale([item(1, 100, 1000)], { module: 'broken' }), context([broken], ['broken']));
+    expect(codes(result)).toEqual(['charge_invalid', 'charge_invalid', 'charge_invalid']);
+  });
+});
+
+describe('priceOrder: range (AC-12)', () => {
+  it('refuses an amount outside the safe range instead of a wrong number', () => {
+    const result = priceOrder(sale([item(1, Number.MAX_SAFE_INTEGER - 1, 5000)]), coreContext());
+    expect(codes(result)).toContain('money_out_of_range');
+  });
+});

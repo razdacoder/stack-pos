@@ -1,0 +1,136 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 3000,
+          "quantityMilli": 1000
+        }
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 2500,
+          "quantityMilli": 1000
+        },
+        "discounts": [
+          {
+            "name": "Promo",
+            "kind": "fixed",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003eb",
+        "lineNo": 3,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 1000,
+          "quantityMilli": 1000
+        }
+      }
+    ],
+    "orderDiscounts": [
+      {
+        "name": "Ten naira",
+        "kind": "fixed",
+        "value": 1000
+      },
+      {
+        "name": "Staff",
+        "kind": "percent",
+        "value": 1000
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 3000,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 3000,
+        "lineDiscount": 750,
+        "lineTax": 0,
+        "lineTotal": 2250,
+        "voided": false,
+        "modifiers": [],
+        "taxes": []
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "unitPrice": 2500,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 2500,
+        "lineDiscount": 1000,
+        "lineTax": 0,
+        "lineTotal": 1500,
+        "voided": false,
+        "modifiers": [],
+        "taxes": []
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003eb",
+        "lineNo": 3,
+        "unitPrice": 1000,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 1000,
+        "lineDiscount": 250,
+        "lineTax": 0,
+        "lineTotal": 750,
+        "voided": false,
+        "modifiers": [],
+        "taxes": []
+      }
+    ],
+    "discounts": [
+      {
+        "scope": "line",
+        "position": 0,
+        "lineNo": 2,
+        "name": "Promo",
+        "kind": "fixed",
+        "value": 500,
+        "amount": 500
+      },
+      {
+        "scope": "order",
+        "position": 0,
+        "name": "Ten naira",
+        "kind": "fixed",
+        "value": 1000,
+        "amount": 1000
+      },
+      {
+        "scope": "order",
+        "position": 1,
+        "name": "Staff",
+        "kind": "percent",
+        "value": 1000,
+        "amount": 500
+      }
+    ],
+    "subtotal": 6500,
+    "discountTotal": 2000,
+    "taxTotal": 0,
+    "total": 4500
+  }
+}

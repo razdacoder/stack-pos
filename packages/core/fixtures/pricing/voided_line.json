@@ -1,0 +1,132 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 10000,
+          "quantityMilli": 1000
+        },
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": false
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 5000,
+          "quantityMilli": 1000
+        },
+        "voided": true,
+        "discounts": [
+          {
+            "name": "Promo",
+            "kind": "fixed",
+            "value": 100
+          }
+        ],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": false
+          }
+        ]
+      }
+    ],
+    "orderDiscounts": [
+      {
+        "name": "Ten naira",
+        "kind": "fixed",
+        "value": 1000
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 10000,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 10000,
+        "lineDiscount": 1000,
+        "lineTax": 675,
+        "lineTotal": 9675,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": false,
+            "amount": 675
+          }
+        ]
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "unitPrice": 5000,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 5000,
+        "lineDiscount": 100,
+        "lineTax": 368,
+        "lineTotal": 5268,
+        "voided": true,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": false,
+            "amount": 368
+          }
+        ]
+      }
+    ],
+    "discounts": [
+      {
+        "scope": "line",
+        "position": 0,
+        "lineNo": 2,
+        "name": "Promo",
+        "kind": "fixed",
+        "value": 100,
+        "amount": 100
+      },
+      {
+        "scope": "order",
+        "position": 0,
+        "name": "Ten naira",
+        "kind": "fixed",
+        "value": 1000,
+        "amount": 1000
+      }
+    ],
+    "subtotal": 10000,
+    "discountTotal": 1000,
+    "taxTotal": 675,
+    "total": 9675
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 100,
+          "quantityMilli": 1000
+        }
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 100,
+          "quantityMilli": 1000
+        }
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003eb",
+        "lineNo": 3,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 100,
+          "quantityMilli": 1000
+        }
+      }
+    ],
+    "orderDiscounts": [
+      {
+        "name": "Two kobo",
+        "kind": "fixed",
+        "value": 2
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 100,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 100,
+        "lineDiscount": 1,
+        "lineTax": 0,
+        "lineTotal": 99,
+        "voided": false,
+        "modifiers": [],
+        "taxes": []
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "unitPrice": 100,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 100,
+        "lineDiscount": 1,
+        "lineTax": 0,
+        "lineTotal": 99,
+        "voided": false,
+        "modifiers": [],
+        "taxes": []
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003eb",
+        "lineNo": 3,
+        "unitPrice": 100,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 100,
+        "lineDiscount": 0,
+        "lineTax": 0,
+        "lineTotal": 100,
+        "voided": false,
+        "modifiers": [],
+        "taxes": []
+      }
+    ],
+    "discounts": [
+      {
+        "scope": "order",
+        "position": 0,
+        "name": "Two kobo",
+        "kind": "fixed",
+        "value": 2,
+        "amount": 2
+      }
+    ],
+    "subtotal": 300,
+    "discountTotal": 2,
+    "taxTotal": 0,
+    "total": 298
+  }
+}

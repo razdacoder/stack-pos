@@ -1,0 +1,115 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 150000,
+          "quantityMilli": 2000
+        },
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": false
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 322500,
+          "quantityMilli": 1000
+        },
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true
+          }
+        ]
+      }
+    ],
+    "orderDiscounts": [
+      {
+        "name": "Staff 10%",
+        "kind": "percent",
+        "value": 1000
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 150000,
+        "quantityMilli": 2000,
+        "unit": "each",
+        "lineSubtotal": 300000,
+        "lineDiscount": 30000,
+        "lineTax": 20250,
+        "lineTotal": 290250,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": false,
+            "amount": 20250
+          }
+        ]
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "unitPrice": 322500,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 322500,
+        "lineDiscount": 32250,
+        "lineTax": 20250,
+        "lineTotal": 290250,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true,
+            "amount": 20250
+          }
+        ]
+      }
+    ],
+    "discounts": [
+      {
+        "scope": "order",
+        "position": 0,
+        "name": "Staff 10%",
+        "kind": "percent",
+        "value": 1000,
+        "amount": 62250
+      }
+    ],
+    "subtotal": 622500,
+    "discountTotal": 62250,
+    "taxTotal": 40500,
+    "total": 580500
+  }
+}
