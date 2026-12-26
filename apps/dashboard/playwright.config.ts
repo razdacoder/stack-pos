@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
   forbidOnly: Boolean(process.env.CI),
+  // The first page load compiles every module and takes about 17 s here, so 30 s (the default) is tight on CI.
+  timeout: 60_000,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: 'http://localhost:3100' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

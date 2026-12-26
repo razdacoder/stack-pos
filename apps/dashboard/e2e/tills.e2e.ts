@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { interactive } from './interactive';
 
 // covers: spec 0008 AC-26 in a real browser: the list, adding a till with the keyboard, and a narrow window.
 test.beforeEach(async ({ context }) => {
@@ -7,10 +8,11 @@ test.beforeEach(async ({ context }) => {
 
 test('AC-26: lists the tills and adds one with the keyboard, showing its code once', async ({ page }) => {
   await page.goto('/settings/tills');
-  await page.waitForLoadState('networkidle');
   await expect(page.getByRole('row', { name: /Drive through/ })).toContainText('2 changes kept back');
 
-  await page.getByRole('button', { name: 'Add a till' }).press('Enter');
+  const add = page.getByRole('button', { name: 'Add a till' });
+  await interactive(add);
+  await add.press('Enter');
   await page.getByLabel(/Name/).fill('Back office');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('status', { name: 'Pairing code' })).toHaveText('K7QP-3WMX');
