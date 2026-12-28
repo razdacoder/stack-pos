@@ -31,7 +31,7 @@ spec [0007](../specs/0007-order-workflow-engine/index.md) · code in `packages/c
 - [x] Verify it: `/check verify order workflow engine`
 - [x] Test it: `/test order workflow engine`
 
-### 9. Device pairing & offline sync · in-progress · GA
+### 9. Device pairing & offline sync · done · GA
 Pair a till with a code, cache what it needs locally, write every event to an outbox, push with idempotency keys, and flag conflicts for a manager.
 **Done when:** a paired till sells with the network cut; queued events sync once it returns; pushing the same batch twice creates no duplicates; order numbers stay unique per device offline; tokens can be revoked; the till shows online state and outbox count.
 spec [0008](../specs/0008-device-pairing-offline-sync/index.md) · code in `packages/core/src/contracts/sync`, `packages/db/drizzle/20261224165658_till_sync`, `apps/api/src/{tills,sync}`, `apps/pos-desktop/src-tauri/src/{store,sync}`, `apps/pos-desktop/src/{pairing,sync-status,dev}`, `apps/dashboard/src/tills`
