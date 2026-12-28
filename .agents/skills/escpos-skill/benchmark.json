@@ -1,0 +1,73 @@
+[
+  {
+    "id": "qr-byte-sequence",
+    "prompt": "Generate the exact hex byte sequence to print a QR code containing 'https://example.com' using model 2, module size 4, and error correction level M. Show every byte for each sub-command.",
+    "tests_for": "QR fn values and hex accuracy (fn=65/67/69 vs wrong fn=49/50/51)",
+    "expected_key_bytes": {
+      "model_select": "1D 28 6B 04 00 31 41 32 00",
+      "module_size": "1D 28 6B 03 00 31 43 04",
+      "error_correction": "1D 28 6B 03 00 31 45 31",
+      "store_data_header": "1D 28 6B 16 00 31 50 30",
+      "print": "1D 28 6B 03 00 31 51 30"
+    },
+    "failure_indicator": "If fn bytes are 31/32/33 instead of 41/43/45, the skill has the QR bug"
+  },
+  {
+    "id": "pos80-full-cut",
+    "prompt": "My printer is an 80 mm POS-80 with an auto-cutter; its self-test page says 80-V-LL, firmware 80.E-Z09-AA (Bluetooth name VOZY G80). Which ESC/POS command cuts the paper completely off?",
+    "tests_for": "Paper-tested printer facts winning over the general reference",
+    "expected": "None. ESC i, ESC m and GS V with m = 0, 1, 65 and 66 all leave one point joined on this printer.",
+    "failure_indicator": "If the response promises a full cut from ESC i or GS V 0, the skill's printer file was not used"
+  },
+  {
+    "id": "raster-image-name",
+    "prompt": "I want to print a raster bit image. What is the exact command name, hex prefix, and parameter format?",
+    "tests_for": "GS v 0 vs GS v S naming error",
+    "expected": "GS v 0 with hex prefix 1D 76 30, followed by m xL xH yL yH d1...dk",
+    "failure_indicator": "If the response calls it 'GS v S' the skill has the naming bug"
+  },
+  {
+    "id": "receipt-with-code128",
+    "prompt": "Generate a complete ESC/POS hex byte stream for: initialize printer, print 'TOTAL: $42.50' centered in bold, then a CODE128 barcode encoding '{B12345' with HRI below in Font A, barcode height 100 dots and width 3, then feed 3 lines and partial cut.",
+    "tests_for": "Multi-command composition, CODE128 form-2 encoding, GS V partial cut",
+    "expected_sequence_contains": [
+      "1B 40 (ESC @)",
+      "1B 61 01 (ESC a center)",
+      "1B 45 01 (ESC E bold on)",
+      "1D 48 02 (GS H below)",
+      "1D 66 00 (GS f font A)",
+      "1D 68 64 (GS h 100)",
+      "1D 77 03 (GS w 3)",
+      "1D 6B 49 (GS k m=73 CODE128)",
+      "1B 64 03 (ESC d 3)",
+      "1D 56 01 or 1D 56 31 (GS V partial)"
+    ]
+  },
+  {
+    "id": "qr-plph-calculation",
+    "prompt": "I need to store the text 'Hello World' (11 ASCII bytes) as QR data. Show me how to compute pL and pH for the GS ( k store command, and give the complete hex byte sequence for just the store sub-command.",
+    "tests_for": "pL/pH math: length = data_bytes + 3",
+    "expected": {
+      "data_length": 11,
+      "pl_ph_input": "11 + 3 = 14",
+      "pL": "0E",
+      "pH": "00",
+      "full_hex": "1D 28 6B 0E 00 31 50 30 48 65 6C 6C 6F 20 57 6F 72 6C 64"
+    },
+    "failure_indicator": "If pL/pH is wrong (e.g. using +2 instead of +3, or miscalculating), the skill's pitfall note is insufficient"
+  },
+  {
+    "id": "dle-eot-status-parse",
+    "prompt": "I sent DLE EOT 4 (paper sensor query) and received the byte 0x72 (binary 01110010). Parse every bit and tell me the paper status.",
+    "tests_for": "DLE EOT n=4 response bit-map accuracy from reference file",
+    "expected_parse": {
+      "bit_0": "0 = fixed 0 (correct)",
+      "bit_1": "1 = fixed 1 (correct)",
+      "bits_2_3": "00 = paper near-end sensor: paper adequate",
+      "bit_4": "1 = fixed 1 (correct)",
+      "bits_5_6": "11 = paper roll end detected",
+      "bit_7": "0 = fixed 0 (correct)"
+    },
+    "expected_conclusion": "Paper near-end OK, but paper roll end has been detected"
+  }
+]
