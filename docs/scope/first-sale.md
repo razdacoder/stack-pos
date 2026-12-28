@@ -58,7 +58,7 @@ spec [0009](../specs/0009-first-sale-thread/index.md) · code in `packages/core/
   - [x] Till login holds up: PIN waits, idle lock, cart kept or cleared, logout when a person changes (AC-14 to AC-17)
   - [x] Selling holds up: search in a big catalog, prices kept in the cart, unknown payment outcome, price corpus on screen (AC-18 to AC-21)
   - [x] Dashboard complete: product edits, PIN reset and archive, order detail, home page (AC-8, AC-11 to AC-13, AC-22, AC-23)
-- [ ] Verify it: `/check verify first sale thread`
+- [x] Verify it: `/check verify first sale thread` (passed on this computer; the CI run, AC-24, is still to come)
 - [ ] Test it: `/test first sale thread`
 
 ### 11. Receipt printing & cash drawer · needs a decision
