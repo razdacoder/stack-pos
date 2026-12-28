@@ -45,7 +45,7 @@ spec [0008](../specs/0008-device-pairing-offline-sync/index.md) · code in `pack
 - [x] Verify it: `/check verify device pairing & offline sync`
 - [x] Test it: `/test device pairing & offline sync`
 - [x] Review it (fresh model): `/check review device pairing & offline sync`
-- [ ] Document it: `/document device pairing & offline sync`
+- [x] Document it: `/document device pairing & offline sync`
 
 ### 10. First sale thread · needs a decision
 The minimal setup wizard (business, type, currency, first branch, owner), one product, a cashier PIN login on the till, a cash sale, and the order list in the dashboard.
