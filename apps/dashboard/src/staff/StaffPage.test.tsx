@@ -64,11 +64,19 @@ describe('the staff page', () => {
 
   it('AC-13: resets a PIN', async () => {
     const { resetPin } = open([ada, bola]);
-    await press('Reset the PIN of Bola');
+    await press('Reset PIN, Bola');
     type(/^New PIN(?! for)/, '573820');
     await press('Set the new PIN');
     expect(resetPin).toHaveBeenCalledWith(bola.id, '573820');
     expect(screen.getByText('Bola has a new PIN')).toBeTruthy();
+  });
+
+  it.each([
+    [true, 'Reset PIN'],
+    [false, 'Set a PIN'],
+  ])('names the PIN button by the words on it (hasPin %s)', (hasPin, words) => {
+    open([ada, { ...bola, hasPin }]);
+    expect(screen.getByRole('button', { name: `${words}, Bola` }).textContent).toContain(words);
   });
 
   it('AC-13: archives a cashier after asking, and never offers it for the owner', async () => {

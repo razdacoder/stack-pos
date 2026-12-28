@@ -101,7 +101,7 @@ export function StaffPage({ data, actions }: { data: StaffPageData | null; actio
                 <TableCell>
                   <HStack gap={2}>
                     <Button
-                      label={`${person.hasPin ? 'Reset' : 'Set'} the PIN of ${person.name}`}
+                      label={`${person.hasPin ? 'Reset PIN' : 'Set a PIN'}, ${person.name}`}
                       size="sm"
                       onClick={() => setOpen({ kind: 'pin', person })}
                     >
