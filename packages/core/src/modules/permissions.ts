@@ -2,11 +2,11 @@
 export interface PermissionDef {
   key: string;
   description: string;
-  /** Role keys that get it in the default role seed (feature 14). */
+  /** Role keys that get it in the roles setup creates (spec 0009). */
   defaultRoles: readonly string[];
 }
 
-/** Core permission keys (specs 0004, 0005, 0007 and 0008). */
+/** Core permission keys (specs 0004, 0005, 0007, 0008 and 0009). */
 export const corePermissions = {
   modulesManage: 'modules.manage',
   systemRestart: 'system.restart',
@@ -16,9 +16,12 @@ export const corePermissions = {
   ordersTakeOver: 'orders.take_over',
   tillsManage: 'tills.manage',
   tillsRecover: 'tills.recover',
+  ordersView: 'orders.view',
+  catalogManage: 'catalog.manage',
+  staffManage: 'staff.manage',
 } as const;
 
-/** Every core permission with its default roles, the core half of the default role seed (feature 14). */
+/** Every core permission with its default roles, the core half of the roles setup creates (spec 0009). */
 export const corePermissionDefs: readonly PermissionDef[] = [
   {
     key: corePermissions.modulesManage,
@@ -48,4 +51,11 @@ export const corePermissionDefs: readonly PermissionDef[] = [
     description: 'Let a revoked till send its last sales',
     defaultRoles: ['owner'],
   },
+  { key: corePermissions.ordersView, description: 'See orders in the dashboard', defaultRoles: ['owner', 'manager'] },
+  {
+    key: corePermissions.catalogManage,
+    description: 'Add, change and archive products',
+    defaultRoles: ['owner', 'manager'],
+  },
+  { key: corePermissions.staffManage, description: 'Add staff and reset their PINs', defaultRoles: ['owner'] },
 ];

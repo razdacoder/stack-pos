@@ -155,7 +155,7 @@ export const sellableItemsResultSchema = contract(z.object({ items: z.array(sell
   boundary: 'tauri',
 });
 
-/** Someone who can work at this till. Never carries a PIN hash. */
+/** Someone who can log in at this till: they work in its branch and have a PIN. Never carries a PIN hash. */
 export const tillStaffSchema = contract(
   z.object({
     userId: userIdSchema,

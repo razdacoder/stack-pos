@@ -132,6 +132,20 @@
       "x-boundary": "value",
       "x-rust": "crate::CurrencyCode"
     },
+    "CurrentStaffArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "CurrentStaffResult": {
+      "properties": {
+        "staff": {
+          "$ref": "#/definitions/TillStaff"
+        }
+      },
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "CustomerId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -262,6 +276,29 @@
         }
       },
       "required": ["staff"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "LogInArgs": {
+      "properties": {
+        "pin": {
+          "type": "string"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["userId", "pin"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "LogOutArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "LogOutResult": {
+      "properties": {},
       "type": "object",
       "x-boundary": "tauri"
     },
@@ -903,6 +940,28 @@
       "required": ["payment"],
       "type": "object",
       "x-boundary": "sync"
+    },
+    "PinLockedDetails": {
+      "properties": {
+        "until": {
+          "$ref": "#/definitions/Timestamp"
+        }
+      },
+      "required": ["until"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "PinWrongDetails": {
+      "properties": {
+        "triesLeft": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": ["triesLeft"],
+      "type": "object",
+      "x-boundary": "tauri"
     },
     "PreviousTill": {
       "properties": {
@@ -2803,9 +2862,12 @@
     "app_info",
     "branding_state",
     "commit_order",
+    "current_staff",
     "get_order",
     "list_orders",
     "list_staff",
+    "log_in",
+    "log_out",
     "module_state",
     "pair_till",
     "reset_store",

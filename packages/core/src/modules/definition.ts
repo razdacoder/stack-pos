@@ -12,6 +12,8 @@ export interface ModuleDefinition<S extends SettingsSchema = SettingsSchema> {
   readonly key: string;
   /** Display name. */
   readonly name: string;
+  /** The setup wizard may start a business of this type (spec 0009). Off until its first sale works end to end. */
+  readonly availableForSetup?: boolean;
   /** Words banned from core code; equals `stackpos.vocabulary` in package.json. */
   readonly vocabulary: readonly string[];
   /** Flat settings schema; must parse `{}`. */

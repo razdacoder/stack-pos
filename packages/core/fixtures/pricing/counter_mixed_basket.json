@@ -1,0 +1,123 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 5000,
+          "quantityMilli": 12000
+        },
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": false
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 1075,
+          "quantityMilli": 2000
+        },
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d4",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003eb",
+        "lineNo": 3,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 250,
+          "quantityMilli": 9999000
+        }
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 5000,
+        "quantityMilli": 12000,
+        "unit": "each",
+        "lineSubtotal": 60000,
+        "lineDiscount": 0,
+        "lineTax": 4500,
+        "lineTotal": 64500,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d1",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": false,
+            "amount": 4500
+          }
+        ]
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "unitPrice": 1075,
+        "quantityMilli": 2000,
+        "unit": "each",
+        "lineSubtotal": 2150,
+        "lineDiscount": 0,
+        "lineTax": 150,
+        "lineTotal": 2150,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d4",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true,
+            "amount": 150
+          }
+        ]
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003eb",
+        "lineNo": 3,
+        "unitPrice": 250,
+        "quantityMilli": 9999000,
+        "unit": "each",
+        "lineSubtotal": 2499750,
+        "lineDiscount": 0,
+        "lineTax": 0,
+        "lineTotal": 2499750,
+        "voided": false,
+        "modifiers": [],
+        "taxes": []
+      }
+    ],
+    "discounts": [],
+    "subtotal": 2561900,
+    "discountTotal": 0,
+    "taxTotal": 4650,
+    "total": 2566400
+  }
+}
