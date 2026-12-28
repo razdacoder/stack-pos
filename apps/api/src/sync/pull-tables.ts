@@ -49,13 +49,26 @@ const NOT_PARKED = `o.id <> ALL($4::uuid[])`;
 
 const changed = `t.row_version >= $1::xid8`;
 const ofThisBranch = `FROM # t WHERE ${changed} AND t.branch_id = $2`;
-const ofOrder = `FROM # t JOIN orders o ON o.id = t.order_id
-  WHERE ((${changed} AND ${ORDER_WINDOW}) OR ${REFRESHED}) AND ${NOT_PARKED}`;
-const ofOrderItem = `FROM # t JOIN order_items i ON i.id = t.order_item_id JOIN orders o ON o.id = i.order_id
-  WHERE ((${changed} AND ${ORDER_WINDOW}) OR ${REFRESHED}) AND ${NOT_PARKED}`;
 
-/** Where each table's rows come from, when that is not simply every changed row. `#` is the table. */
-const sources: Partial<Record<PulledTable, string>> = {
+/**
+ * Rows of orders: those that changed, and all rows of an order the till asked for. Two queries, because the two
+ * conditions are on different tables: joined by an OR, Postgres has to read every order there ever was. An order that
+ * fits both is sent by the first.
+ */
+const ofOrders = (from: string): readonly string[] => [
+  `${from} WHERE ${changed} AND ${ORDER_WINDOW} AND ${NOT_PARKED}`,
+  `${from} WHERE ${REFRESHED} AND ${NOT_PARKED} AND (${changed} AND ${ORDER_WINDOW}) IS NOT TRUE`,
+];
+const ofOrder = ofOrders('FROM # t JOIN orders o ON o.id = t.order_id');
+const ofOrderItem = ofOrders(
+  'FROM # t JOIN order_items i ON i.id = t.order_item_id JOIN orders o ON o.id = i.order_id',
+);
+
+/**
+ * Where each table's rows come from, when that is not simply every changed row: one query, or several that
+ * share no row. `#` is the table.
+ */
+const sources: Partial<Record<PulledTable, string | readonly string[]>> = {
   module_settings: `FROM # t WHERE ${changed} AND (t.branch_id IS NULL OR t.branch_id = $2)`,
   branch_variants: ofThisBranch,
   user_branches: ofThisBranch,
@@ -63,8 +76,7 @@ const sources: Partial<Record<PulledTable, string>> = {
   users: `FROM # t JOIN roles r ON r.id = t.role_id
     LEFT JOIN user_branches here ON here.user_id = t.id AND here.branch_id = $2
     WHERE ${changed} OR here.row_version >= $1::xid8`,
-  orders: `FROM # t JOIN tills ON tills.id = t.till_id JOIN orders o ON o.id = t.id
-    WHERE ((${changed} AND ${ORDER_WINDOW}) OR ${REFRESHED}) AND ${NOT_PARKED}`,
+  orders: ofOrders('FROM # t JOIN tills ON tills.id = t.till_id JOIN orders o ON o.id = t.id'),
   order_items: ofOrder,
   order_discounts: ofOrder,
   payments: ofOrder,
@@ -94,10 +106,12 @@ export const pullTables: readonly PullTable[] = (Object.keys(pulledTables) as Pu
     ...(name === 'orders' ? { till_code: 'tills.code' } : {}),
   };
   const list = columns.map((column) => `${own[column.name] ?? `t."${column.name}"`} AS "${column.name}"`).join(', ');
-  const from = (sources[name] ?? `FROM # t WHERE ${changed}`).replaceAll('#', `"${name}"`);
+  const queries = [sources[name] ?? `FROM # t WHERE ${changed}`]
+    .flat()
+    .map((from) => `SELECT ${list} ${from.replaceAll('#', `"${name}"`)}`);
   return {
     name,
-    text: `${PARAMETERS} SELECT ${list} ${from}`,
+    text: `${PARAMETERS} ${queries.join(' UNION ALL ')}`,
     toRow: (raw) => {
       const row: Record<string, unknown> = {};
       for (const { name: column, key, convert } of columns) {
