@@ -10,7 +10,7 @@ Use Node 26 and the local Postgres 18. For the wizard you need an empty database
 - [x] `pnpm --filter @stackpos/core test` and `pnpm --filter pos-desktop test` → cart, cash sale, lock and selling screens pass → AC-16, AC-18 to AC-21
 - [x] `pnpm --filter dashboard test:e2e` → wizard, sign in, products, staff, orders and home work in a browser → AC-1, AC-5, AC-11 to AC-13, AC-22, AC-23
 - [x] `pnpm check:rust`, `pnpm check:contracts`, `pnpm check:boundaries`, `pnpm typecheck`, `pnpm lint` → all pass
-- [ ] Push the branch → the till job passes in CI, the full run included → AC-24
+- [x] Push the branch → the till job passes in CI, the full run included → AC-24
 
 ## Behaviour (`pnpm dev` plus `pnpm dev:desktop`)
 

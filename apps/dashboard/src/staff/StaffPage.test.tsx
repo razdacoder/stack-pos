@@ -3,7 +3,7 @@
 import type { StaffMember } from '@stackpos/core';
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { fillInJsdom, press, show, type } from '../shared/testing';
+import { fillInJsdom, misnamedButtons, press, show, type } from '../shared/testing';
 import { StaffPage, type StaffActions } from './StaffPage';
 
 beforeAll(fillInJsdom);
@@ -77,6 +77,11 @@ describe('the staff page', () => {
   ])('names the PIN button by the words on it (hasPin %s)', (hasPin, words) => {
     open([ada, { ...bola, hasPin }]);
     expect(screen.getByRole('button', { name: `${words}, Bola` }).textContent).toContain(words);
+  });
+
+  it('names every button by the words on it', () => {
+    open([ada, bola, { ...bola, id: '019b5000-0000-7000-8000-000000000003', name: 'Chidi', hasPin: false }]);
+    expect(misnamedButtons()).toEqual([]);
   });
 
   it('AC-13: archives a cashier after asking, and never offers it for the owner', async () => {

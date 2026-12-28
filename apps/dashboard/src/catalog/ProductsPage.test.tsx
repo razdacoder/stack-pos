@@ -3,7 +3,7 @@
 import type { ProductView } from '@stackpos/core';
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { fillInJsdom, press, show, type } from '../shared/testing';
+import { fillInJsdom, misnamedButtons, press, show, type } from '../shared/testing';
 import type { ProductSave } from './catalog-api';
 import { ProductsPage, type ProductsActions, type ProductsPageData } from './ProductsPage';
 
@@ -36,6 +36,11 @@ function open(products: ProductView[], change: Partial<ProductsActions> = {}, ta
 }
 
 describe('the products page', () => {
+  it('names every button by the words on it', () => {
+    open([water]);
+    expect(misnamedButtons()).toEqual([]);
+  });
+
   it('AC-11: adds a product with the shop’s only tax rate already picked, under one ID however often it is sent', async () => {
     let answers = 0;
     const add = vi.fn<ProductsActions['add']>(async () =>

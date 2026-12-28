@@ -38,3 +38,13 @@ export const press = async (name: string | RegExp, inside: ReturnType<typeof wit
 
 export const type = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+/**
+ * Buttons whose accessible name leaves out the words on them (WCAG 2.5.3). Someone using voice control says what they
+ * see, so a button that reads "Reset PIN" must have that in its name.
+ */
+export const misnamedButtons = () =>
+  screen
+    .getAllByRole('button')
+    .map((button) => ({ words: button.textContent.trim(), name: button.getAttribute('aria-label') }))
+    .filter(({ words, name }) => name !== null && !name.toLowerCase().includes(words.toLowerCase()));

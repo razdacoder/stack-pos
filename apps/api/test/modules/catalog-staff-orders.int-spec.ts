@@ -97,6 +97,14 @@ describe('products, staff and orders', () => {
       expect((await send('POST', 'products', second)).statusCode).toBe(201);
     });
 
+    it('gives a SKU to one of two products added at the same moment (AC-11)', async () => {
+      const twin = () =>
+        send('POST', 'products', { id: newId(productIdSchema), name: 'Twin', price: 100, sku: 'TWIN' });
+      const answers = await Promise.all([twin(), twin()]);
+      expect(answers.map((res) => res.statusCode).toSorted((a, b) => a - b)).toEqual([201, 409]);
+      expect(errorOf(answers.find((res) => res.statusCode === 409)!).code).toBe('sku_taken');
+    });
+
     it('saves one of two edits from the same version, and shows the other what changed (AC-12)', async () => {
       const product = await add({ name: 'Tea', taxRateId: vat });
       const edit = (price: number, taxRateId: string | null) =>
@@ -235,19 +243,33 @@ describe('products, staff and orders', () => {
         await seedOrder(t.db, shop, { occurredAt: n < 60 ? at : new Date(at.getTime() - n * 1000) });
       }
       const seen: { id: string; occurredAt: string }[] = [];
+      const sizes: number[] = [];
       let cursor: string | undefined;
       do {
         const page = ordersResponseSchema.parse(
           (await send('GET', `orders${cursor ? `?cursor=${cursor}` : ''}`)).json(),
         );
         seen.push(...page.orders);
+        sizes.push(page.orders.length);
         cursor = page.nextCursor;
       } while (cursor);
       expect(new Set(seen.map((order) => order.id)).size).toBe(seen.length);
       expect(seen.length).toBeGreaterThanOrEqual(111);
+      expect(sizes.slice(0, 2)).toEqual([50, 50]);
       const times = seen.map((order) => order.occurredAt);
       expect(times).toEqual(times.toSorted().toReversed());
       expect(seen.find((order) => order.occurredAt === at.toISOString())).toBeDefined();
+      expect(await failed(send('GET', 'orders?cursor=nonsense'))).toEqual([400, 'cursor_invalid']);
+    });
+
+    it("gives an order its branch's own time zone, not the business's (AC-22)", async () => {
+      const abroad = await seedShop(t.db);
+      const timezone = 'America/New_York';
+      await t.db.update(schema.branches).set({ timezone }).where(eq(schema.branches.id, abroad.branchId));
+      const id = await seedOrder(t.db, abroad);
+      expect(orderDetailSchema.parse((await send('GET', `orders/${id}`)).json()).timezone).toBe(timezone);
+      const { orders } = ordersResponseSchema.parse((await send('GET', 'orders')).json());
+      expect(orders.find((order) => order.id === id)?.timezone).toBe(timezone);
     });
   });
 });

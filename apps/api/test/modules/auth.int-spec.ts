@@ -144,6 +144,23 @@ describe('dashboard sign in', () => {
     }
   });
 
+  it('starts the 12 idle hours again on every use, but never moves the 7 day end (AC-6)', async () => {
+    const cookie = await sessionCookie(app, owner);
+    const newest = () =>
+      t.db
+        .select()
+        .from(schema.userSessions)
+        .orderBy(sql`${schema.userSessions.createdAt} DESC`)
+        .limit(1)
+        .then(([row]) => row!);
+    const { id, expiresAt } = await newest();
+    const lastActiveAt = new Date(Date.now() - 11 * 3_600_000);
+    await t.db.update(schema.userSessions).set({ lastActiveAt }).where(eq(schema.userSessions.id, id));
+    expect((await me(cookie)).statusCode).toBe(200);
+    await expect.poll(async () => Date.now() - (await newest()).lastActiveAt.getTime()).toBeLessThan(60_000);
+    expect((await newest()).expiresAt).toEqual(expiresAt);
+  });
+
   it('signs someone out the moment they are archived', async () => {
     const id = await someoneAs(app, 'leaver');
     const cookie = await sessionCookie(app, id);

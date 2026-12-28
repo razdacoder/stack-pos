@@ -254,6 +254,36 @@ describe('the cart', () => {
     expect(shown()).toBe(1);
     expect(screen.getByRole('button', { name: 'Add Product 9999' })).toBeTruthy();
   });
+
+  it('AC-18: draws a short last step to the end, by scroll or by button, and starts over for a new search', async () => {
+    core.items = Array.from({ length: 130 }, (_, index) => item(index + 1));
+    await open();
+    await logIn();
+    const list = () => screen.getByRole('list', { name: 'Products' });
+    const shown = () => within(list()).getAllByRole('listitem').length;
+    const frames = async () => {
+      for (let frame = 0; frame < 30; frame++) await pass(16);
+    };
+    await press('Show more products');
+    await frames();
+    expect(shown()).toBe(120);
+    fireEvent.scroll(list().parentElement!);
+    await frames();
+    expect(shown()).toBe(130);
+    expect(screen.queryByRole('button', { name: 'Show more products' })).toBeNull();
+    fireEvent.scroll(list().parentElement!);
+    await frames();
+    expect(shown()).toBe(130);
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'product' } });
+    await answers();
+    expect(shown()).toBe(60);
+    // A search typed while a step is still being drawn stops that step.
+    fireEvent.scroll(list().parentElement!);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'produc' } });
+    await frames();
+    expect(shown()).toBe(60);
+  });
 });
 
 describe('paying', () => {
