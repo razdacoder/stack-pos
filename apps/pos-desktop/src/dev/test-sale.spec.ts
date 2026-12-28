@@ -1,4 +1,4 @@
-// covers: spec 0008 AC-6 (the steps the test sale commits are the ones the contracts and flows allow).
+// covers: spec 0008 AC-6, AC-10 (the steps the test sale commits are the ones the contracts and flows allow).
 import {
   commitOrderArgsSchema,
   orderMovedPayloadSchema,
@@ -10,6 +10,7 @@ import {
   tillStaffSchema,
 } from '@stackpos/core';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { TILL } from '../sync-status/status.fixture.js';
 import { tillModules } from '../modules/registry.js';
 import { cashSale, priceCart, TestSaleRefused } from './test-sale.js';
@@ -55,6 +56,20 @@ describe.each(modules.map((definition) => definition.key))('a cash sale in %s', 
       expect(orderMovedPayloadSchema.parse(moved.payload).transition.automatic).toBe(true);
     }
   });
+});
+
+it('gives every row of every sale an ID of its own, made from the time', () => {
+  const idsIn = (value: unknown, key = ''): string[] => {
+    if (typeof value === 'string') return key === 'id' ? [value] : [];
+    if (typeof value !== 'object' || value === null) return [];
+    return Object.entries(value).flatMap(([name, inner]) => idsIn(inner, name));
+  };
+  const module = modules[0]!.key;
+  const ids = [cashSale(sale(module)), cashSale(sale(module))].flatMap((args) => idsIn(args.steps));
+  // Per sale: the order, its line, that line's tax, the payment, and at least the first status.
+  expect(ids.length).toBeGreaterThanOrEqual(10);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids.filter((made) => !z.uuidv7().safeParse(made).success)).toEqual([]);
 });
 
 it('prices the cart with its taxes', () => {

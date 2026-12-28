@@ -5,6 +5,7 @@ import {
   newId,
   nonNegativeMoney,
   parkedRetryResponseSchema,
+  tillsResponseSchema,
   roleIdSchema,
   taxRateIdSchema,
   tillIdSchema,
@@ -155,6 +156,29 @@ describe('sync push', () => {
     const parked = (await conflictsOf(bad.id)).find((c) => c.reason === 'event_parked');
     expect(parked?.resolution).toBe('applied_on_retry');
     expect(await till.outcomes([broken])).toEqual(['applied']);
+  });
+
+  it('counts on the Tills page only what is still kept back (AC-26)', async () => {
+    const holder = await FakeTill.pair(app, shop.branchId, cashier);
+    const parkedCount = async () => {
+      const res = await app.inject({ method: 'GET', url: '/api/v1/tills' });
+      return tillsResponseSchema.parse(res.json()).tills.find((row) => row.id === holder.id)?.parkedCount;
+    };
+    const payments = [holder.rows([{ unitPrice: 1000 }]), holder.rows([{ unitPrice: 1000 }])].map((order) => {
+      const saved = holder.saved(order);
+      const paid = holder.paid(order.order.id, 100);
+      return { saved, paid, broken: { ...paid, payload: { payment: 'nonsense' } } };
+    });
+    for (const { saved, broken } of payments) {
+      expect(await holder.outcomes([saved, broken])).toEqual(['applied', 'parked']);
+    }
+    expect(await parkedCount()).toBe(2);
+    await t.db
+      .update(schema.syncParkedEvents)
+      .set({ payload: payments[0]!.paid.payload })
+      .where(eq(schema.syncParkedEvents.eventId, payments[0]!.paid.id));
+    expect(await retry(holder.id)).toEqual({ applied: 1, stillParked: 1 });
+    expect(await parkedCount()).toBe(1);
   });
 
   it('names why it parked an event', async () => {
@@ -321,10 +345,10 @@ describe('sync push', () => {
   });
 
   describe('takeover (AC-16)', () => {
-    const takeOver = (by: FakeTill, id: OrderId, approvedByUserId?: UserId) =>
+    const takeOver = (by: FakeTill, id: OrderId, approvedByUserId?: UserId, userId = cashier) =>
       by.post(`orders/${id}/take-over`, {
         envelope: by.envelope(),
-        userId: cashier,
+        userId,
         ...(approvedByUserId ? { approvedByUserId } : {}),
       });
 
@@ -370,6 +394,50 @@ describe('sync push', () => {
       const wrong = await takeOver(till, id, cashier);
       expect([wrong.statusCode, errorOf(wrong).code]).toEqual([403, 'permission_missing']);
       expect((await takeOver(till, id, manager)).statusCode).toBe(200);
+    });
+
+    it('counts a holder as up to date for two minutes after its last contact', async () => {
+      const a = await FakeTill.pair(app, shop.branchId, cashier);
+      const order = a.rows([{ unitPrice: 1000 }]);
+      await a.push([a.saved(order)]);
+      const silentFor = (seconds: number) =>
+        t.db
+          .update(schema.tills)
+          .set({ lastSeenAt: sql`now() - make_interval(secs => ${seconds})` })
+          .where(eq(schema.tills.id, a.id));
+      await silentFor(125);
+      const late = await takeOver(till, order.order.id);
+      expect([late.statusCode, errorOf(late).code]).toEqual([403, 'approval_required']);
+      await silentFor(110);
+      expect((await takeOver(till, order.order.id)).statusCode).toBe(200);
+    });
+
+    it('asks for the permissions people have now, not the ones they had', async () => {
+      const [seller, approver] = [
+        await staff('seller', ['orders.process']),
+        await staff('approver', ['orders.process', 'orders.take_over']),
+      ];
+      const allow = (key: string, permissions: string[]) =>
+        t.db.update(schema.roles).set({ permissions }).where(eq(schema.roles.key, key));
+      const a = await FakeTill.pair(app, shop.branchId, cashier);
+      const order = a.rows([{ unitPrice: 1000 }]);
+      const { id } = order.order;
+      a.unsent = 1;
+      await a.push([a.saved(order)]);
+      const refusal = async () => {
+        const res = await takeOver(till, id, approver, seller);
+        const { code, details } = errorOf(res);
+        return [res.statusCode, code, details];
+      };
+
+      await allow('seller', []);
+      expect(await refusal()).toEqual([403, 'permission_missing', { permission: 'orders.process' }]);
+      await allow('seller', ['orders.process']);
+      await allow('approver', ['orders.process']);
+      expect(await refusal()).toEqual([403, 'permission_missing', { permission: 'orders.take_over' }]);
+      expect((await orderOf(id))?.heldByTillId).toBe(a.id);
+      await allow('approver', ['orders.process', 'orders.take_over']);
+      expect((await takeOver(till, id, approver, seller)).statusCode).toBe(200);
     });
 
     it('refuses a closed order and one of another branch', async () => {

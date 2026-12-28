@@ -103,6 +103,8 @@ export class FakeTill {
   epoch = '';
   cursor: string | undefined;
   unsent = 0;
+  /** How far this till's clock runs ahead of the server's. */
+  clockAheadMs = 12;
   protocolVersion = PROTOCOL_VERSION;
   private seq = 0;
   private orderSeq = 0;
@@ -143,11 +145,15 @@ export class FakeTill {
   }
 
   envelope(tillId = this.id) {
-    return { protocolVersion: this.protocolVersion, tillId, sentAt: toTimestamp(new Date()) };
+    return {
+      protocolVersion: this.protocolVersion,
+      tillId,
+      sentAt: toTimestamp(new Date(Date.now() + this.clockAheadMs)),
+    };
   }
 
   health() {
-    return { appVersion: '0.0.1', os: 'linux', unsentCount: this.unsent, clockDriftMs: 12 };
+    return { appVersion: '0.0.1', os: 'linux', unsentCount: this.unsent, clockDriftMs: this.clockAheadMs };
   }
 
   sendPush(events: readonly TillEvent[], extra: { tillId?: TillId; epoch?: string } = {}) {

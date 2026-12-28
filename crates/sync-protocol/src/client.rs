@@ -424,6 +424,56 @@ mod tests {
         assert!(asked.to_lowercase().contains("x-client-version: 0.1.0"));
     }
 
+    /// Answers one request after another with these, and returns the client and the paths that were asked for.
+    async fn answering_in_turn(answers: Vec<String>) -> (ApiClient, tokio::task::JoinHandle<Vec<String>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = Url::parse(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
+        let asked = tokio::spawn(async move {
+            let mut paths = Vec::new();
+            for answer in answers {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut request = vec![0; 64 * 1024];
+                let read = socket.read(&mut request).await.unwrap();
+                socket.write_all(answer.as_bytes()).await.unwrap();
+                socket.shutdown().await.unwrap();
+                let request = String::from_utf8_lossy(&request[..read]).into_owned();
+                paths.push(request.split(' ').nth(1).unwrap().to_owned());
+            }
+            paths
+        });
+        (ApiClient::new(url, "0.1.0").unwrap(), asked)
+    }
+
+    fn branding(logo: &str) -> String {
+        format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{{\"name\":\"Ada\",\"logo\":{logo}}}"
+        )
+    }
+
+    const LOGO: &str = r#"{"url":"/files/logo-1.png","mime":"image/png","width":300,"height":120}"#;
+
+    // covers: spec 0008 AC-20
+    #[tokio::test]
+    async fn the_logo_comes_from_the_address_the_branding_names() {
+        let file = "HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nConnection: close\r\n\r\nPNG".to_owned();
+        let (client, asked) = answering_in_turn(vec![branding(LOGO), file]).await;
+        let logo = client.logo().await.unwrap().unwrap();
+        assert_eq!(
+            (logo.mime.as_str(), logo.width, logo.height, logo.bytes.as_slice()),
+            ("image/png", 300, 120, b"PNG".as_slice())
+        );
+        assert_eq!(asked.await.unwrap(), ["/api/v1/branding", "/files/logo-1.png"]);
+    }
+
+    #[tokio::test]
+    async fn no_logo_is_not_an_error_but_a_missing_file_is() {
+        let (client, _asked) = answering_in_turn(vec![branding("null")]).await;
+        assert!(client.logo().await.unwrap().is_none());
+        let gone = "HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n".to_owned();
+        let (client, _asked) = answering_in_turn(vec![branding(LOGO), gone]).await;
+        assert!(matches!(client.logo().await, Err(CallError::Unreachable { .. })));
+    }
+
     #[tokio::test]
     async fn nobody_there() {
         let client = ApiClient::new(Url::parse("http://127.0.0.1:1").unwrap(), "0.1.0").unwrap();

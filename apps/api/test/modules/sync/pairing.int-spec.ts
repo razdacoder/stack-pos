@@ -9,7 +9,7 @@ import {
   tillsResponseSchema,
 } from '@stackpos/core';
 import { schema } from '@stackpos/db';
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { inject } from 'vitest';
 import { bootApp, testEnv } from '../../support/app.js';
 import { addTill, errorOf, FakeTill, newToken, pairRequest } from './fake-till.js';
@@ -52,6 +52,13 @@ describe('tills and pairing', () => {
     expect(both.map((b) => b.till.code).toSorted()).toEqual(['T02', 'T03']);
     const stored = JSON.stringify(await t.db.select().from(schema.tillPairingCodes));
     expect(stored).not.toContain(first.pairingCode.replace('-', ''));
+  });
+
+  it('counts on from the highest T number, past a code somebody named by hand (AC-1)', async () => {
+    const named = (code: string) => ({ id: newId(tillIdSchema), branchId: shop.branchId, code, name: code });
+    await t.db.insert(schema.tills).values([named('FRONT'), named('T41')]);
+    const both = await Promise.all([addTill(app, shop.branchId), addTill(app, shop.branchId)]);
+    expect(both.map((b) => b.till.code).toSorted()).toEqual(['T42', 'T43']);
   });
 
   it('refuses a branch that does not exist, and a till that does not exist', async () => {
@@ -159,6 +166,31 @@ describe('tills and pairing', () => {
     const previous = { tillId: till.id, code: till.code, name: 'Front', branchId: till.branchId, token: till.token };
     await FakeTill.pair(app, shop.branchId, shop.userId, [previous]);
     expect(await viewOf(till.id)).toMatchObject({ state: 'replaced', unsentCount: 0, oldestUnsentAt: null });
+  });
+
+  it('dates contact by its own clock, however wrong the till’s is (AC-25, AC-26)', async () => {
+    const till = await FakeTill.pair(app, shop.branchId, shop.userId);
+    till.clockAheadMs = 3_600_000;
+    const before = Date.now();
+    await till.push(till.sale().events);
+    await till.pull();
+    const view = await viewOf(till.id);
+    for (const at of [view?.lastSeenAt, view?.lastPushAt, view?.lastPullAt]) {
+      expect(Math.abs(Date.parse(at!) - before)).toBeLessThan(60_000);
+    }
+    expect(view?.clockDriftMs).toBe(3_600_000);
+  });
+
+  it('audits switching a till off once, with where the request came from (AC-22)', async () => {
+    const { till } = await addTill(app, shop.branchId);
+    for (let i = 0; i < 2; i += 1) expect((await post(`${till.id}/revoke`)).statusCode).toBe(200);
+    const rows = await t.db
+      .select()
+      .from(schema.auditLog)
+      .where(and(eq(schema.auditLog.action, 'till.revoked'), sql`${schema.auditLog.entityId} = ${till.id}`));
+    // Nobody signs in to the dashboard yet, so there is no actor to name.
+    expect(rows).toMatchObject([{ tillId: till.id, actorUserId: null, ip: '127.0.0.1' }]);
+    expect(rows[0]?.requestId).toBeTruthy();
   });
 
   it('gives a machine that is paired again a new code, and takes its old sales (AC-23)', async () => {

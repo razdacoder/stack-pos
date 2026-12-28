@@ -55,6 +55,36 @@ fn a_sale_is_saved_with_its_events() {
 }
 
 #[test]
+fn events_are_numbered_without_a_gap_and_named_once() {
+    let mut shop = Shop::new();
+    for _ in 0..3 {
+        shop.store.commit_order(&shop.sale(OrderId::new())).unwrap();
+    }
+    let events = shop.store.next_batch(&BTreeSet::new()).unwrap().unwrap().events;
+    let numbers: Vec<_> = events.iter().map(|event| event.seq.get()).collect();
+    assert_eq!(numbers, (1..=9).collect::<Vec<_>>());
+    let names: BTreeSet<_> = events.iter().map(|event| event.id.to_string()).collect();
+    assert_eq!(names.len(), 9);
+    for name in names {
+        assert_eq!(uuid::Uuid::parse_str(&name).unwrap().get_version_num(), 7);
+    }
+}
+
+#[test]
+fn only_a_payment_that_succeeded_counts_as_paid() {
+    let mut shop = Shop::new();
+    let order = OrderId::new();
+    let mut sale = shop.open_order(order);
+    let paid = shop.sale(order).steps.remove(1);
+    let mut failed = shop.sale(order).steps.remove(1);
+    failed.payload["payment"]["status"] = "failed".into();
+    sale.steps.extend([failed, paid]);
+    shop.store.commit_order(&sale).unwrap();
+    let stored = shop.store.get_order(order).unwrap();
+    assert_eq!((stored.summary.paid_total.minor(), stored.payments.len()), (538, 2));
+}
+
+#[test]
 fn a_bad_step_saves_nothing_and_uses_no_number() {
     let mut shop = Shop::new();
     let order = OrderId::new();
@@ -347,6 +377,22 @@ fn staff_and_items_are_this_branchs() {
     let gone = json!({ "userId": shop.user, "branchId": shop.branch, "removedAt": AT });
     shop.pull(changes(vec![row("user_branches", gone)]));
     assert!(shop.store.list_staff().unwrap().staff.is_empty());
+}
+
+#[test]
+fn a_changed_role_changes_what_its_people_may_do() {
+    let mut shop = Shop::new();
+    let role: String = shop
+        .store
+        .conn
+        .query_row("SELECT id FROM roles", [], |row| row.get(0))
+        .unwrap();
+    let changed = json!({ "id": role, "key": "manager", "name": "Manager",
+        "permissions": ["orders.process", "orders.take_over"], "isSystem": true });
+    shop.pull(changes(vec![row("roles", changed)]));
+    let staff = shop.store.list_staff().unwrap().staff;
+    assert_eq!(staff[0].role_key, "manager");
+    assert_eq!(staff[0].permissions, ["orders.process", "orders.take_over"]);
 }
 
 #[test]

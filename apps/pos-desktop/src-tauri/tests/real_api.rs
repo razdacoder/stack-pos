@@ -54,6 +54,8 @@ async fn an_offline_sale_reaches_the_server_after_a_crash() {
     network.set(Trouble::None).await;
     machine.until_settled().await;
     assert_clean(&server, 1).await;
+    let protocol = server.count("SELECT protocol_version FROM tills").await;
+    assert_eq!(u64::try_from(protocol).unwrap(), pos_types::PROTOCOL_VERSION);
     assert_eq!(machine.order(order).await.summary.status, "completed");
     assert!(machine.status().await.online);
 }
