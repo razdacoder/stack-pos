@@ -119,7 +119,7 @@ export function PinPad({
       </div>
       <output className="sr-only">{text.progress(pin.length, length, locale)}</output>
       {error ? (
-        <div className="text-center text-error">
+        <div role="alert" className="text-center text-error">
           <Text id={errorId} color="inherit">
             {error}
           </Text>

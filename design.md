@@ -185,6 +185,8 @@ Each component has stories for its states in every color mode and in the density
 | `MoneyInput` | Every money entry. Value is integer minor units or `null`. | empty, filled, refused keystroke (says why), error, disabled | Type or paste digits and one decimal point (the locale's or `.`) |
 | `Selector` | Pick one of a short list. | closed, open, selected, focus, disabled | Enter, Space or arrows open it; arrows move; Enter picks; Escape closes |
 | `CheckboxInput` | An on or off choice that takes effect when a form is saved. | unchecked, checked, indeterminate, disabled | Space toggles |
+| `CheckboxList`, `CheckboxListItem` | Pick any number of a short list (the branches of a cashier). | unchecked, checked, error with message, disabled | Tab walks the boxes, Space toggles |
+| `RadioList`, `RadioListItem` | Pick exactly one when each choice needs a line of explanation. For a plain list use `Selector`. | none picked, picked, error with message, disabled item | Arrows move and pick |
 | `Switch` | An on or off setting that takes effect at once. | off, on, loading, disabled | Space toggles |
 | `FileInput` | Upload a file, such as the logo. | empty, chosen, focus, disabled with a visible reason | Tab to the button, Enter or Space opens the file picker |
 | `Field`, `FieldLabel` | Label and describe a custom control that has no label of its own. | | |
@@ -193,7 +195,7 @@ Each component has stories for its states in every color mode and in the density
 
 | Component | When to use it | States | Keyboard |
 |---|---|---|---|
-| `PinPad` | Staff PIN entry, 4 to 8 digits (default 4). Calls `onComplete(pin)` when full and clears itself; checking the PIN and lockout belong to the caller. | empty, part filled, wrong PIN message, disabled | Digits from the top row or the numeric keypad; Backspace deletes one; Delete clears; Tab walks the keys |
+| `PinPad` | Staff PIN entry, 4 to 8 digits (default 4; the till's login passes 6). Calls `onComplete(pin)` when full and clears itself; checking the PIN and lockout belong to the caller. | empty, part filled, wrong PIN message, disabled | Digits from the top row or the numeric keypad; Backspace deletes one; Delete clears; Tab walks the keys |
 | `TillKeypad` | Quantities and amounts on the till. Edits a plain entry string; parse it with core (`parseMoneyInput`). Options: decimal key (the locale's separator), `00` key, confirm key. | each layout, disabled | Digits, `.` or `,`, Backspace, Delete (clear), Enter (confirm) |
 
 Both keypads show large keys at the `lg` control size of the density (56px on the till), take physical keys only while mounted, and leave keys alone when you are typing in a text field elsewhere or holding Ctrl, Alt or Meta. `PinPad` shows entered digits only as filled dots, and screen readers hear "3 of 4 digits entered", never the digits.
@@ -226,9 +228,13 @@ Both keypads show large keys at the `lg` control size of the density (56px on th
 | `SideNav`, `SideNavHeading`, `SideNavSection`, `SideNavItem` | The dashboard's navigation: the brand mark as its header, `ModuleNav` inside (core links, then one section for the modules that are on), the color mode picker in its footer. Name it `aria-label="Main"`. Mark the current page with `isSelected`, and pass the router's link through `as` so navigation stays client side. | item, selected item | Items are links in order |
 | `Table` and its parts | Rows of records. Number columns use tabular numerals and align to the end. | | Its links and buttons follow the reading order |
 | `Card` | One discrete item on a page. | | |
+| `ClickableCard` | A whole card that is one button: a product or a name on the till. Give it a `label`; it is the spoken name. | default, hover, focus, disabled | As `Button` |
+| `MetadataList`, `MetadataListItem` | The facts of one record as names and values (an order, the setup review). | | |
+| `Stepper`, `Step` | Where you are in a form of several steps. It shows progress; Back and Continue move. | done, current, to do | Not focusable |
 | `Divider` | A visual break between groups. Decorative. | | |
 | `Kbd` | Show a keyboard shortcut (`mod+k`). | | |
 | `Heading`, `Text` | All type. Pick the `size` and `type` props, never a pixel size. | | |
+| `Link` | Go to another page, inside text or on its own. In the dashboard pass `as={RouterLink}`. | default, hover, focus | Tab to focus, Enter opens |
 | `Stack`, `HStack`, `VStack`, `StackItem` | Layout rows and columns with theme gaps. | | |
 | `Icon` | A Lucide icon inside text or a control. | | |
 | `VisuallyHidden` | Text only screen readers read. | | |
