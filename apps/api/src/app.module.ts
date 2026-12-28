@@ -8,6 +8,7 @@ import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { ApiErrorFilter } from './errors/api-error.filter.js';
 import { HealthModule } from './health/health.module.js';
+import { loggerOptions } from './logging/logger-options.js';
 import type { BootModules } from './module-system/boot.js';
 import { ModuleSystemModule } from './module-system/module-system.module.js';
 import { OrdersModule } from './orders/orders.module.js';
@@ -29,16 +30,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         EnvModule.forRoot(env),
-        LoggerModule.forRoot({
-          pinoHttp: {
-            level: env.LOG_LEVEL,
-            base: { role: env.APP_ROLE, version: env.APP_VERSION },
-            redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
-            autoLogging: { ignore: (req) => /\/(healthz|readyz)$/.test(req.url ?? '') },
-            transport:
-              env.NODE_ENV === 'development' ? { target: 'pino-pretty', options: { singleLine: true } } : undefined,
-          },
-        }),
+        LoggerModule.forRoot({ pinoHttp: loggerOptions(env) }),
         DatabaseModule.forRoot(),
         ModuleSystemModule.forRoot(boot),
         OrdersModule,
