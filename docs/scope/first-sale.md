@@ -50,14 +50,14 @@ spec [0008](../specs/0008-device-pairing-offline-sync/index.md) · code in `pack
 ### 10. First sale thread · in-progress
 The minimal setup wizard (business, type, currency, first branch, owner), one product, a cashier PIN login on the till, a cash sale, and the order list in the dashboard.
 **Done when:** from a fresh database, an owner completes the wizard, adds a product, pairs a till, sells it for cash while offline, and sees the order in the dashboard after sync, with no manual database edits.
-spec [0009](../specs/0009-first-sale-thread/index.md)
+spec [0009](../specs/0009-first-sale-thread/index.md) · code in `packages/core/src/{auth,setup,staff,catalog,orders,selling}`, `packages/db/drizzle/20261228124419_first_sale`, `apps/api/src/{auth,setup,catalog,staff,orders}`, `apps/dashboard/src/{auth,setup,catalog,staff,orders,home}`, `apps/pos-desktop/src/{login,selling}`, `apps/pos-desktop/src-tauri/src/login.rs`, `packages/modules/retail/src/till`
 - [x] Design it (spec): `/architect first sale thread`
-- [ ] Build it: `/develop first sale thread`
-  - [ ] The thread, end to end: shared hash proof, sign in and route checks, setup wizard, product, cashier, PIN login, offline cash sale, order list, full run in CI (AC-1 to AC-6, AC-8, AC-10, AC-11, AC-13, AC-14, AC-17, AC-18, AC-20 to AC-22, AC-24)
-  - [ ] Sign in holds up: try limits, password rules and reset command, plain HTTP rules (AC-7, AC-9, AC-10, AC-13)
-  - [ ] Till login holds up: PIN waits, idle lock, cart kept or cleared, logout when a person changes (AC-14 to AC-17)
-  - [ ] Selling holds up: search in a big catalog, prices kept in the cart, unknown payment outcome, price corpus on screen (AC-18 to AC-21)
-  - [ ] Dashboard complete: product edits, PIN reset and archive, order detail, home page (AC-8, AC-11 to AC-13, AC-22, AC-23)
+- [x] Build it: `/develop first sale thread`
+  - [x] The thread, end to end: shared hash proof, sign in and route checks, setup wizard, product, cashier, PIN login, offline cash sale, order list, full run in CI (AC-1 to AC-6, AC-8, AC-10, AC-11, AC-13, AC-14, AC-17, AC-18, AC-20 to AC-22, AC-24)
+  - [x] Sign in holds up: try limits, password rules and reset command, plain HTTP rules (AC-7, AC-9, AC-10, AC-13)
+  - [x] Till login holds up: PIN waits, idle lock, cart kept or cleared, logout when a person changes (AC-14 to AC-17)
+  - [x] Selling holds up: search in a big catalog, prices kept in the cart, unknown payment outcome, price corpus on screen (AC-18 to AC-21)
+  - [x] Dashboard complete: product edits, PIN reset and archive, order detail, home page (AC-8, AC-11 to AC-13, AC-22, AC-23)
 - [ ] Verify it: `/check verify first sale thread`
 - [ ] Test it: `/test first sale thread`
 

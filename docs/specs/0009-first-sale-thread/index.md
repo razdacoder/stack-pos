@@ -1,7 +1,7 @@
 # 0009. First sale thread
 
 **Date**: 2026-12-28
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -365,36 +365,36 @@ New dependencies: `@nestjs/authentication` (newest version the workspace's minim
 Milestone 1 is the tracer bullet: the whole thread, thin but real, with its automated run. The others thicken one part each.
 
 **Milestone 1. The thread, end to end**
-1. Prove the hash first: a fixture hashed by the auth package's `PasswordHasher`, checked with the Rust `scrypt` crate. If it fails, stop and settle the format before anything else, satisfies **AC-14**
-2. Core: setup, staff, catalog and order schemas, the currency list, the three permissions, `availableForSetup`, reserved keys, satisfies **AC-3**, **AC-4**, **AC-11**, **AC-13**, **AC-22**
-3. Migration: `user_sessions` and the orders index, satisfies **AC-5**, **AC-6**, **AC-22**
-4. Auth module: session store, sign in, sign out, `me`, both guards, marks on every existing route, cookie settings, trusted origin, actor in audit rows, the route sweep test, satisfies **AC-5**, **AC-6**, **AC-8**, **AC-10**
-5. Setup service and routes, `SETUP_CODE`, the restart, `dev-run.mjs`, the dev seed on the setup service. The till harness and the API's own tests sign in from here on. Land tasks 4 and 5 together, because task 4 closes routes that the tests use, satisfies **AC-1**, **AC-2**, **AC-3**, **AC-4**
-6. Products (add, list), staff (add, list) and orders (list) routes, satisfies **AC-11**, **AC-13**, **AC-22**
-7. Dashboard: headers and cookies through `apiForRequest()`, the guarding layout with its retry page, the fake API for browser tests, wizard, sign in page, plain product, staff and order pages, satisfies **AC-1**, **AC-4**, **AC-5**, **AC-11**, **AC-13**, **AC-22**
-8. Core `selling`: cart and cash sale with real cash given and change, IDs as input, tests moved from the test sale, satisfies **AC-18**, **AC-20**, **AC-21**
-9. Till core: `log_in`, `log_out`, `current_staff`, the seller check on every step, `list_staff` with PINs only, satisfies **AC-14**, **AC-17**
-10. Till screens: name and PIN, retail selling and payment screens on `TillScreenProps`; delete the test panel and move its tests, satisfies **AC-14**, **AC-18**, **AC-20**, **AC-21**
-11. The full run in the CI till job. The Rust `app_run` test leads, because it can already drive the till and cut the network. It starts the API on an empty database (`test-server.mjs --empty`, which starts it again after exit 0) and the built dashboard, and runs two Playwright files, one before and one after the sale. The pairing code passes through a temporary file, satisfies **AC-24**
+1. [x] Prove the hash first: a fixture hashed by the auth package's `PasswordHasher`, checked with the Rust `scrypt` crate. If it fails, stop and settle the format before anything else, satisfies **AC-14**
+2. [x] Core: setup, staff, catalog and order schemas, the currency list, the three permissions, `availableForSetup`, reserved keys, satisfies **AC-3**, **AC-4**, **AC-11**, **AC-13**, **AC-22**
+3. [x] Migration: `user_sessions` and the orders index, satisfies **AC-5**, **AC-6**, **AC-22**
+4. [x] Auth module: session store, sign in, sign out, `me`, both guards, marks on every existing route, cookie settings, trusted origin, actor in audit rows, the route sweep test, satisfies **AC-5**, **AC-6**, **AC-8**, **AC-10**
+5. [x] Setup service and routes, `SETUP_CODE`, the restart, `dev-run.mjs`, the dev seed on the setup service. The till harness and the API's own tests sign in from here on. Land tasks 4 and 5 together, because task 4 closes routes that the tests use, satisfies **AC-1**, **AC-2**, **AC-3**, **AC-4**
+6. [x] Products (add, list), staff (add, list) and orders (list) routes, satisfies **AC-11**, **AC-13**, **AC-22**
+7. [x] Dashboard: headers and cookies through `apiForRequest()`, the guarding layout with its retry page, the fake API for browser tests, wizard, sign in page, plain product, staff and order pages, satisfies **AC-1**, **AC-4**, **AC-5**, **AC-11**, **AC-13**, **AC-22**
+8. [x] Core `selling`: cart and cash sale with real cash given and change, IDs as input, tests moved from the test sale, satisfies **AC-18**, **AC-20**, **AC-21**
+9. [x] Till core: `log_in`, `log_out`, `current_staff`, the seller check on every step, `list_staff` with PINs only, satisfies **AC-14**, **AC-17**
+10. [x] Till screens: name and PIN, retail selling and payment screens on `TillScreenProps`; delete the test panel and move its tests, satisfies **AC-14**, **AC-18**, **AC-20**, **AC-21**
+11. [x] The full run in the CI till job. The Rust `app_run` test leads, because it can already drive the till and cut the network. It starts the API on an empty database (`test-server.mjs --empty`, which starts it again after exit 0) and the built dashboard, and runs two Playwright files, one before and one after the sale. The pairing code passes through a temporary file, satisfies **AC-24**
 
 **Milestone 2. Sign in holds up**
-12. Both sign in limits, the `ThrottlerModule` move, the caller's address, satisfies **AC-7**
-13. Password rules and list, the reset command, satisfies **AC-9**
-14. The `PUBLIC_URL` startup check and warning, `TRUST_PROXY`, the secrets in logs test, satisfies **AC-10**, **AC-13**
+12. [x] Both sign in limits, the `ThrottlerModule` move, the caller's address, satisfies **AC-7**
+13. [x] Password rules and list, the reset command, satisfies **AC-9**
+14. [x] The `PUBLIC_URL` startup check and warning, `TRUST_PROXY`, the secrets in logs test, satisfies **AC-10**, **AC-13**
 
 **Milestone 3. The till login holds up**
-15. `pin_attempts`, waits, count before check, clock moved back, satisfies **AC-15**
-16. Idle lock, Lock button, cart kept or cleared, satisfies **AC-16**
-17. Logout on a changed person, `staff_changed`, the empty list guidance, satisfies **AC-14**, **AC-17**
+15. [x] `pin_attempts`, waits, count before check, clock moved back, satisfies **AC-15**
+16. [x] Idle lock, Lock button, cart kept or cleared, satisfies **AC-16**
+17. [x] Logout on a changed person, `staff_changed`, the empty list guidance, satisfies **AC-14**, **AC-17**
 
 **Milestone 4. Selling holds up**
-18. Search, drawing as you scroll with 10,000 products, `catalog_changed`, price kept in the cart, satisfies **AC-18**, **AC-19**
-19. The unknown outcome state, zero and short cash, `setOrderOpen`, the corpus cases through the screen, satisfies **AC-20**, **AC-21**
+18. [x] Search, drawing as you scroll with 10,000 products, `catalog_changed`, price kept in the cart, satisfies **AC-18**, **AC-19**
+19. [x] The unknown outcome state, zero and short cash, `setOrderOpen`, the corpus cases through the screen, satisfies **AC-20**, **AC-21**
 
 **Milestone 5. The dashboard is complete**
-20. Product edit and archive with the version check, PIN reset and cashier archive, satisfies **AC-11**, **AC-12**, **AC-13**
-21. Order detail, Load more, refreshing every 15 seconds, satisfies **AC-22**
-22. Home page, status moved to settings, navigation by permission, satisfies **AC-23**, **AC-8**
+20. [x] Product edit and archive with the version check, PIN reset and cashier archive, satisfies **AC-11**, **AC-12**, **AC-13**
+21. [x] Order detail, Load more, refreshing every 15 seconds, satisfies **AC-22**
+22. [x] Home page, status moved to settings, navigation by permission, satisfies **AC-23**, **AC-8**
 
 ## Consequences
 
