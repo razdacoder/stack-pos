@@ -39,10 +39,10 @@ fn str_field<'a>(node: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
     node.get(key).and_then(Value::as_str)
 }
 
-/// `payment_link` → `PaymentLink`.
+/// `payment_link` → `PaymentLink`, `order.saved` → `OrderSaved`.
 fn pascal(value: &str) -> String {
     value
-        .split('_')
+        .split(['_', '.'])
         .filter(|part| !part.is_empty())
         .map(|part| {
             let mut chars = part.chars();

@@ -50,6 +50,7 @@ describe('ModuleNav', () => {
 
     expect(linkNames()).toEqual([
       ['Status', '/'],
+      ['Tills', '/settings/tills'],
       ['Modules', '/settings/modules'],
       ['Branding & region', '/settings/branding'],
     ]);
@@ -60,6 +61,7 @@ describe('ModuleNav', () => {
 
     expect(linkNames()).toEqual([
       ['Status', '/'],
+      ['Tills', '/settings/tills'],
       ['Modules', '/settings/modules'],
       ['Branding & region', '/settings/branding'],
       ['Beta', '/beta'],
@@ -77,7 +79,7 @@ describe('ModuleNav', () => {
   it('ignores an enabled key this dashboard build does not know', () => {
     renderNav(['spa', 'alpha']);
 
-    expect(linkNames().map(([name]) => name)).toEqual(['Status', 'Modules', 'Branding & region', 'Alpha']);
+    expect(linkNames().map(([name]) => name)).toEqual(['Status', 'Tills', 'Modules', 'Branding & region', 'Alpha']);
   });
 
   it('AC-12: groups the links under named sections and marks the current page', () => {

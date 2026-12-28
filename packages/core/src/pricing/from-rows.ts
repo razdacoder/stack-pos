@@ -4,7 +4,8 @@ import { pricedOrderSchema, type PricedOrder } from './schemas.js';
 /** An `orders` row's pricing columns. */
 export interface OrderRow {
   kind: string;
-  pricingVersion: number;
+  /** Defaults to 1 when a till left it out. */
+  pricingVersion?: number | undefined;
   subtotal: number;
   discountTotal: number;
   taxTotal: number;
@@ -22,10 +23,10 @@ export interface OrderItemRow {
   lineDiscount: number;
   lineTax: number;
   lineTotal: number;
-  chargeKey: string | null;
+  chargeKey?: string | null | undefined;
   productName: string;
-  originalItemId: string | null;
-  voidedAt: unknown;
+  originalItemId?: string | null | undefined;
+  voidedAt?: unknown;
 }
 
 /** An `order_item_modifiers` row. */
@@ -37,6 +38,8 @@ export interface OrderItemModifierRow {
   unitPrice: number;
   quantityMilli: number;
   amount: number;
+  /** Set on a row an edit removed; it no longer counts. */
+  removedAt?: unknown;
 }
 
 /** An `order_item_taxes` row. */
@@ -47,18 +50,21 @@ export interface OrderItemTaxRow {
   rateBp: number;
   inclusive: boolean;
   amount: number;
+  removedAt?: unknown;
 }
 
 /** An `order_discounts` row. */
 export interface OrderDiscountRow {
-  orderItemId: string | null;
-  discountId: string | null;
+  orderItemId?: string | null | undefined;
+  discountId?: string | null | undefined;
   name: string;
   kind: string;
   value: number;
   amount: number;
-  position: number;
-  approvedByUserId: string | null;
+  /** Defaults to 0 when a till left it out. */
+  position?: number | undefined;
+  approvedByUserId?: string | null | undefined;
+  removedAt?: unknown;
 }
 
 /** One stored order with its child rows, as plain objects (core never imports `@stackpos/db`). */
@@ -71,16 +77,20 @@ export interface StoredOrderRows {
   discounts: readonly OrderDiscountRow[];
 }
 
-const present = <T>(value: T | null): T | undefined => (value === null ? undefined : value);
+const present = <T>(value: T | null | undefined): T | undefined => value ?? undefined;
+const isLive = (row: { removedAt?: unknown }) => row.removedAt === null || row.removedAt === undefined;
 
 /**
- * Maps stored order rows into a `PricedOrder` for the server recheck (spec 0006, *Rows to PricedOrder*). Throws
- * a ValueError when a row is malformed (an unknown kind, a discount pointing at a missing line).
+ * Maps stored order rows into a `PricedOrder` for the server recheck (spec 0006, *Rows to PricedOrder*), and an
+ * event's `OrderRows` too: an absent column reads as null. Rows an edit removed are left out (spec 0008). Throws a
+ * ValueError when a row is malformed (an unknown kind, a discount pointing at a missing line).
  */
 export function toPricedOrder(rows: StoredOrderRows): PricedOrder {
   const lineNoOf = new Map(rows.items.map((item) => [item.id, item.lineNo]));
+  const modifiers = rows.modifiers.filter(isLive);
+  const taxes = rows.taxes.filter(isLive);
   const raw = {
-    pricingVersion: rows.order.pricingVersion,
+    pricingVersion: rows.order.pricingVersion ?? 1,
     kind: rows.order.kind,
     lines: rows.items.map((item) => ({
       itemId: item.id,
@@ -93,20 +103,21 @@ export function toPricedOrder(rows: StoredOrderRows): PricedOrder {
       lineTax: item.lineTax,
       lineTotal: item.lineTotal,
       chargeKey: present(item.chargeKey),
-      chargeName: item.chargeKey === null ? undefined : item.productName,
+      chargeName: present(item.chargeKey) === undefined ? undefined : item.productName,
       originalItemId: present(item.originalItemId),
       voided: item.voidedAt !== null && item.voidedAt !== undefined,
-      modifiers: rows.modifiers.filter((m) => m.orderItemId === item.id).map(({ orderItemId: _o, ...m }) => m),
-      taxes: rows.taxes.filter((t) => t.orderItemId === item.id).map(({ orderItemId: _o, ...t }) => t),
+      modifiers: modifiers.filter((m) => m.orderItemId === item.id).map(({ orderItemId: _o, ...m }) => m),
+      taxes: taxes.filter((t) => t.orderItemId === item.id).map(({ orderItemId: _o, ...t }) => t),
     })),
-    discounts: rows.discounts.map((d) => {
-      const lineNo = d.orderItemId === null ? undefined : lineNoOf.get(d.orderItemId);
-      if (d.orderItemId !== null && lineNo === undefined) {
-        throw new ValueError('pricing_rows_invalid', `discount points at a line not on the order: ${d.orderItemId}`);
+    discounts: rows.discounts.filter(isLive).map((d) => {
+      const orderItemId = present(d.orderItemId);
+      const lineNo = orderItemId === undefined ? undefined : lineNoOf.get(orderItemId);
+      if (orderItemId !== undefined && lineNo === undefined) {
+        throw new ValueError('pricing_rows_invalid', `discount points at a line not on the order: ${orderItemId}`);
       }
       return {
-        scope: d.orderItemId === null ? 'order' : 'line',
-        position: d.position,
+        scope: orderItemId === undefined ? 'order' : 'line',
+        position: d.position ?? 0,
         lineNo,
         discountId: present(d.discountId),
         name: d.name,

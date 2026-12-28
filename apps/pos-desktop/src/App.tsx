@@ -1,34 +1,61 @@
-import type { AppInfo } from '@stackpos/core';
-import { Banner, BrandMark, Heading, Text, VStack } from '@stackpos/ui';
-import { useEffect, useState } from 'react';
-import { callCommand } from './lib/commands.js';
-import { ModuleHostProvider, ModuleScreens } from './module-host/ModuleHostProvider.js';
+import { Banner, BrandMark, Heading, Spinner, VStack } from '@stackpos/ui';
+import { useState } from 'react';
+import { ModuleHostProvider } from './module-host/ModuleHostProvider.js';
+import { KeychainScreen } from './pairing/KeychainScreen.js';
+import { LockedScreen } from './pairing/LockedScreen.js';
+import { LostDataScreen } from './pairing/LostDataScreen.js';
+import { PairingScreen } from './pairing/PairingScreen.js';
+import { SellingScreen } from './SellingScreen.js';
+import { SyncStatusProvider, useSyncStatus, type SyncSource } from './sync-status/SyncStatusProvider.js';
 
-// Placeholder shell: the selling screens arrive with feature 10 (first sale thread).
-// It proves the webview to Rust bridge works through a typed Tauri command.
-export function App() {
-  const [info, setInfo] = useState<AppInfo | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    callCommand('app_info').then(setInfo, (reason: unknown) =>
-      setError(reason instanceof Error ? reason.message : String(reason)),
-    );
-  }, []);
-
+/** Before the till core has answered, or when it can't. */
+function Starting({ error }: { error: string | null }) {
   return (
-    <VStack as="main" gap={3} padding={8} align="center" justify="center" className="min-h-screen bg-body text-primary">
+    <VStack as="main" gap={4} padding={8} align="center" justify="center" className="min-h-screen bg-body text-primary">
       <BrandMark size="large" />
       <Heading level={1}>Stackpos Till</Heading>
-      {info && (
-        <Text as="p" color="secondary">
-          Core {info.version} on {info.os} ({info.arch})
-        </Text>
+      {error ? (
+        <Banner
+          status="error"
+          title={`Could not reach the till core: ${error}`}
+          description="Close Stackpos Till and open it again. Your sales are safe on this computer."
+        />
+      ) : (
+        <Spinner aria-label="Starting the till" />
       )}
-      {error && <Banner role="alert" status="error" title={`Could not reach the till core: ${error}`} />}
-      <ModuleHostProvider>
-        <ModuleScreens />
-      </ModuleHostProvider>
     </VStack>
+  );
+}
+
+/** Picks the screen from the till's state (spec 0008). */
+function TillScreens() {
+  const { status, error } = useSyncStatus();
+  const [pairingAgain, setPairingAgain] = useState(false);
+  if (!status) return <Starting error={error} />;
+  switch (status.state) {
+    case 'unpaired':
+      return <PairingScreen status={status} />;
+    case 'locked':
+      return <LockedScreen status={status} />;
+    case 'store_unreadable':
+      return <LostDataScreen status={status} />;
+    case 'keychain_unavailable':
+      return <KeychainScreen />;
+    default:
+      return pairingAgain && status.block === 'till_unknown' ? (
+        <PairingScreen status={status} onCancel={() => setPairingAgain(false)} />
+      ) : (
+        <SellingScreen status={status} onPairAgain={() => setPairingAgain(true)} />
+      );
+  }
+}
+
+export function App({ source }: { source?: SyncSource }) {
+  return (
+    <SyncStatusProvider {...(source ? { source } : {})}>
+      <ModuleHostProvider>
+        <TillScreens />
+      </ModuleHostProvider>
+    </SyncStatusProvider>
   );
 }

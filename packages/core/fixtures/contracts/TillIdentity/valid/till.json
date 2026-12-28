@@ -1,0 +1,8 @@
+{
+  "tillId": "01890a5d-ac96-774b-bcce-000000000001",
+  "code": "T01",
+  "name": "Front",
+  "branchId": "01890a5d-ac96-774b-bcce-000000000002",
+  "serverUrl": "https://shop.example.com",
+  "pairedAt": "2026-12-24T10:15:30.123Z"
+}

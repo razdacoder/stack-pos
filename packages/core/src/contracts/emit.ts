@@ -29,7 +29,8 @@ export class ContractRuleError extends Error {
 
 const MAX = Number.MAX_SAFE_INTEGER;
 const CAMEL = /^[a-z][a-zA-Z0-9]*$/;
-const SNAKE = /^[a-z][a-z0-9_]*$/;
+/** snake_case, or two such parts joined by a dot (event types such as `order.saved`, spec 0008). */
+const SNAKE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)?$/;
 
 function isNode(value: unknown): value is SchemaNode {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

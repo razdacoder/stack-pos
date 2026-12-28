@@ -5,7 +5,22 @@
 /// The till sync protocol version (`PROTOCOL_VERSION` in packages/core).
 pub const PROTOCOL_VERSION: u64 = 1;
 /// Tauri commands the webview may call (`tauriCommands` in packages/core).
-pub const TAURI_COMMANDS: &[&str] = &["app_info", "branding_state", "module_state"];
+pub const TAURI_COMMANDS: &[&str] = &[
+    "app_info",
+    "branding_state",
+    "commit_order",
+    "get_order",
+    "list_orders",
+    "list_staff",
+    "module_state",
+    "pair_till",
+    "reset_store",
+    "sellable_items",
+    "set_server_address",
+    "sync_now",
+    "sync_status",
+    "take_over_order",
+];
 /// Contracts on the `value` boundary.
 pub mod value {
     pub use crate::BasisPoints;
@@ -14,18 +29,25 @@ pub mod value {
     pub use crate::Money;
     pub use crate::NonNegativeMoney;
     pub use crate::QuantityMilli;
+    pub use crate::SafeCount;
     pub use crate::Timestamp;
     pub use crate::WorkflowKey;
     pub use crate::ids::BranchId;
+    pub use crate::ids::BusinessId;
     pub use crate::ids::CashMovementId;
     pub use crate::ids::CategoryId;
     pub use crate::ids::CustomerId;
     pub use crate::ids::DiscountId;
+    pub use crate::ids::EntityId;
     pub use crate::ids::JobId;
     pub use crate::ids::ModifierGroupId;
     pub use crate::ids::ModifierId;
+    pub use crate::ids::ModuleSettingId;
+    pub use crate::ids::OrderDiscountId;
     pub use crate::ids::OrderId;
     pub use crate::ids::OrderItemId;
+    pub use crate::ids::OrderItemModifierId;
+    pub use crate::ids::OrderItemTaxId;
     pub use crate::ids::OrderStatusEventId;
     pub use crate::ids::PaymentId;
     pub use crate::ids::PaymentProviderId;
@@ -52,7 +74,57 @@ pub mod common {
 }
 /// Contracts on the `sync` boundary.
 pub mod sync {
+    pub use crate::OrderDiscountRow;
+    pub use crate::OrderEditedPayload;
+    pub use crate::OrderItemModifierRow;
+    pub use crate::OrderItemRow;
+    pub use crate::OrderItemTaxRow;
+    pub use crate::OrderMovedPayload;
+    pub use crate::OrderRow;
+    pub use crate::OrderRows;
+    pub use crate::OrderSavedPayload;
+    pub use crate::OrderSyncState;
+    pub use crate::PairTillRequest;
+    pub use crate::PairTillResponse;
+    pub use crate::PaymentRecord;
+    pub use crate::PaymentRecordedPayload;
+    pub use crate::PreviousTill;
+    pub use crate::PulledBranch;
+    pub use crate::PulledBranchVariant;
+    pub use crate::PulledBusiness;
+    pub use crate::PulledCategory;
+    pub use crate::PulledCustomer;
+    pub use crate::PulledDiscount;
+    pub use crate::PulledModifier;
+    pub use crate::PulledModifierGroup;
+    pub use crate::PulledModuleSetting;
+    pub use crate::PulledOrder;
+    pub use crate::PulledOrderDiscount;
+    pub use crate::PulledOrderItem;
+    pub use crate::PulledOrderItemModifier;
+    pub use crate::PulledOrderItemTax;
+    pub use crate::PulledPayment;
+    pub use crate::PulledPaymentProvider;
+    pub use crate::PulledProduct;
+    pub use crate::PulledProductModifierGroup;
+    pub use crate::PulledProductTaxRate;
+    pub use crate::PulledRole;
+    pub use crate::PulledTaxRate;
+    pub use crate::PulledUser;
+    pub use crate::PulledUserBranch;
+    pub use crate::PulledVariant;
+    pub use crate::PushResult;
     pub use crate::SyncEnvelope;
+    pub use crate::SyncPullLine;
+    pub use crate::SyncPullRequest;
+    pub use crate::SyncPushRequest;
+    pub use crate::SyncPushResponse;
+    pub use crate::TakeOverRequest;
+    pub use crate::TillEvent;
+    pub use crate::TillHealth;
+    pub use crate::open::PulledOrderState;
+    pub use crate::open::PushOutcome;
+    pub use crate::open::TillEventType;
 }
 /// Contracts on the `worker` boundary.
 pub mod worker {
@@ -66,11 +138,36 @@ pub mod tauri {
     pub use crate::AppInfoArgs;
     pub use crate::BrandingState;
     pub use crate::BrandingStateArgs;
+    pub use crate::CommitOrderArgs;
+    pub use crate::CommitOrderResult;
+    pub use crate::GetOrderArgs;
+    pub use crate::ListOrdersArgs;
+    pub use crate::ListOrdersResult;
+    pub use crate::ListStaffArgs;
+    pub use crate::ListStaffResult;
     pub use crate::ModuleState;
     pub use crate::ModuleStateArgs;
+    pub use crate::OrderStep;
+    pub use crate::PairTillArgs;
+    pub use crate::RemovedOrderRows;
+    pub use crate::ResetStoreArgs;
+    pub use crate::SellableItem;
+    pub use crate::SellableItemsArgs;
+    pub use crate::SellableItemsResult;
+    pub use crate::SetServerAddressArgs;
+    pub use crate::SyncNowArgs;
+    pub use crate::SyncStatus;
+    pub use crate::SyncStatusArgs;
+    pub use crate::TakeOverOrderArgs;
     pub use crate::TillBranding;
     pub use crate::TillBrandingLogo;
+    pub use crate::TillIdentity;
     pub use crate::TillModuleSetting;
+    pub use crate::TillOrder;
+    pub use crate::TillOrderSummary;
+    pub use crate::TillStaff;
+    pub use crate::open::SyncBlock;
+    pub use crate::open::TillState;
 }
 #[doc = "`AppInfo`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -129,6 +226,25 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
         Self(value)
     }
 }
+#[doc = "`CommitOrderArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct CommitOrderArgs {
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    pub steps: ::std::vec::Vec<OrderStep>,
+}
+#[doc = "`CommitOrderResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct CommitOrderResult {
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    #[serde(rename = "orderSeq")]
+    pub order_seq: ::std::num::NonZeroU64,
+    pub revision: ::std::num::NonZeroU64,
+    pub status: ::std::string::String,
+    #[serde(rename = "tillCode")]
+    pub till_code: ::std::string::String,
+}
 #[doc = "`ErrorBody`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct ErrorBody {
@@ -146,6 +262,12 @@ pub struct ErrorBody {
 pub struct ErrorResponse {
     pub error: ErrorBody,
 }
+#[doc = "`GetOrderArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct GetOrderArgs {
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+}
 #[doc = "`JobHeader`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct JobHeader {
@@ -154,6 +276,53 @@ pub struct JobHeader {
     #[serde(rename = "jobType")]
     pub job_type: crate::JobType,
     pub params: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+}
+#[doc = "`ListOrdersArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, PartialEq)]
+pub struct ListOrdersArgs {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub limit: ::std::option::Option<crate::SafeCount>,
+    #[serde(
+        rename = "openOnly",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub open_only: ::std::option::Option<bool>,
+}
+#[doc = "`ListOrdersResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct ListOrdersResult {
+    pub orders: ::std::vec::Vec<TillOrderSummary>,
+}
+#[doc = "`ListStaffArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct ListStaffArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for ListStaffArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<ListStaffArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: ListStaffArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for ListStaffArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`ListStaffResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct ListStaffResult {
+    pub staff: ::std::vec::Vec<TillStaff>,
 }
 #[doc = "`ModuleState`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -193,6 +362,393 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
     fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
         Self(value)
     }
+}
+#[doc = "`OrderDiscountRow`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderDiscountRow {
+    pub amount: crate::Money,
+    #[serde(
+        rename = "approvedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approved_by_user_id: ::std::option::Option<crate::ids::UserId>,
+    #[serde(
+        rename = "discountId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub discount_id: ::std::option::Option<crate::ids::DiscountId>,
+    pub id: crate::ids::OrderDiscountId,
+    pub kind: OrderDiscountRowKind,
+    pub name: ::std::string::String,
+    #[serde(
+        rename = "orderItemId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub order_item_id: ::std::option::Option<crate::ids::OrderItemId>,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub position: ::std::option::Option<i64>,
+    pub value: ::std::num::NonZeroU64,
+}
+#[doc = "`OrderDiscountRowKind`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum OrderDiscountRowKind {
+    #[serde(rename = "percent")]
+    Percent,
+    #[serde(rename = "fixed")]
+    Fixed,
+}
+impl ::std::convert::TryFrom<&str> for OrderDiscountRowKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for OrderDiscountRowKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for OrderDiscountRowKind {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Percent => f.write_str("percent"),
+            Self::Fixed => f.write_str("fixed"),
+        }
+    }
+}
+impl ::std::str::FromStr for OrderDiscountRowKind {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "percent" => Ok(Self::Percent),
+            "fixed" => Ok(Self::Fixed),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`OrderEditedPayload`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderEditedPayload {
+    #[serde(rename = "baseRevision")]
+    pub base_revision: ::std::num::NonZeroU64,
+    pub order: OrderRows,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
+}
+#[doc = "`OrderItemModifierRow`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderItemModifierRow {
+    pub amount: crate::Money,
+    #[serde(rename = "groupName")]
+    pub group_name: ::std::string::String,
+    pub id: crate::ids::OrderItemModifierId,
+    #[serde(rename = "modifierId")]
+    pub modifier_id: crate::ids::ModifierId,
+    pub name: ::std::string::String,
+    #[serde(rename = "orderItemId")]
+    pub order_item_id: crate::ids::OrderItemId,
+    #[serde(rename = "quantityMilli")]
+    pub quantity_milli: crate::QuantityMilli,
+    #[serde(rename = "unitPrice")]
+    pub unit_price: crate::NonNegativeMoney,
+}
+#[doc = "`OrderItemRow`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderItemRow {
+    #[serde(
+        rename = "categoryId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub category_id: ::std::option::Option<crate::ids::CategoryId>,
+    #[serde(
+        rename = "chargeKey",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub charge_key: ::std::option::Option<::std::string::String>,
+    pub id: crate::ids::OrderItemId,
+    #[serde(rename = "lineDiscount")]
+    pub line_discount: crate::Money,
+    #[serde(rename = "lineNo")]
+    pub line_no: ::std::num::NonZeroU64,
+    #[serde(rename = "lineSubtotal")]
+    pub line_subtotal: crate::Money,
+    #[serde(rename = "lineTax")]
+    pub line_tax: crate::Money,
+    #[serde(rename = "lineTotal")]
+    pub line_total: crate::Money,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub note: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "originalItemId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub original_item_id: ::std::option::Option<crate::ids::OrderItemId>,
+    #[serde(
+        rename = "productId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub product_id: ::std::option::Option<crate::ids::ProductId>,
+    #[serde(rename = "productName")]
+    pub product_name: ::std::string::String,
+    #[serde(rename = "quantityMilli")]
+    pub quantity_milli: crate::QuantityMilli,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sku: ::std::option::Option<::std::string::String>,
+    pub unit: ::std::string::String,
+    #[serde(rename = "unitPrice")]
+    pub unit_price: crate::NonNegativeMoney,
+    #[serde(
+        rename = "variantId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub variant_id: ::std::option::Option<crate::ids::VariantId>,
+    #[serde(
+        rename = "variantName",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub variant_name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "voidedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub voided_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        rename = "voidedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub voided_by_user_id: ::std::option::Option<crate::ids::UserId>,
+}
+#[doc = "`OrderItemTaxRow`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderItemTaxRow {
+    pub amount: crate::Money,
+    pub id: crate::ids::OrderItemTaxId,
+    pub inclusive: bool,
+    pub name: ::std::string::String,
+    #[serde(rename = "orderItemId")]
+    pub order_item_id: crate::ids::OrderItemId,
+    #[serde(rename = "rateBp")]
+    pub rate_bp: crate::BasisPoints,
+    #[serde(rename = "taxRateId")]
+    pub tax_rate_id: crate::ids::TaxRateId,
+}
+#[doc = "`OrderMovedPayload`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderMovedPayload {
+    pub transition: OrderTransition,
+}
+#[doc = "`OrderRow`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderRow {
+    #[serde(rename = "branchId")]
+    pub branch_id: crate::ids::BranchId,
+    #[serde(
+        rename = "customerId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub customer_id: ::std::option::Option<crate::ids::CustomerId>,
+    #[serde(rename = "discountTotal")]
+    pub discount_total: crate::Money,
+    pub id: crate::ids::OrderId,
+    pub kind: OrderRowKind,
+    pub module: ::std::string::String,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub note: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "occurredAt")]
+    pub occurred_at: crate::Timestamp,
+    #[serde(
+        rename = "originalOrderId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub original_order_id: ::std::option::Option<crate::ids::OrderId>,
+    #[serde(
+        rename = "pricingVersion",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pricing_version: ::std::option::Option<::std::num::NonZeroU64>,
+    #[serde(
+        rename = "shiftId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub shift_id: ::std::option::Option<crate::ids::ShiftId>,
+    pub subtotal: crate::Money,
+    #[serde(rename = "taxTotal")]
+    pub tax_total: crate::Money,
+    pub total: crate::Money,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
+}
+#[doc = "`OrderRowKind`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum OrderRowKind {
+    #[serde(rename = "sale")]
+    Sale,
+    #[serde(rename = "return")]
+    Return,
+}
+impl ::std::convert::TryFrom<&str> for OrderRowKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for OrderRowKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for OrderRowKind {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Sale => f.write_str("sale"),
+            Self::Return => f.write_str("return"),
+        }
+    }
+}
+impl ::std::str::FromStr for OrderRowKind {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "sale" => Ok(Self::Sale),
+            "return" => Ok(Self::Return),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`OrderRows`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderRows {
+    pub discounts: ::std::vec::Vec<OrderDiscountRow>,
+    pub items: ::std::vec::Vec<OrderItemRow>,
+    pub modifiers: ::std::vec::Vec<OrderItemModifierRow>,
+    pub order: OrderRow,
+    pub taxes: ::std::vec::Vec<OrderItemTaxRow>,
+}
+#[doc = "`OrderSavedPayload`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderSavedPayload {
+    pub order: OrderRows,
+    #[serde(rename = "orderSeq")]
+    pub order_seq: ::std::num::NonZeroU64,
+    pub transition: OrderTransition,
+}
+#[doc = "`OrderStep`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderStep {
+    pub payload: ::serde_json::Value,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub phase: ::std::option::Option<OrderStepPhase>,
+    #[serde(rename = "type")]
+    pub type_: crate::open::TillEventType,
+}
+#[doc = "`OrderStepPhase`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum OrderStepPhase {
+    #[serde(rename = "open")]
+    Open,
+    #[serde(rename = "completed")]
+    Completed,
+    #[serde(rename = "voided")]
+    Voided,
+}
+impl ::std::convert::TryFrom<&str> for OrderStepPhase {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for OrderStepPhase {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for OrderStepPhase {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Open => f.write_str("open"),
+            Self::Completed => f.write_str("completed"),
+            Self::Voided => f.write_str("voided"),
+        }
+    }
+}
+impl ::std::str::FromStr for OrderStepPhase {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "open" => Ok(Self::Open),
+            "completed" => Ok(Self::Completed),
+            "voided" => Ok(Self::Voided),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`OrderSyncState`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OrderSyncState {
+    #[serde(
+        rename = "heldByTillId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub held_by_till_id: ::std::option::Option<crate::ids::TillId>,
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    pub revision: ::std::num::NonZeroU64,
+    pub status: ::std::string::String,
 }
 #[doc = "`OrderTransition`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -291,6 +847,130 @@ impl<'de> ::serde::Deserialize<'de> for OrderTransitionReason {
         ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
             .map_err(|e: self::error::ConversionError| <D::Error as ::serde::de::Error>::custom(e.to_string()))
     }
+}
+#[doc = "`PairTillArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct PairTillArgs {
+    pub code: ::std::string::String,
+    #[serde(rename = "serverUrl")]
+    pub server_url: ::std::string::String,
+}
+#[doc = "`PairTillRequest`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PairTillRequest {
+    #[serde(rename = "appVersion")]
+    pub app_version: ::std::string::String,
+    pub code: ::std::string::String,
+    pub os: ::std::string::String,
+    #[serde(rename = "previousTills", default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub previous_tills: ::std::vec::Vec<PreviousTill>,
+    #[serde(rename = "protocolVersion")]
+    pub protocol_version: ::std::num::NonZeroU64,
+    pub token: ::std::string::String,
+}
+#[doc = "`PairTillResponse`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PairTillResponse {
+    #[serde(rename = "branchId")]
+    pub branch_id: crate::ids::BranchId,
+    #[serde(rename = "serverTime")]
+    pub server_time: crate::Timestamp,
+    #[serde(rename = "tillCode")]
+    pub till_code: ::std::string::String,
+    #[serde(rename = "tillId")]
+    pub till_id: crate::ids::TillId,
+    #[serde(rename = "tillName")]
+    pub till_name: ::std::string::String,
+}
+#[doc = "`PaymentRecord`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PaymentRecord {
+    pub amount: crate::Money,
+    #[serde(
+        rename = "approvedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approved_by_user_id: ::std::option::Option<crate::ids::UserId>,
+    #[serde(
+        rename = "changeGiven",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub change_given: ::std::option::Option<crate::NonNegativeMoney>,
+    pub id: crate::ids::PaymentId,
+    #[serde(
+        rename = "manualRef",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub manual_ref: ::std::option::Option<::std::string::String>,
+    pub method: ::std::string::String,
+    #[serde(rename = "occurredAt")]
+    pub occurred_at: crate::Timestamp,
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    #[serde(
+        rename = "providerId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub provider_id: ::std::option::Option<crate::ids::PaymentProviderId>,
+    #[serde(
+        rename = "providerRef",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub provider_ref: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "refundOfPaymentId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub refund_of_payment_id: ::std::option::Option<crate::ids::PaymentId>,
+    #[serde(
+        rename = "shiftId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub shift_id: ::std::option::Option<crate::ids::ShiftId>,
+    pub status: ::std::string::String,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tendered: ::std::option::Option<crate::NonNegativeMoney>,
+    #[serde(
+        rename = "userId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub user_id: ::std::option::Option<crate::ids::UserId>,
+}
+#[doc = "`PaymentRecordedPayload`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PaymentRecordedPayload {
+    pub payment: PaymentRecord,
+}
+#[doc = "`PreviousTill`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PreviousTill {
+    #[serde(rename = "branchId")]
+    pub branch_id: crate::ids::BranchId,
+    pub code: ::std::string::String,
+    pub name: ::std::string::String,
+    #[serde(rename = "tillId")]
+    pub till_id: crate::ids::TillId,
+    pub token: ::std::string::String,
 }
 #[doc = "`PricedDiscount`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -522,6 +1202,950 @@ pub struct PricedTax {
     #[serde(rename = "taxRateId")]
     pub tax_rate_id: crate::ids::TaxRateId,
 }
+#[doc = "`PulledBranch`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledBranch {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub address: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    pub code: ::std::string::String,
+    pub id: crate::ids::BranchId,
+    pub name: ::std::string::String,
+    #[serde(
+        rename = "phoneNumber",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub phone_number: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "receiptFooter",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub receipt_footer: ::std::option::Option<::std::string::String>,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub timezone: ::std::option::Option<::std::string::String>,
+}
+#[doc = "`PulledBranchVariant`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledBranchVariant {
+    pub available: bool,
+    #[serde(rename = "branchId")]
+    pub branch_id: crate::ids::BranchId,
+    #[serde(
+        rename = "priceOverride",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub price_override: ::std::option::Option<crate::NonNegativeMoney>,
+    #[serde(
+        rename = "removedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(rename = "variantId")]
+    pub variant_id: crate::ids::VariantId,
+}
+#[doc = "`PulledBusiness`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledBusiness {
+    #[serde(
+        rename = "brandAccent",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub brand_accent: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "currencyCode")]
+    pub currency_code: crate::CurrencyCode,
+    #[serde(
+        rename = "currencyLockedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub currency_locked_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(rename = "currencyMinorUnitDigits")]
+    pub currency_minor_unit_digits: i64,
+    pub id: crate::ids::BusinessId,
+    pub locale: ::std::string::String,
+    #[serde(
+        rename = "logoHeight",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub logo_height: ::std::option::Option<::std::num::NonZeroU64>,
+    #[serde(
+        rename = "logoKey",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub logo_key: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "logoMime",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub logo_mime: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "logoSizeBytes",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub logo_size_bytes: ::std::option::Option<::std::num::NonZeroU64>,
+    #[serde(
+        rename = "logoWidth",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub logo_width: ::std::option::Option<::std::num::NonZeroU64>,
+    pub name: ::std::string::String,
+    #[serde(rename = "primaryModule")]
+    pub primary_module: ::std::string::String,
+    #[serde(rename = "pullEpoch")]
+    pub pull_epoch: ::std::string::String,
+    pub singleton: bool,
+    pub timezone: ::std::string::String,
+}
+#[doc = "`PulledCategory`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledCategory {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    pub id: crate::ids::CategoryId,
+    pub name: ::std::string::String,
+    #[serde(
+        rename = "parentId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub parent_id: ::std::option::Option<crate::ids::CategoryId>,
+    #[serde(rename = "sortOrder")]
+    pub sort_order: i64,
+}
+#[doc = "`PulledCustomer`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledCustomer {
+    #[serde(rename = "creditBalance")]
+    pub credit_balance: crate::Money,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub email: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "erasedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub erased_at: ::std::option::Option<crate::Timestamp>,
+    pub id: crate::ids::CustomerId,
+    #[serde(
+        rename = "mergedIntoId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub merged_into_id: ::std::option::Option<crate::ids::CustomerId>,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub note: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "notifyOptIn")]
+    pub notify_opt_in: bool,
+    #[serde(
+        rename = "phoneE164",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub phone_e164: ::std::option::Option<::std::string::String>,
+}
+#[doc = "`PulledDiscount`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledDiscount {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    pub id: crate::ids::DiscountId,
+    pub kind: ::std::string::String,
+    pub name: ::std::string::String,
+    #[serde(rename = "requiresApproval")]
+    pub requires_approval: bool,
+    pub scope: ::std::string::String,
+    pub value: ::std::num::NonZeroU64,
+}
+#[doc = "`PulledModifier`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledModifier {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(rename = "groupId")]
+    pub group_id: crate::ids::ModifierGroupId,
+    pub id: crate::ids::ModifierId,
+    pub name: ::std::string::String,
+    pub price: crate::NonNegativeMoney,
+    #[serde(rename = "sortOrder")]
+    pub sort_order: i64,
+}
+#[doc = "`PulledModifierGroup`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledModifierGroup {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    pub id: crate::ids::ModifierGroupId,
+    #[serde(
+        rename = "maxSelect",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_select: ::std::option::Option<i64>,
+    #[serde(rename = "minSelect")]
+    pub min_select: i64,
+    pub name: ::std::string::String,
+}
+#[doc = "`PulledModuleSetting`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledModuleSetting {
+    #[serde(
+        rename = "branchId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub branch_id: ::std::option::Option<crate::ids::BranchId>,
+    pub enabled: bool,
+    pub id: crate::ids::ModuleSettingId,
+    pub module: ::std::string::String,
+    pub settings: ::serde_json::Value,
+}
+#[doc = "`PulledOrder`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledOrder {
+    #[serde(rename = "branchId")]
+    pub branch_id: crate::ids::BranchId,
+    #[serde(
+        rename = "businessDate",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub business_date: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "completedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub completed_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        rename = "customerId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub customer_id: ::std::option::Option<crate::ids::CustomerId>,
+    #[serde(rename = "discountTotal")]
+    pub discount_total: crate::Money,
+    #[serde(
+        rename = "heldByTillId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub held_by_till_id: ::std::option::Option<crate::ids::TillId>,
+    pub id: crate::ids::OrderId,
+    #[serde(
+        rename = "invoiceNo",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub invoice_no: ::std::option::Option<::std::num::NonZeroU64>,
+    #[serde(
+        rename = "invoiceSeries",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub invoice_series: ::std::option::Option<::std::string::String>,
+    pub kind: ::std::string::String,
+    pub module: ::std::string::String,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub note: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "occurredAt")]
+    pub occurred_at: crate::Timestamp,
+    #[serde(rename = "orderSeq")]
+    pub order_seq: ::std::num::NonZeroU64,
+    #[serde(
+        rename = "originalOrderId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub original_order_id: ::std::option::Option<crate::ids::OrderId>,
+    #[serde(rename = "paidTotal")]
+    pub paid_total: crate::Money,
+    #[serde(rename = "pricingVersion")]
+    pub pricing_version: ::std::num::NonZeroU64,
+    pub revision: ::std::num::NonZeroU64,
+    #[serde(
+        rename = "shiftId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub shift_id: ::std::option::Option<crate::ids::ShiftId>,
+    pub status: ::std::string::String,
+    pub subtotal: crate::Money,
+    #[serde(rename = "taxTotal")]
+    pub tax_total: crate::Money,
+    #[serde(rename = "tillCode")]
+    pub till_code: ::std::string::String,
+    #[serde(rename = "tillId")]
+    pub till_id: crate::ids::TillId,
+    pub total: crate::Money,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
+    #[serde(
+        rename = "voidedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub voided_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        rename = "voidedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub voided_by_user_id: ::std::option::Option<crate::ids::UserId>,
+}
+#[doc = "`PulledOrderDiscount`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledOrderDiscount {
+    pub amount: crate::Money,
+    #[serde(
+        rename = "approvedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approved_by_user_id: ::std::option::Option<crate::ids::UserId>,
+    #[serde(
+        rename = "discountId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub discount_id: ::std::option::Option<crate::ids::DiscountId>,
+    pub id: crate::ids::OrderDiscountId,
+    pub kind: ::std::string::String,
+    pub name: ::std::string::String,
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    #[serde(
+        rename = "orderItemId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub order_item_id: ::std::option::Option<crate::ids::OrderItemId>,
+    pub position: i64,
+    #[serde(
+        rename = "removedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_at: ::std::option::Option<crate::Timestamp>,
+    pub value: ::std::num::NonZeroU64,
+}
+#[doc = "`PulledOrderItem`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledOrderItem {
+    #[serde(
+        rename = "categoryId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub category_id: ::std::option::Option<crate::ids::CategoryId>,
+    #[serde(
+        rename = "chargeKey",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub charge_key: ::std::option::Option<::std::string::String>,
+    pub id: crate::ids::OrderItemId,
+    #[serde(rename = "lineDiscount")]
+    pub line_discount: crate::Money,
+    #[serde(rename = "lineNo")]
+    pub line_no: ::std::num::NonZeroU64,
+    #[serde(rename = "lineSubtotal")]
+    pub line_subtotal: crate::Money,
+    #[serde(rename = "lineTax")]
+    pub line_tax: crate::Money,
+    #[serde(rename = "lineTotal")]
+    pub line_total: crate::Money,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub note: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    #[serde(
+        rename = "originalItemId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub original_item_id: ::std::option::Option<crate::ids::OrderItemId>,
+    #[serde(
+        rename = "productId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub product_id: ::std::option::Option<crate::ids::ProductId>,
+    #[serde(rename = "productName")]
+    pub product_name: ::std::string::String,
+    #[serde(rename = "quantityMilli")]
+    pub quantity_milli: crate::QuantityMilli,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sku: ::std::option::Option<::std::string::String>,
+    pub unit: ::std::string::String,
+    #[serde(rename = "unitPrice")]
+    pub unit_price: crate::NonNegativeMoney,
+    #[serde(
+        rename = "variantId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub variant_id: ::std::option::Option<crate::ids::VariantId>,
+    #[serde(
+        rename = "variantName",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub variant_name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "voidedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub voided_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        rename = "voidedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub voided_by_user_id: ::std::option::Option<crate::ids::UserId>,
+}
+#[doc = "`PulledOrderItemModifier`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledOrderItemModifier {
+    pub amount: crate::Money,
+    #[serde(rename = "groupName")]
+    pub group_name: ::std::string::String,
+    pub id: crate::ids::OrderItemModifierId,
+    #[serde(rename = "modifierId")]
+    pub modifier_id: crate::ids::ModifierId,
+    pub name: ::std::string::String,
+    #[serde(rename = "orderItemId")]
+    pub order_item_id: crate::ids::OrderItemId,
+    #[serde(rename = "quantityMilli")]
+    pub quantity_milli: crate::QuantityMilli,
+    #[serde(
+        rename = "removedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(rename = "unitPrice")]
+    pub unit_price: crate::NonNegativeMoney,
+}
+#[doc = "`PulledOrderItemTax`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledOrderItemTax {
+    pub amount: crate::Money,
+    pub id: crate::ids::OrderItemTaxId,
+    pub inclusive: bool,
+    pub name: ::std::string::String,
+    #[serde(rename = "orderItemId")]
+    pub order_item_id: crate::ids::OrderItemId,
+    #[serde(rename = "rateBp")]
+    pub rate_bp: crate::BasisPoints,
+    #[serde(
+        rename = "removedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(rename = "taxRateId")]
+    pub tax_rate_id: crate::ids::TaxRateId,
+}
+#[doc = "`PulledPayment`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledPayment {
+    pub amount: crate::Money,
+    #[serde(
+        rename = "approvedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approved_by_user_id: ::std::option::Option<crate::ids::UserId>,
+    #[serde(
+        rename = "changeGiven",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub change_given: ::std::option::Option<crate::NonNegativeMoney>,
+    pub id: crate::ids::PaymentId,
+    #[serde(
+        rename = "manualRef",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub manual_ref: ::std::option::Option<::std::string::String>,
+    pub method: ::std::string::String,
+    #[serde(rename = "occurredAt")]
+    pub occurred_at: crate::Timestamp,
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    #[serde(
+        rename = "providerId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub provider_id: ::std::option::Option<crate::ids::PaymentProviderId>,
+    #[serde(
+        rename = "providerRef",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub provider_ref: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "refundOfPaymentId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub refund_of_payment_id: ::std::option::Option<crate::ids::PaymentId>,
+    #[serde(
+        rename = "shiftId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub shift_id: ::std::option::Option<crate::ids::ShiftId>,
+    pub status: ::std::string::String,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub tendered: ::std::option::Option<crate::NonNegativeMoney>,
+    #[serde(
+        rename = "tillId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub till_id: ::std::option::Option<crate::ids::TillId>,
+    #[serde(
+        rename = "userId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub user_id: ::std::option::Option<crate::ids::UserId>,
+}
+#[doc = "`PulledPaymentProvider`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledPaymentProvider {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    pub config: ::serde_json::Value,
+    pub enabled: bool,
+    pub id: crate::ids::PaymentProviderId,
+    pub key: ::std::string::String,
+    pub kind: ::std::string::String,
+    pub name: ::std::string::String,
+}
+#[doc = "`PulledProduct`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledProduct {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        rename = "categoryId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub category_id: ::std::option::Option<crate::ids::CategoryId>,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub description: ::std::option::Option<::std::string::String>,
+    pub id: crate::ids::ProductId,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub module: ::std::option::Option<::std::string::String>,
+    pub name: ::std::string::String,
+    #[serde(rename = "trackStock")]
+    pub track_stock: bool,
+}
+#[doc = "`PulledProductModifierGroup`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledProductModifierGroup {
+    #[serde(rename = "groupId")]
+    pub group_id: crate::ids::ModifierGroupId,
+    #[serde(rename = "productId")]
+    pub product_id: crate::ids::ProductId,
+    #[serde(
+        rename = "removedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(rename = "sortOrder")]
+    pub sort_order: i64,
+}
+#[doc = "`PulledProductTaxRate`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledProductTaxRate {
+    #[serde(rename = "productId")]
+    pub product_id: crate::ids::ProductId,
+    #[serde(
+        rename = "removedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(rename = "taxRateId")]
+    pub tax_rate_id: crate::ids::TaxRateId,
+}
+#[doc = "`PulledRole`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledRole {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    pub id: crate::ids::RoleId,
+    #[serde(rename = "isSystem")]
+    pub is_system: bool,
+    pub key: ::std::string::String,
+    pub name: ::std::string::String,
+    pub permissions: ::std::vec::Vec<::std::string::String>,
+}
+#[doc = "`PulledTaxRate`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledTaxRate {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    pub id: crate::ids::TaxRateId,
+    pub inclusive: bool,
+    pub name: ::std::string::String,
+    #[serde(rename = "rateBp")]
+    pub rate_bp: crate::BasisPoints,
+}
+#[doc = "`PulledUser`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledUser {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    pub id: crate::ids::UserId,
+    pub name: ::std::string::String,
+    #[serde(
+        rename = "pinHash",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pin_hash: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "roleId")]
+    pub role_id: crate::ids::RoleId,
+}
+#[doc = "`PulledUserBranch`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledUserBranch {
+    #[serde(rename = "branchId")]
+    pub branch_id: crate::ids::BranchId,
+    #[serde(
+        rename = "removedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub removed_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
+}
+#[doc = "`PulledVariant`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PulledVariant {
+    #[serde(
+        rename = "archivedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub archived_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub barcode: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "costPrice",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cost_price: ::std::option::Option<crate::NonNegativeMoney>,
+    pub id: crate::ids::VariantId,
+    #[serde(rename = "isDefault")]
+    pub is_default: bool,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub name: ::std::option::Option<::std::string::String>,
+    pub price: crate::NonNegativeMoney,
+    #[serde(rename = "productId")]
+    pub product_id: crate::ids::ProductId,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sku: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "sortOrder")]
+    pub sort_order: i64,
+    pub unit: ::std::string::String,
+}
+#[doc = "`PushResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PushResult {
+    #[serde(rename = "eventId")]
+    pub event_id: crate::ids::SyncEventId,
+    pub outcome: crate::open::PushOutcome,
+}
+#[doc = "`RemovedOrderRows`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct RemovedOrderRows {
+    pub discounts: ::std::vec::Vec<OrderDiscountRow>,
+    pub modifiers: ::std::vec::Vec<OrderItemModifierRow>,
+    pub taxes: ::std::vec::Vec<OrderItemTaxRow>,
+}
+#[doc = "`ResetStoreArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct ResetStoreArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for ResetStoreArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<ResetStoreArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: ResetStoreArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for ResetStoreArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`SellableItem`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SellableItem {
+    #[serde(
+        rename = "categoryId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub category_id: ::std::option::Option<crate::ids::CategoryId>,
+    #[serde(rename = "productId")]
+    pub product_id: crate::ids::ProductId,
+    #[serde(rename = "productName")]
+    pub product_name: ::std::string::String,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sku: ::std::option::Option<::std::string::String>,
+    pub taxes: ::std::vec::Vec<SellableItemTax>,
+    pub unit: ::std::string::String,
+    #[serde(rename = "unitPrice")]
+    pub unit_price: crate::NonNegativeMoney,
+    #[serde(rename = "variantId")]
+    pub variant_id: crate::ids::VariantId,
+    #[serde(
+        rename = "variantName",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub variant_name: ::std::option::Option<::std::string::String>,
+}
+#[doc = "`SellableItemTax`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SellableItemTax {
+    pub inclusive: bool,
+    pub name: ::std::string::String,
+    #[serde(rename = "rateBp")]
+    pub rate_bp: crate::BasisPoints,
+    #[serde(rename = "taxRateId")]
+    pub tax_rate_id: crate::ids::TaxRateId,
+}
+#[doc = "`SellableItemsArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct SellableItemsArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for SellableItemsArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<SellableItemsArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: SellableItemsArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for SellableItemsArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`SellableItemsResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SellableItemsResult {
+    pub items: ::std::vec::Vec<SellableItem>,
+}
+#[doc = "`SetServerAddressArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct SetServerAddressArgs {
+    #[serde(rename = "serverUrl")]
+    pub server_url: ::std::string::String,
+}
 #[doc = "`SyncEnvelope`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct SyncEnvelope {
@@ -531,6 +2155,220 @@ pub struct SyncEnvelope {
     pub sent_at: crate::Timestamp,
     #[serde(rename = "tillId")]
     pub till_id: crate::ids::TillId,
+}
+#[doc = "`SyncNowArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct SyncNowArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for SyncNowArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<SyncNowArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: SyncNowArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for SyncNowArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`SyncPullLine`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+#[serde(tag = "type")]
+pub enum SyncPullLine {
+    #[doc = "PullStart"]
+    #[serde(rename = "start")]
+    Start {
+        epoch: ::std::string::String,
+        full: bool,
+        #[serde(rename = "serverTime")]
+        server_time: crate::Timestamp,
+    },
+    #[doc = "PullOrder"]
+    #[serde(rename = "order")]
+    Order {
+        #[serde(rename = "orderId")]
+        order_id: crate::ids::OrderId,
+        state: crate::open::PulledOrderState,
+    },
+    #[doc = "PullRow"]
+    #[serde(rename = "row")]
+    Row {
+        row: ::serde_json::Value,
+        table: ::std::string::String,
+    },
+    #[doc = "PullEnd"]
+    #[serde(rename = "end")]
+    End {
+        cursor: ::std::string::String,
+        #[serde(rename = "rowCount")]
+        row_count: crate::SafeCount,
+    },
+}
+#[doc = "`SyncPullRequest`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SyncPullRequest {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub cursor: ::std::option::Option<::std::string::String>,
+    pub envelope: SyncEnvelope,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub epoch: ::std::option::Option<::std::string::String>,
+    pub health: TillHealth,
+    #[serde(rename = "refreshOrderIds")]
+    pub refresh_order_ids: ::std::vec::Vec<crate::ids::OrderId>,
+}
+#[doc = "`SyncPushRequest`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SyncPushRequest {
+    pub envelope: SyncEnvelope,
+    pub epoch: ::std::string::String,
+    pub events: ::std::vec::Vec<TillEvent>,
+    pub health: TillHealth,
+}
+#[doc = "`SyncPushResponse`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SyncPushResponse {
+    pub epoch: ::std::string::String,
+    pub orders: ::std::vec::Vec<OrderSyncState>,
+    pub results: ::std::vec::Vec<PushResult>,
+    #[serde(rename = "serverTime")]
+    pub server_time: crate::Timestamp,
+}
+#[doc = "`SyncStatus`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SyncStatus {
+    #[serde(rename = "appVersion")]
+    pub app_version: ::std::string::String,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub block: ::std::option::Option<crate::open::SyncBlock>,
+    #[serde(
+        rename = "clockDriftMs",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub clock_drift_ms: ::std::option::Option<i64>,
+    #[serde(
+        rename = "lastError",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub last_error: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "lastPullAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub last_pull_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        rename = "lastPushAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub last_push_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        rename = "lostTillCode",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lost_till_code: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "lostUnsentSales",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lost_unsent_sales: ::std::option::Option<crate::SafeCount>,
+    #[serde(
+        rename = "oldestUnsentAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub oldest_unsent_at: ::std::option::Option<crate::Timestamp>,
+    pub online: bool,
+    pub os: ::std::string::String,
+    pub ready: bool,
+    pub state: crate::open::TillState,
+    #[serde(rename = "stuckSales")]
+    pub stuck_sales: crate::SafeCount,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub till: ::std::option::Option<TillIdentity>,
+    #[serde(rename = "unsentSales")]
+    pub unsent_sales: crate::SafeCount,
+}
+#[doc = "`SyncStatusArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct SyncStatusArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for SyncStatusArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<SyncStatusArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: SyncStatusArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for SyncStatusArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`TakeOverOrderArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TakeOverOrderArgs {
+    #[serde(
+        rename = "approvedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approved_by_user_id: ::std::option::Option<crate::ids::UserId>,
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
+}
+#[doc = "`TakeOverRequest`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TakeOverRequest {
+    #[serde(
+        rename = "approvedByUserId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approved_by_user_id: ::std::option::Option<crate::ids::UserId>,
+    pub envelope: SyncEnvelope,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
 }
 #[doc = "`TillBranding`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -560,6 +2398,55 @@ pub struct TillBrandingLogo {
     pub mime: ::std::string::String,
     pub width: ::std::num::NonZeroU64,
 }
+#[doc = "`TillEvent`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TillEvent {
+    pub entity: ::std::string::String,
+    #[serde(rename = "entityId")]
+    pub entity_id: crate::ids::EntityId,
+    pub id: crate::ids::SyncEventId,
+    pub payload: ::serde_json::Value,
+    pub seq: crate::SafeCount,
+    #[serde(rename = "type")]
+    pub type_: crate::open::TillEventType,
+}
+#[doc = "`TillHealth`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TillHealth {
+    #[serde(rename = "appVersion")]
+    pub app_version: ::std::string::String,
+    #[serde(
+        rename = "clockDriftMs",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub clock_drift_ms: ::std::option::Option<i64>,
+    #[serde(
+        rename = "oldestUnsentAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub oldest_unsent_at: ::std::option::Option<crate::Timestamp>,
+    pub os: ::std::string::String,
+    #[serde(rename = "unsentCount")]
+    pub unsent_count: crate::SafeCount,
+}
+#[doc = "`TillIdentity`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TillIdentity {
+    #[serde(rename = "branchId")]
+    pub branch_id: crate::ids::BranchId,
+    pub code: ::std::string::String,
+    pub name: ::std::string::String,
+    #[serde(rename = "pairedAt")]
+    pub paired_at: crate::Timestamp,
+    #[serde(rename = "serverUrl")]
+    pub server_url: ::std::string::String,
+    #[serde(rename = "tillId")]
+    pub till_id: crate::ids::TillId,
+}
 #[doc = "`TillModuleSetting`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct TillModuleSetting {
@@ -573,6 +2460,65 @@ pub struct TillModuleSetting {
     pub enabled: bool,
     pub module: ::std::string::String,
     pub settings: ::serde_json::Value,
+}
+#[doc = "`TillOrder`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TillOrder {
+    pub payments: ::std::vec::Vec<PaymentRecord>,
+    pub removed: RemovedOrderRows,
+    pub rows: OrderRows,
+    pub summary: TillOrderSummary,
+}
+#[doc = "`TillOrderSummary`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TillOrderSummary {
+    #[serde(
+        rename = "completedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub completed_at: ::std::option::Option<crate::Timestamp>,
+    #[serde(
+        rename = "heldByTillId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub held_by_till_id: ::std::option::Option<crate::ids::TillId>,
+    pub kind: ::std::string::String,
+    pub module: ::std::string::String,
+    #[serde(rename = "occurredAt")]
+    pub occurred_at: crate::Timestamp,
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    #[serde(rename = "orderSeq")]
+    pub order_seq: ::std::num::NonZeroU64,
+    #[serde(rename = "paidTotal")]
+    pub paid_total: crate::Money,
+    pub revision: ::std::num::NonZeroU64,
+    pub status: ::std::string::String,
+    #[serde(rename = "tillCode")]
+    pub till_code: ::std::string::String,
+    pub total: crate::Money,
+    pub unsent: bool,
+    #[serde(
+        rename = "voidedAt",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub voided_at: ::std::option::Option<crate::Timestamp>,
+}
+#[doc = "`TillStaff`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TillStaff {
+    pub name: ::std::string::String,
+    pub permissions: ::std::vec::Vec<::std::string::String>,
+    #[serde(rename = "roleKey")]
+    pub role_key: ::std::string::String,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
 }
 #[doc = "`WorkerHealth`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

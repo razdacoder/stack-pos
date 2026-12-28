@@ -30,6 +30,7 @@ export const CORE_AREAS = [
   { root: 'apps/dashboard/src', exclude: ['modules', 'routes/_modules', 'routeTree.gen.ts'] },
   { root: 'crates/pos-types/src', exclude: ['generated.rs', 'open.rs'] },
   { root: 'crates/worker/src', exclude: [] },
+  { root: 'crates/sync-protocol/src', exclude: [] },
 ];
 
 export const SCANNED_EXTENSIONS = ['.ts', '.tsx', '.mts', '.mjs', '.js', '.rs'];

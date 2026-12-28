@@ -1,0 +1,9 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-00000000003d",
+  "key": "transfer",
+  "kind": "manual",
+  "name": "Bank transfer",
+  "enabled": true,
+  "config": {},
+  "archivedAt": "2026-12-24T10:15:30.123Z"
+}

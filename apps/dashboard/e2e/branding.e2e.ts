@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { interactive } from './interactive';
 
 // Spec 0005 AC-20: the first server render already carries the business accent and the cookie's
 // mode (no flash), HTML is never cached, and a failed branding read falls back to the defaults.
@@ -46,9 +47,9 @@ test('the branding page renders the brand with no hydration mismatch, and the to
   const save = page.getByRole('button', { name: 'Save' });
   await expect(save).toHaveCSS('background-color', 'rgb(225, 29, 72)');
 
-  // Controls work once the client has hydrated; the dev server loads modules on demand.
-  await page.waitForLoadState('networkidle');
-  await page.getByRole('combobox', { name: 'Color mode' }).click();
+  const mode = page.getByRole('combobox', { name: 'Color mode' });
+  await interactive(mode);
+  await mode.click();
   await page.getByRole('option', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const cookies = await context.cookies(origin);
@@ -62,7 +63,6 @@ test('the branding page renders the brand with no hydration mismatch, and the to
 test('uploads a logo through same origin /api, shows it in the shell, and removes it', async ({ page, context }) => {
   await context.addCookies([{ name: 'fake_api', value: 'branded', url: origin }]);
   await page.goto('/settings/branding');
-  await page.waitForLoadState('networkidle');
   // The brand mark heads the shell's side nav (spec 0005, AC-12).
   const header = page.getByRole('navigation', { name: 'Main' });
   await expect(header.getByText('Ada Stores')).toBeVisible();
@@ -70,7 +70,9 @@ test('uploads a logo through same origin /api, shows it in the shell, and remove
   const uploaded = page.waitForRequest(
     (request) => request.url() === `${origin}/api/v1/branding/logo` && request.method() === 'POST',
   );
-  await page.locator('input[type="file"]').setInputFiles({
+  const file = page.locator('input[type="file"]');
+  await interactive(file);
+  await file.setInputFiles({
     name: 'logo.png',
     mimeType: 'image/png',
     buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

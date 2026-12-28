@@ -155,6 +155,7 @@ export const pullColumns = {
     amount: PULL,
     position: PULL,
     approvedByUserId: PULL,
+    removedAt: PULL,
   }),
   order_item_modifiers: decide(schema.orderItemModifiers, {
     id: PULL,
@@ -168,6 +169,7 @@ export const pullColumns = {
     unitPrice: PULL,
     quantityMilli: PULL,
     amount: PULL,
+    removedAt: PULL,
   }),
   order_item_taxes: decide(schema.orderItemTaxes, {
     id: PULL,
@@ -180,6 +182,7 @@ export const pullColumns = {
     rateBp: PULL,
     inclusive: PULL,
     amount: PULL,
+    removedAt: PULL,
   }),
   order_items: decide(schema.orderItems, {
     id: PULL,
@@ -236,6 +239,10 @@ export const pullColumns = {
     completedAt: PULL,
     voidedAt: PULL,
     voidedByUserId: PULL,
+    heldByTillId: PULL,
+    revision: PULL,
+    // Only the server rechecks prices.
+    pricingUnverified: WITHHOLD,
   }),
   payment_providers: decide(schema.paymentProviders, {
     id: PULL,

@@ -1,0 +1,18 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-000000000064",
+  "singleton": true,
+  "name": "Ada Stores",
+  "primaryModule": "sample",
+  "currencyCode": "NGN",
+  "currencyMinorUnitDigits": 2,
+  "timezone": "Africa/Lagos",
+  "pullEpoch": "01890a5d-ac96-774b-bcce-00000000005a",
+  "locale": "en-NG",
+  "currencyLockedAt": "2026-12-24T10:15:30.123Z",
+  "brandAccent": "#0f766e",
+  "logoKey": "logo/1.png",
+  "logoMime": "image/png",
+  "logoWidth": 64,
+  "logoHeight": 64,
+  "logoSizeBytes": 900
+}

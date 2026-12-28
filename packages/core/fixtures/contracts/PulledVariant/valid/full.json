@@ -1,0 +1,13 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-000000000015",
+  "productId": "01890a5d-ac96-774b-bcce-000000000016",
+  "price": 140000,
+  "unit": "each",
+  "isDefault": true,
+  "sortOrder": 0,
+  "name": "Large",
+  "sku": "ZB-L",
+  "barcode": "123",
+  "costPrice": 90000,
+  "archivedAt": "2026-12-24T10:15:30.123Z"
+}

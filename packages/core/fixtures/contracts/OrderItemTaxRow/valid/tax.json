@@ -1,0 +1,9 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-000000000028",
+  "orderItemId": "01890a5d-ac96-774b-bcce-000000000014",
+  "taxRateId": "01890a5d-ac96-774b-bcce-000000000029",
+  "name": "VAT",
+  "rateBp": 750,
+  "inclusive": false,
+  "amount": 20250
+}

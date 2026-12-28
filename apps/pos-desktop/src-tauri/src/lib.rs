@@ -2,38 +2,20 @@
 //! the outbox and hardware, reached only through typed commands (spec 0001 rule 4).
 //! Command args and results are generated contracts from `pos-types` (spec 0002).
 
-use pos_types::tauri::{AppInfo, BrandingState, ModuleState};
+use std::sync::Arc;
 
-// Feature 9 (the till store) is the first caller of the module seam.
-#[allow(dead_code)]
+use tauri::{Emitter, Manager};
+
+mod commands;
+mod logs;
 mod modules;
+pub mod store;
+pub mod sync;
+pub mod till;
+#[cfg(test)]
+mod till_tests;
 
-#[tauri::command]
-fn app_info() -> AppInfo {
-    AppInfo {
-        version: env!("CARGO_PKG_VERSION").to_owned(),
-        os: std::env::consts::OS.to_owned(),
-        arch: std::env::consts::ARCH.to_owned(),
-    }
-}
-
-/// The `business` and `module_settings` rows this till holds; the webview resolves which modules
-/// run (spec 0004). Empty until feature 9 builds the till store, so the till runs core only.
-#[tauri::command]
-fn module_state() -> ModuleState {
-    ModuleState {
-        primary_module: None,
-        branch_id: None,
-        rows: Vec::new(),
-    }
-}
-
-/// The business branding this till holds (spec 0005, AC-21). Empty until feature 9 builds the
-/// till store and caches the logo; the webview then shows the Stackpos defaults.
-#[tauri::command]
-fn branding_state() -> BrandingState {
-    BrandingState { branding: None }
-}
+use till::{StartError, Till};
 
 /// Registers the commands and records their names, so a test can compare them with the
 /// contract list in `packages/core` (`pos_types::TAURI_COMMANDS`).
@@ -44,17 +26,69 @@ macro_rules! commands {
         const REGISTERED_COMMANDS: &[&str] = &[$(stringify!($name)),*];
 
         fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
+            use commands::*;
             tauri::generate_handler![$($name),*]
         }
     };
 }
 
-commands!(app_info, module_state, branding_state);
+commands!(
+    app_info,
+    module_state,
+    branding_state,
+    pair_till,
+    sync_status,
+    sync_now,
+    set_server_address,
+    reset_store,
+    commit_order,
+    take_over_order,
+    get_order,
+    list_orders,
+    sellable_items,
+    list_staff,
+);
+
+/// Opens the till's data, then starts syncing. A second copy of the app stops here.
+fn start(app: &tauri::App) -> Result<(), StartError> {
+    let folder = data_folder(app)?;
+    logs::start(&folder);
+    let handle = app.handle().clone();
+    let secrets = store::secrets::keychain(&folder);
+    let till = Till::start(folder, secrets, env!("CARGO_PKG_VERSION"), move |signal| {
+        if let Err(error) = handle.emit(signal.name(), ()) {
+            tracing::warn!(%error, "a screen could not be told of a change");
+        }
+    })?;
+    let till = Arc::new(till);
+    app.manage(Arc::clone(&till));
+    tauri::async_runtime::spawn(sync::run(till));
+    Ok(())
+}
+
+fn data_folder(app: &tauri::App) -> Result<std::path::PathBuf, StartError> {
+    // A test run gets its own folder, so it never opens a real till.
+    #[cfg(feature = "test-keychain")]
+    if let Some(folder) = std::env::var_os("STACKPOS_TILL_DATA") {
+        return Ok(folder.into());
+    }
+    app.path()
+        .app_data_dir()
+        .map_err(|error| StartError::Io(std::io::Error::other(error.to_string())))
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .invoke_handler(handlers())
+        .setup(|app| {
+            if let Err(error) = start(app) {
+                tracing::error!(%error, "the till did not start");
+                eprintln!("{error}");
+                std::process::exit(1);
+            }
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running the Stackpos till");
 }

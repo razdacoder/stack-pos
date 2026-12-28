@@ -1,0 +1,20 @@
+[package]
+name = "sync-protocol"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "How a till talks to its server (spec 0008): address rules, HTTP client, batching, backoff, pull stream. No storage, no Tauri."
+
+[dependencies]
+pos-types = { path = "../pos-types" }
+getrandom = "0.4"
+# TLS checks certificates against the computer's own trusted list, so a shop's private CA works.
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "gzip", "stream", "json"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["time"] }
+url = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "net", "io-util", "time"] }

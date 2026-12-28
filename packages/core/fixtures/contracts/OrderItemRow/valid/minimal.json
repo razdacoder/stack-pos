@@ -1,0 +1,12 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-000000000014",
+  "lineNo": 1,
+  "productName": "Zobo",
+  "unit": "each",
+  "unitPrice": 140000,
+  "quantityMilli": 2000,
+  "lineSubtotal": 300000,
+  "lineDiscount": 30000,
+  "lineTax": 20250,
+  "lineTotal": 290250
+}

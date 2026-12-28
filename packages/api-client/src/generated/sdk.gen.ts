@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client/index.js';
-import type { BrandingControllerGetV1Data, BrandingControllerGetV1Responses, BrandingControllerRemoveLogoV1Data, BrandingControllerRemoveLogoV1Responses, BrandingControllerUpdateV1Data, BrandingControllerUpdateV1Responses, BrandingControllerUploadLogoV1Data, BrandingControllerUploadLogoV1Responses, HealthControllerHealthzData, HealthControllerHealthzResponses, HealthControllerReadyzData, HealthControllerReadyzErrors, HealthControllerReadyzResponses, LaundryControllerInfoV1Data, LaundryControllerInfoV1Responses, ModulesControllerListV1Data, ModulesControllerListV1Responses, ModulesControllerUpdateBranchV1Data, ModulesControllerUpdateBranchV1Responses, ModulesControllerUpdateBusinessV1Data, ModulesControllerUpdateBusinessV1Responses, RestaurantControllerInfoV1Data, RestaurantControllerInfoV1Responses, RetailControllerInfoV1Data, RetailControllerInfoV1Responses, StatusControllerStatusV1Data, StatusControllerStatusV1Responses, SystemControllerRequestV1Data, SystemControllerRequestV1Responses } from './types.gen.js';
+import type { BranchesControllerListV1Data, BranchesControllerListV1Responses, BrandingControllerGetV1Data, BrandingControllerGetV1Responses, BrandingControllerRemoveLogoV1Data, BrandingControllerRemoveLogoV1Responses, BrandingControllerUpdateV1Data, BrandingControllerUpdateV1Responses, BrandingControllerUploadLogoV1Data, BrandingControllerUploadLogoV1Responses, HealthControllerHealthzData, HealthControllerHealthzResponses, HealthControllerReadyzData, HealthControllerReadyzErrors, HealthControllerReadyzResponses, LaundryControllerInfoV1Data, LaundryControllerInfoV1Responses, ModulesControllerListV1Data, ModulesControllerListV1Responses, ModulesControllerUpdateBranchV1Data, ModulesControllerUpdateBranchV1Responses, ModulesControllerUpdateBusinessV1Data, ModulesControllerUpdateBusinessV1Responses, PairingControllerPairV1Data, PairingControllerPairV1Responses, ParkedControllerRetryV1Data, ParkedControllerRetryV1Responses, RestaurantControllerInfoV1Data, RestaurantControllerInfoV1Responses, RetailControllerInfoV1Data, RetailControllerInfoV1Responses, StatusControllerStatusV1Data, StatusControllerStatusV1Responses, SyncControllerPullV1Data, SyncControllerPullV1Responses, SyncControllerPushV1Data, SyncControllerPushV1Responses, SyncControllerTakeOverV1Data, SyncControllerTakeOverV1Responses, SystemControllerRequestV1Data, SystemControllerRequestV1Responses, TillsControllerAddV1Data, TillsControllerAddV1Responses, TillsControllerAllowRecoveryV1Data, TillsControllerAllowRecoveryV1Responses, TillsControllerListV1Data, TillsControllerListV1Responses, TillsControllerNewCodeV1Data, TillsControllerNewCodeV1Responses, TillsControllerRevokeV1Data, TillsControllerRevokeV1Responses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -68,6 +68,63 @@ export const brandingControllerUploadLogoV1 = <ThrowOnError extends boolean = fa
         ...options.headers
     }
 });
+
+export const branchesControllerListV1 = <ThrowOnError extends boolean = false>(options?: Options<BranchesControllerListV1Data, ThrowOnError>): RequestResult<BranchesControllerListV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<BranchesControllerListV1Responses, unknown, ThrowOnError>({ url: '/api/v1/branches', ...options });
+
+export const tillsControllerListV1 = <ThrowOnError extends boolean = false>(options?: Options<TillsControllerListV1Data, ThrowOnError>): RequestResult<TillsControllerListV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<TillsControllerListV1Responses, unknown, ThrowOnError>({ url: '/api/v1/tills', ...options });
+
+export const tillsControllerAddV1 = <ThrowOnError extends boolean = false>(options: Options<TillsControllerAddV1Data, ThrowOnError>): RequestResult<TillsControllerAddV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<TillsControllerAddV1Responses, unknown, ThrowOnError>({
+    url: '/api/v1/tills',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const tillsControllerNewCodeV1 = <ThrowOnError extends boolean = false>(options: Options<TillsControllerNewCodeV1Data, ThrowOnError>): RequestResult<TillsControllerNewCodeV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<TillsControllerNewCodeV1Responses, unknown, ThrowOnError>({ url: '/api/v1/tills/{id}/pairing-code', ...options });
+
+export const tillsControllerRevokeV1 = <ThrowOnError extends boolean = false>(options: Options<TillsControllerRevokeV1Data, ThrowOnError>): RequestResult<TillsControllerRevokeV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<TillsControllerRevokeV1Responses, unknown, ThrowOnError>({ url: '/api/v1/tills/{id}/revoke', ...options });
+
+export const tillsControllerAllowRecoveryV1 = <ThrowOnError extends boolean = false>(options: Options<TillsControllerAllowRecoveryV1Data, ThrowOnError>): RequestResult<TillsControllerAllowRecoveryV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<TillsControllerAllowRecoveryV1Responses, unknown, ThrowOnError>({ url: '/api/v1/tills/{id}/recovery', ...options });
+
+export const pairingControllerPairV1 = <ThrowOnError extends boolean = false>(options: Options<PairingControllerPairV1Data, ThrowOnError>): RequestResult<PairingControllerPairV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<PairingControllerPairV1Responses, unknown, ThrowOnError>({
+    url: '/api/v1/till/pair',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const syncControllerPushV1 = <ThrowOnError extends boolean = false>(options: Options<SyncControllerPushV1Data, ThrowOnError>): RequestResult<SyncControllerPushV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<SyncControllerPushV1Responses, unknown, ThrowOnError>({
+    url: '/api/v1/till/sync/push',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const syncControllerPullV1 = <ThrowOnError extends boolean = false>(options: Options<SyncControllerPullV1Data, ThrowOnError>): RequestResult<SyncControllerPullV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<SyncControllerPullV1Responses, unknown, ThrowOnError>({
+    url: '/api/v1/till/sync/pull',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const syncControllerTakeOverV1 = <ThrowOnError extends boolean = false>(options: Options<SyncControllerTakeOverV1Data, ThrowOnError>): RequestResult<SyncControllerTakeOverV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<SyncControllerTakeOverV1Responses, unknown, ThrowOnError>({
+    url: '/api/v1/till/orders/{orderId}/take-over',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const parkedControllerRetryV1 = <ThrowOnError extends boolean = false>(options: Options<ParkedControllerRetryV1Data, ThrowOnError>): RequestResult<ParkedControllerRetryV1Responses, unknown, ThrowOnError> => (options.client ?? client).post<ParkedControllerRetryV1Responses, unknown, ThrowOnError>({ url: '/api/v1/tills/{id}/parked/retry', ...options });
 
 export const laundryControllerInfoV1 = <ThrowOnError extends boolean = false>(options?: Options<LaundryControllerInfoV1Data, ThrowOnError>): RequestResult<LaundryControllerInfoV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<LaundryControllerInfoV1Responses, unknown, ThrowOnError>({ url: '/api/v1/laundry/info', ...options });
 

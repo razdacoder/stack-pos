@@ -1,0 +1,13 @@
+{
+  "id": "01890a5d-ac96-774b-bcce-000000000032",
+  "name": "Ten off",
+  "kind": "percent",
+  "value": 1000,
+  "amount": 30000,
+  "orderId": "01890a5d-ac96-774b-bcce-00000000000a",
+  "position": 0,
+  "orderItemId": "01890a5d-ac96-774b-bcce-000000000014",
+  "discountId": "01890a5d-ac96-774b-bcce-000000000033",
+  "approvedByUserId": "01890a5d-ac96-774b-bcce-000000000006",
+  "removedAt": "2026-12-24T10:15:30.123Z"
+}

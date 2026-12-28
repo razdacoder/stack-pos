@@ -344,6 +344,384 @@ export type BrandingControllerUploadLogoV1Responses = {
 
 export type BrandingControllerUploadLogoV1Response = BrandingControllerUploadLogoV1Responses[keyof BrandingControllerUploadLogoV1Responses];
 
+export type BranchesControllerListV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/branches';
+};
+
+export type BranchesControllerListV1Responses = {
+    /**
+     * Branches that are not archived.
+     */
+    200: {
+        branches: Array<{
+            id: string;
+            name: string;
+            code: string;
+        }>;
+    };
+};
+
+export type BranchesControllerListV1Response = BranchesControllerListV1Responses[keyof BranchesControllerListV1Responses];
+
+export type TillsControllerListV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/tills';
+};
+
+export type TillsControllerListV1Responses = {
+    /**
+     * Every till and how it is doing.
+     */
+    200: {
+        tills: Array<{
+            id: string;
+            code: string;
+            name: string;
+            branch: {
+                id: string;
+                name: string;
+                code: string;
+            };
+            state: 'waiting' | 'code_expired' | 'active' | 'revoked' | 'upload_allowed' | 'replaced';
+            codeExpiresAt: string | null;
+            pairedAt: string | null;
+            lastSeenAt: string | null;
+            lastPushAt: string | null;
+            lastPullAt: string | null;
+            unsentCount: number | null;
+            oldestUnsentAt: string | null;
+            appVersion: string | null;
+            os: string | null;
+            clockDriftMs: number | null;
+            parkedCount: number;
+            recoveryUntil: string | null;
+            replacedByCode: string | null;
+        }>;
+    };
+};
+
+export type TillsControllerListV1Response = TillsControllerListV1Responses[keyof TillsControllerListV1Responses];
+
+export type TillsControllerAddV1Data = {
+    body: {
+        name: string;
+        branchId: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/tills';
+};
+
+export type TillsControllerAddV1Responses = {
+    /**
+     * The new till and its pairing code.
+     */
+    201: {
+        pairingCode: string;
+        expiresAt: string;
+        till: {
+            id: string;
+            code: string;
+            name: string;
+            branch: {
+                id: string;
+                name: string;
+                code: string;
+            };
+            state: 'waiting' | 'code_expired' | 'active' | 'revoked' | 'upload_allowed' | 'replaced';
+            codeExpiresAt: string | null;
+            pairedAt: string | null;
+            lastSeenAt: string | null;
+            lastPushAt: string | null;
+            lastPullAt: string | null;
+            unsentCount: number | null;
+            oldestUnsentAt: string | null;
+            appVersion: string | null;
+            os: string | null;
+            clockDriftMs: number | null;
+            parkedCount: number;
+            recoveryUntil: string | null;
+            replacedByCode: string | null;
+        };
+    };
+};
+
+export type TillsControllerAddV1Response = TillsControllerAddV1Responses[keyof TillsControllerAddV1Responses];
+
+export type TillsControllerNewCodeV1Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tills/{id}/pairing-code';
+};
+
+export type TillsControllerNewCodeV1Responses = {
+    /**
+     * A new code; the old one stops working.
+     */
+    200: {
+        pairingCode: string;
+        expiresAt: string;
+    };
+};
+
+export type TillsControllerNewCodeV1Response = TillsControllerNewCodeV1Responses[keyof TillsControllerNewCodeV1Responses];
+
+export type TillsControllerRevokeV1Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tills/{id}/revoke';
+};
+
+export type TillsControllerRevokeV1Responses = {
+    /**
+     * The till after switching it off.
+     */
+    200: {
+        id: string;
+        code: string;
+        name: string;
+        branch: {
+            id: string;
+            name: string;
+            code: string;
+        };
+        state: 'waiting' | 'code_expired' | 'active' | 'revoked' | 'upload_allowed' | 'replaced';
+        codeExpiresAt: string | null;
+        pairedAt: string | null;
+        lastSeenAt: string | null;
+        lastPushAt: string | null;
+        lastPullAt: string | null;
+        unsentCount: number | null;
+        oldestUnsentAt: string | null;
+        appVersion: string | null;
+        os: string | null;
+        clockDriftMs: number | null;
+        parkedCount: number;
+        recoveryUntil: string | null;
+        replacedByCode: string | null;
+    };
+};
+
+export type TillsControllerRevokeV1Response = TillsControllerRevokeV1Responses[keyof TillsControllerRevokeV1Responses];
+
+export type TillsControllerAllowRecoveryV1Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tills/{id}/recovery';
+};
+
+export type TillsControllerAllowRecoveryV1Responses = {
+    /**
+     * Until when the till may send.
+     */
+    200: {
+        recoveryUntil: string;
+    };
+};
+
+export type TillsControllerAllowRecoveryV1Response = TillsControllerAllowRecoveryV1Responses[keyof TillsControllerAllowRecoveryV1Responses];
+
+export type PairingControllerPairV1Data = {
+    body: {
+        protocolVersion: number;
+        code: string;
+        token: string;
+        appVersion: string;
+        os: string;
+        previousTills?: Array<{
+            tillId: string;
+            code: string;
+            name: string;
+            branchId: string;
+            token: string;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/till/pair';
+};
+
+export type PairingControllerPairV1Responses = {
+    /**
+     * The till this machine now is.
+     */
+    200: {
+        tillId: string;
+        tillCode: string;
+        tillName: string;
+        branchId: string;
+        serverTime: string;
+    };
+};
+
+export type PairingControllerPairV1Response = PairingControllerPairV1Responses[keyof PairingControllerPairV1Responses];
+
+export type SyncControllerPushV1Data = {
+    body: {
+        envelope: {
+            protocolVersion: number;
+            tillId: string;
+            sentAt: string;
+        };
+        health: {
+            appVersion: string;
+            os: string;
+            unsentCount: number;
+            oldestUnsentAt?: string;
+            clockDriftMs?: number;
+        };
+        epoch: string;
+        events: Array<{
+            id: string;
+            seq: number;
+            entity: string;
+            entityId: string;
+            type: 'order.saved' | 'order.edited' | 'order.moved' | 'payment.recorded' | string;
+            payload: unknown;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/till/sync/push';
+};
+
+export type SyncControllerPushV1Responses = {
+    /**
+     * What became of each event.
+     */
+    200: {
+        results: Array<{
+            eventId: string;
+            outcome: 'applied' | 'conflict' | 'parked' | 'retry' | string;
+        }>;
+        orders: Array<{
+            orderId: string;
+            status: string;
+            revision: number;
+            heldByTillId?: string;
+        }>;
+        epoch: string;
+        serverTime: string;
+    };
+};
+
+export type SyncControllerPushV1Response = SyncControllerPushV1Responses[keyof SyncControllerPushV1Responses];
+
+export type SyncControllerPullV1Data = {
+    body: {
+        envelope: {
+            protocolVersion: number;
+            tillId: string;
+            sentAt: string;
+        };
+        health: {
+            appVersion: string;
+            os: string;
+            unsentCount: number;
+            oldestUnsentAt?: string;
+            clockDriftMs?: number;
+        };
+        cursor?: string;
+        epoch?: string;
+        refreshOrderIds: Array<string>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/till/sync/pull';
+};
+
+export type SyncControllerPullV1Responses = {
+    /**
+     * One JSON object per line. Complete only when the last line is `end`.
+     */
+    200: {
+        type: 'start';
+        epoch: string;
+        full: boolean;
+        serverTime: string;
+    } | {
+        type: 'order';
+        orderId: string;
+        state: 'sent' | 'parked' | 'missing' | string;
+    } | {
+        type: 'row';
+        table: string;
+        row: unknown;
+    } | {
+        type: 'end';
+        cursor: string;
+        rowCount: number;
+    };
+};
+
+export type SyncControllerPullV1Response = SyncControllerPullV1Responses[keyof SyncControllerPullV1Responses];
+
+export type SyncControllerTakeOverV1Data = {
+    body: {
+        envelope: {
+            protocolVersion: number;
+            tillId: string;
+            sentAt: string;
+        };
+        userId: string;
+        approvedByUserId?: string;
+    };
+    path: {
+        orderId: string;
+    };
+    query?: never;
+    url: '/api/v1/till/orders/{orderId}/take-over';
+};
+
+export type SyncControllerTakeOverV1Responses = {
+    /**
+     * The order, now held by this till.
+     */
+    200: {
+        orderId: string;
+        status: string;
+        revision: number;
+        heldByTillId?: string;
+    };
+};
+
+export type SyncControllerTakeOverV1Response = SyncControllerTakeOverV1Responses[keyof SyncControllerTakeOverV1Responses];
+
+export type ParkedControllerRetryV1Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tills/{id}/parked/retry';
+};
+
+export type ParkedControllerRetryV1Responses = {
+    /**
+     * How many were applied.
+     */
+    200: {
+        applied: number;
+        stillParked: number;
+    };
+};
+
+export type ParkedControllerRetryV1Response = ParkedControllerRetryV1Responses[keyof ParkedControllerRetryV1Responses];
+
 export type LaundryControllerInfoV1Data = {
     body?: never;
     path?: never;

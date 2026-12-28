@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus } from '@nestjs/common';
+import { HttpException } from '@nestjs/common';
 
 /**
  * The API's one typed error: an HTTP status, a machine readable snake_case `code`, a message and
@@ -7,7 +7,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
  */
 export class ApiError extends HttpException {
   constructor(
-    status: HttpStatus,
+    status: number,
     readonly code: string,
     message: string,
     readonly details?: unknown,

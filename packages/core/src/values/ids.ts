@@ -104,3 +104,27 @@ export type CashMovementId = z.infer<typeof cashMovementIdSchema>;
 /** An event a till pushed through sync, keyed by the till. */
 export const syncEventIdSchema = defineId('SyncEvent');
 export type SyncEventId = z.infer<typeof syncEventIdSchema>;
+
+/** The business this deployment serves. */
+export const businessIdSchema = defineId('Business');
+export type BusinessId = z.infer<typeof businessIdSchema>;
+
+/** One module settings row (business wide or for one branch). */
+export const moduleSettingIdSchema = defineId('ModuleSetting');
+export type ModuleSettingId = z.infer<typeof moduleSettingIdSchema>;
+
+/** A modifier chosen on an order line. */
+export const orderItemModifierIdSchema = defineId('OrderItemModifier');
+export type OrderItemModifierId = z.infer<typeof orderItemModifierIdSchema>;
+
+/** A tax applied to an order line. */
+export const orderItemTaxIdSchema = defineId('OrderItemTax');
+export type OrderItemTaxId = z.infer<typeof orderItemTaxIdSchema>;
+
+/** A discount applied to an order or one of its lines. */
+export const orderDiscountIdSchema = defineId('OrderDiscount');
+export type OrderDiscountId = z.infer<typeof orderDiscountIdSchema>;
+
+/** The thing a till event is about, whatever kind it is (its `entity` says which). */
+export const entityIdSchema = defineId('Entity');
+export type EntityId = z.infer<typeof entityIdSchema>;

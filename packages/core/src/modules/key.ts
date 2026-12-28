@@ -13,6 +13,10 @@ export const reservedModuleKeys: readonly string[] = [
   'health',
   'sync',
   'api',
+  'tills',
+  'till',
+  'branches',
+  'orders',
 ];
 
 /** A module key: lowercase, starts with a letter, 2 to 31 characters, not reserved. */

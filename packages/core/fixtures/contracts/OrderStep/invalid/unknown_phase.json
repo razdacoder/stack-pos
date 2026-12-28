@@ -1,0 +1,15 @@
+{
+  "type": "order.moved",
+  "payload": {
+    "transition": {
+      "id": "01890a5d-ac96-774b-bcce-000000000047",
+      "orderId": "01890a5d-ac96-774b-bcce-00000000000a",
+      "from": "open",
+      "to": "completed",
+      "occurredAt": "2026-12-24T10:15:30.123Z",
+      "overrides": [],
+      "automatic": true
+    }
+  },
+  "phase": "done"
+}

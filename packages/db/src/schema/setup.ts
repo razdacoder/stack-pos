@@ -1,5 +1,5 @@
 // Setup: the one business, its branches, tills and invoice counters (spec 0003, Setup).
-import type { BranchId, TillId } from '@stackpos/core';
+import type { BranchId, BusinessId, ModuleSettingId, TillId, UserId } from '@stackpos/core';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -12,7 +12,9 @@ import {
   smallint,
   text,
   unique,
+  uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import {
   archivedAt,
@@ -21,6 +23,7 @@ import {
   createdAt,
   fk,
   flag,
+  nonNegative,
   pullableBase,
   requiredText,
   rowVersionIndex,
@@ -28,12 +31,13 @@ import {
   updatedAt,
   v7Check,
 } from './columns.js';
+import { users } from './staff.js';
 
 /** The single business this deployment serves. One row only; currency locks after the first completed order. */
 export const business = pgTable(
   'business',
   {
-    ...pullableBase(),
+    ...pullableBase<BusinessId>(),
     singleton: flag('singleton', true),
     name: requiredText('name'),
     primaryModule: requiredText('primary_module'),
@@ -103,12 +107,53 @@ export const tills = pgTable(
     pairedAt: timestamptz('paired_at'),
     revokedAt: timestamptz('revoked_at'),
     lastSeenAt: timestamptz('last_seen_at'),
+    /** The rest is what the till last reported about itself (spec 0008). */
+    os: text('os'),
+    appVersion: text('app_version'),
+    protocolVersion: integer('protocol_version'),
+    unsentCount: integer('unsent_count'),
+    oldestUnsentAt: timestamptz('oldest_unsent_at'),
+    lastPushAt: timestamptz('last_push_at'),
+    lastPullAt: timestamptz('last_pull_at'),
+    /** Till clock minus server clock. */
+    clockDriftMs: counter('clock_drift_ms'),
+    /** A revoked till may push until then. */
+    recoveryUntil: timestamptz('recovery_until'),
+    /** The till this machine became when it was paired again. */
+    replacedByTillId: fk<TillId>('replaced_by_till_id', (): AnyPgColumn => tills.id),
   },
   (t) => [
     v7Check('tills', t.id),
     unique('tills_code_key').on(t.code),
     unique('tills_token_hash_key').on(t.tokenHash),
     index('tills_branch_id_idx').on(t.branchId),
+    index('tills_replaced_by_till_id_idx').on(t.replacedByTillId),
+    nonNegative('tills', 'unsent_count', t.unsentCount),
+  ],
+);
+
+/** A code that pairs one till, once (spec 0008). Only its hash is kept. At most one per till is live. */
+export const tillPairingCodes = pgTable(
+  'till_pairing_codes',
+  {
+    ...base(),
+    tillId: fk<TillId>('till_id', () => tills.id).notNull(),
+    codeHash: requiredText('code_hash'),
+    expiresAt: timestamptz('expires_at').notNull(),
+    usedAt: timestamptz('used_at'),
+    cancelledAt: timestamptz('cancelled_at'),
+    createdByUserId: fk<UserId>('created_by_user_id', (): AnyPgColumn => users.id),
+  },
+  (t) => [
+    v7Check('till_pairing_codes', t.id),
+    uniqueIndex('till_pairing_codes_code_hash_live_key')
+      .on(t.codeHash)
+      .where(sql`${t.usedAt} IS NULL AND ${t.cancelledAt} IS NULL`),
+    uniqueIndex('till_pairing_codes_till_id_live_key')
+      .on(t.tillId)
+      .where(sql`${t.usedAt} IS NULL AND ${t.cancelledAt} IS NULL`),
+    index('till_pairing_codes_till_id_idx').on(t.tillId),
+    index('till_pairing_codes_created_by_user_id_idx').on(t.createdByUserId),
   ],
 );
 
@@ -132,7 +177,7 @@ export const invoiceCounters = pgTable(
 export const moduleSettings = pgTable(
   'module_settings',
   {
-    ...pullableBase(),
+    ...pullableBase<ModuleSettingId>(),
     module: requiredText('module'),
     branchId: fk<BranchId>('branch_id', () => branches.id),
     enabled: boolean('enabled').notNull(),

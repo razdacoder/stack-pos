@@ -11,11 +11,35 @@ publish.workspace = true
 name = "pos_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[features]
+# Keeps the till's keys in a plain file instead of the system keychain, so CI can run the till. Never in a release:
+# `scripts/check-release-features.mjs` and a compile error in src/store/secrets.rs both refuse it.
+test-keychain = []
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
 pos-types = { path = "../../../crates/pos-types" }
+sync-protocol = { path = "../../../crates/sync-protocol" }
+base64 = "0.22"
+getrandom = "0.4"
+keyring = { version = "3.6", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+rusqlite = { version = "0.43", features = ["bundled-sqlcipher"] }
+rusqlite_migration = "2.9"
 serde.workspace = true
 serde_json.workspace = true
+tokio = { version = "1", features = ["macros", "sync", "time"] }
+tracing.workspace = true
+tracing-appender = "0.2"
+tracing-subscriber.workspace = true
+uuid = { version = "1", features = ["v7"] }
+
+[dev-dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "time"] }
+
+# Windows and macOS have no system OpenSSL for SQLCipher to link.
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rusqlite = { version = "0.43", features = ["bundled-sqlcipher-vendored-openssl"] }

@@ -1,0 +1,17 @@
+{
+  "orders": [
+    {
+      "orderId": "01890a5d-ac96-774b-bcce-00000000000a",
+      "tillCode": "T01",
+      "orderSeq": 127,
+      "kind": "sale",
+      "module": "sample",
+      "status": "open",
+      "total": 290250,
+      "paidTotal": 0,
+      "revision": 1,
+      "occurredAt": "2026-12-24T10:15:30.123Z",
+      "unsent": true
+    }
+  ]
+}

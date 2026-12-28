@@ -46,6 +46,45 @@ const branded = () => ({
   logoUploads: true,
 });
 
+// Tills for a branded caller (spec 0008, AC-26): one healthy, one in trouble, and any the test adds.
+const branch = { id: 'b1', name: 'Yaba', code: 'YAB' };
+const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
+const aTill = (change) => ({
+  id: 't1',
+  code: 'T01',
+  name: 'Front counter',
+  branch,
+  state: 'active',
+  codeExpiresAt: null,
+  pairedAt: ago(9_000),
+  lastSeenAt: ago(0),
+  lastPushAt: ago(1),
+  lastPullAt: ago(0),
+  unsentCount: 0,
+  oldestUnsentAt: null,
+  appVersion: '0.1.0',
+  os: 'windows',
+  clockDriftMs: 0,
+  parkedCount: 0,
+  recoveryUntil: null,
+  replacedByCode: null,
+  ...change,
+});
+const tills = [
+  aTill(),
+  aTill({
+    id: 't2',
+    code: 'T02',
+    name: 'Drive through',
+    lastSeenAt: ago(1_700),
+    unsentCount: 14,
+    oldestUnsentAt: ago(1_700),
+    clockDriftMs: 540_000,
+    parkedCount: 2,
+  }),
+  aTill({ id: 't3', code: 'T03', name: 'Old laptop', state: 'revoked', unsentCount: 3, oldestUnsentAt: ago(600) }),
+];
+
 const json = (response, status, body) => {
   response.writeHead(status, { 'content-type': 'application/json' });
   response.end(JSON.stringify(body));
@@ -83,6 +122,29 @@ createServer(async (request, response) => {
   if (isBranded && request.url === '/api/v1/branding/logo' && request.method === 'DELETE') {
     logo = null;
     json(response, 200, branded());
+    return;
+  }
+  if (isBranded && request.url === '/api/v1/branches') {
+    json(response, 200, { branches: [branch] });
+    return;
+  }
+  if (isBranded && request.url === '/api/v1/tills' && request.method === 'GET') {
+    json(response, 200, { tills });
+    return;
+  }
+  if (isBranded && request.url === '/api/v1/tills' && request.method === 'POST') {
+    const { name } = JSON.parse(await readBody(request));
+    const expiresAt = ago(-15);
+    const till = aTill({ id: `t${tills.length + 1}`, code: `T0${tills.length + 1}`, name, state: 'waiting' });
+    tills.push({
+      ...till,
+      codeExpiresAt: expiresAt,
+      unsentCount: null,
+      appVersion: null,
+      os: null,
+      clockDriftMs: null,
+    });
+    json(response, 201, { till, pairingCode: 'K7QP-3WMX', expiresAt });
     return;
   }
   json(response, 503, { error: { code: 'unavailable', message: 'fake API' } });

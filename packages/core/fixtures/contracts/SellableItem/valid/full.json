@@ -1,0 +1,18 @@
+{
+  "variantId": "01890a5d-ac96-774b-bcce-000000000015",
+  "productId": "01890a5d-ac96-774b-bcce-000000000016",
+  "productName": "Zobo",
+  "unit": "each",
+  "unitPrice": 140000,
+  "taxes": [
+    {
+      "taxRateId": "01890a5d-ac96-774b-bcce-000000000029",
+      "name": "VAT",
+      "rateBp": 750,
+      "inclusive": false
+    }
+  ],
+  "categoryId": "01890a5d-ac96-774b-bcce-000000000017",
+  "variantName": "Large",
+  "sku": "ZB-L"
+}

@@ -163,6 +163,30 @@ define_id!(
     /// An event a till pushed through sync, keyed by the till.
     SyncEventId
 );
+define_id!(
+    /// The business this deployment serves.
+    BusinessId
+);
+define_id!(
+    /// One module settings row (business wide or for one branch).
+    ModuleSettingId
+);
+define_id!(
+    /// A modifier chosen on an order line.
+    OrderItemModifierId
+);
+define_id!(
+    /// A tax applied to an order line.
+    OrderItemTaxId
+);
+define_id!(
+    /// A discount applied to an order or one of its lines.
+    OrderDiscountId
+);
+define_id!(
+    /// The thing a till event is about, whatever kind it is (its `entity` says which).
+    EntityId
+);
 
 #[cfg(test)]
 mod tests {
