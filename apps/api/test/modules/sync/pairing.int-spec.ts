@@ -230,6 +230,26 @@ describe('tills and pairing', () => {
     expect(await next.outcomes(sale.events, { tillId: forgotten.tillId })).toEqual(['applied', 'applied', 'applied']);
   });
 
+  it('takes over a till that a restore put back to before it was paired (AC-21, AC-23)', async () => {
+    const { till: row } = await addTill(app, shop.branchId);
+    const tillId = tillIdSchema.parse(row.id);
+    const previous = { tillId, code: row.code, name: 'Front', branchId: shop.branchId, token: newToken() };
+    const next = await FakeTill.pair(app, shop.branchId, shop.userId, [previous]);
+    expect(await viewOf(row.id)).toMatchObject({ code: row.code, state: 'replaced', replacedByCode: next.code });
+    const sale = next.sale();
+    expect(await next.outcomes(sale.events, { tillId })).toEqual(['applied', 'applied', 'applied']);
+  });
+
+  it('never takes a till that another machine paired since (AC-23)', async () => {
+    const owner = await FakeTill.pair(app, shop.branchId, shop.userId);
+    const claim = { tillId: owner.id, code: owner.code, name: 'Front', branchId: owner.branchId, token: newToken() };
+    const next = await FakeTill.pair(app, shop.branchId, shop.userId, [claim]);
+    expect(await viewOf(owner.id)).toMatchObject({ state: 'active', replacedByCode: null });
+    const res = await next.sendPush(next.sale().events, { tillId: owner.id });
+    expect([res.statusCode, errorOf(res).code]).toEqual([403, 'till_mismatch']);
+    expect(await owner.outcomes(owner.sale().events)).toEqual(['applied', 'applied', 'applied']);
+  });
+
   it('lists branches that are not archived', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/v1/branches' });
     expect(branchesResponseSchema.parse(res.json()).branches).toMatchObject([{ id: shop.branchId, name: 'Main' }]);

@@ -7,6 +7,7 @@ import {
   type PairTillRequest,
   type PairTillResponse,
   type PreviousTill,
+  type TillId,
 } from '@stackpos/core';
 import { schema } from '@stackpos/db';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
@@ -114,7 +115,10 @@ export class PairingService {
     }
   }
 
-  /** A restore made the server forget this till: bring it back, already revoked, under a code nobody else has. */
+  /**
+   * A restore made the server forget this till: bring it back, already revoked, under a code nobody else has. If the
+   * backup is from before the till was paired, its row is still there, but without a token: give it this one.
+   */
   private async recreate(
     tx: Transaction,
     previous: PreviousTill,
@@ -122,9 +126,14 @@ export class PairingService {
     context: ChangeContext,
   ): Promise<TillRow | undefined> {
     const [branch] = await tx.select({ id: branches.id }).from(branches).where(eq(branches.id, previous.branchId));
-    const [sameId] = await tx.select({ id: tills.id }).from(tills).where(eq(tills.id, previous.tillId));
+    const [sameId] = await tx.select().from(tills).where(eq(tills.id, previous.tillId)).for('no key update');
     // A till of a branch the server never had, or an ID that belongs to someone else's token: nothing to bring back.
-    if (!branch || sameId) return undefined;
+    if (!branch || (sameId && sameId.tokenHash !== null)) return undefined;
+    if (sameId) {
+      const [known] = await tx.update(tills).set({ tokenHash }).where(eq(tills.id, sameId.id)).returning();
+      await this.auditRecreated(tx, sameId.id, sameId.code, context);
+      return known;
+    }
     await nextTillCode(tx); // takes the lock on till codes
     const taken = new Set((await tx.select({ code: tills.code }).from(tills)).map((row) => row.code));
     let code = previous.code;
@@ -140,13 +149,12 @@ export class PairingService {
         revokedAt: new Date(),
       })
       .returning();
-    await audit(
-      tx,
-      'till.recreated',
-      { entity: 'till', entityId: previous.tillId, tillId: previous.tillId, changes: { code } },
-      context,
-    );
+    await this.auditRecreated(tx, previous.tillId, code, context);
     return created;
+  }
+
+  private auditRecreated(tx: Transaction, tillId: TillId, code: string, context: ChangeContext): Promise<void> {
+    return audit(tx, 'till.recreated', { entity: 'till', entityId: tillId, tillId, changes: { code } }, context);
   }
 }
 
