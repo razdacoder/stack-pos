@@ -16,7 +16,7 @@ The core of the sync design holds up well. Receipts, per order locks, the pull s
 
 **Suggested fix**: Log only the error name, the SQLSTATE and the constraint name. The safest place is one pino error serializer that drops `params`, `query` and the message text for database errors. Add a test that captures the log while forcing a failure. The current busy database test (`push.int-spec.ts:224`) runs with a silent logger, so it can't see this.
 
-**Checked afterwards (opus, main session)**: confirmed. A pino logger given a `DrizzleQueryError` with a note as its parameter wrote the note into the line.
+**Checked afterwards (opus, main session)**: the leak is real, but not by the route above. I first called it confirmed from an error built by hand, and that was wrong: Drizzle leaves `params` out of its errors unless `paramsInErrors` is on, and here it is off. The real route is Postgres itself. When a row breaks a check constraint, the `detail` of the error quotes the whole row. A forced failure in the price recheck wrote an order note into the log that way. A deadlock does not leak.
 
 ### 🟠 An old till identity the server can't link blocks every later sale, `apps/api/src/tills/pairing.service.ts:127`
 **Problem**: `recreate` returns nothing when a till row with the old ID already exists, so the old identity is never linked to the new one. `sourceFor` in `push.service.ts` then answers 403 `till_mismatch` for its sales. The till treats that as a failed round (`sync/push.rs`, the last `Err` arm) and `next_batch` (`store/outbox.rs:77`) always picks the oldest waiting event first. So the refused sales sit at the front and nothing newer is ever sent.
