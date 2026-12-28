@@ -3,16 +3,18 @@ import {
   createContext,
   lazy,
   Suspense,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { Text } from '@stackpos/ui';
+import type { TillScreenProps } from '@stackpos/core';
+import { EmptyState, Spinner } from '@stackpos/ui';
 import { callCommand } from '../lib/commands.js';
 import { tillModules } from '../modules/registry.js';
-import { ModuleHost } from './module-host.js';
+import { ModuleHost, type AppliedModules } from './module-host.js';
 
 /** Emitted by the till store after a pull changes `business` or `module_settings` (feature 9). */
 export const MODULE_STATE_CHANGED = 'module_state_changed';
@@ -41,7 +43,7 @@ function latestStateLoader(host: ModuleHost): () => Promise<void> {
   };
 }
 
-/** The till's module host. `refresh()` is also called at login (feature 10). */
+/** The till's module host. `refresh()` is also called at login. */
 export function useModuleHost(): ModuleHost & { refresh: () => Promise<void> } {
   const value = useContext(ModuleHostContext);
   if (!value) throw new Error('useModuleHost needs a ModuleHostProvider');
@@ -81,39 +83,46 @@ function screensFor(key: string) {
   return screen;
 }
 
-/** Renders the till screens of every module on for this till. */
-export function ModuleScreens() {
+/** The modules on screen now, or null before the first answer. */
+export function useAppliedModules(): AppliedModules | null {
   const host = useContext(ModuleHostContext)?.host;
-  if (!host) throw new Error('ModuleScreens needs a ModuleHostProvider');
-  const applied = useSyncExternalStore(
-    (listener) => host.subscribe(listener),
+  if (!host) throw new Error('useAppliedModules needs a ModuleHostProvider');
+  return useSyncExternalStore(
+    useCallback((listener) => host.subscribe(listener), [host]),
     () => host.current(),
   );
-  if (!applied)
+}
+
+function Loading() {
+  return (
+    <div className="flex flex-1 items-center justify-center p-6">
+      <Spinner aria-label="Loading the selling screen" />
+    </div>
+  );
+}
+
+/** The selling screen of the business's main module. Other modules that are on sell nothing here until feature 17. */
+export function PrimaryModuleScreen({ screen }: { screen: TillScreenProps | null }) {
+  const applied = useAppliedModules();
+  if (!applied) return <Loading />;
+  const { primary } = applied.state;
+  const Screen = primary !== null && applied.enabled.includes(primary) ? screensFor(primary) : null;
+  if (!Screen) {
     return (
-      <Text as="p" color="secondary">
-        Loading modules…
-      </Text>
-    );
-  if (applied.enabled.length === 0) {
-    return (
-      <Text as="p" color="secondary">
-        No modules are on for this till yet.
-      </Text>
+      <div className="flex flex-1 items-center justify-center p-6">
+        <EmptyState
+          title="This till can't sell for your business yet"
+          description="This version of Stackpos Till does not know your business type. Update the app, then try again."
+        />
+      </div>
     );
   }
+  if (!screen) return <Loading />;
   return (
-    <Suspense
-      fallback={
-        <Text as="p" color="secondary">
-          Loading…
-        </Text>
-      }
-    >
-      {applied.enabled.map((key) => {
-        const Screen = screensFor(key);
-        return Screen ? <Screen key={key} /> : null;
-      })}
+    <Suspense fallback={<Loading />}>
+      {/* `screensFor` keeps one component for each module, so this is never a new one. */}
+      {/* oxlint-disable-next-line react/static-components */}
+      <Screen {...screen} />
     </Suspense>
   );
 }

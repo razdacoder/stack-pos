@@ -12,6 +12,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   keychain_unavailable: "The computer's password store did not answer. Unlock it, then try again.",
   store_unreadable: "This till's saved data can't be read.",
   store_readable: "This till's data is fine, so nothing was put aside.",
+  staff_unavailable: 'This person can no longer log in at this till.',
   store_write_failed: 'The sale was not saved. Check the free space on this computer, then try again.',
   store_failed: "The till's saved data had a problem. Try again.",
   upgrade_required: 'This app is too old for the server. Update Stackpos Till, then try again.',

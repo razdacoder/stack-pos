@@ -5,7 +5,6 @@ import { defaultFeatures, unsafeBuilds } from './check-release-features.mjs';
 
 void test('finds an app build with a test switch, also over several lines', () => {
   assert.equal(unsafeBuilds('pnpm tauri build --features test-keychain').length, 1);
-  assert.equal(unsafeBuilds('VITE_TEST_SALE_PANEL=1 pnpm tauri build').length, 1);
   assert.equal(unsafeBuilds('pnpm tauri build \\\n  --features test-keychain').length, 1);
   assert.equal(unsafeBuilds('cargo build --release --all-features -p pos-desktop').length, 1);
 });

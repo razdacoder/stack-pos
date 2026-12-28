@@ -7,6 +7,7 @@ mod migrations;
 mod note;
 mod orders;
 mod outbox;
+mod pin_attempts;
 mod pull;
 pub mod secrets;
 mod tables;
@@ -20,11 +21,14 @@ use std::path::Path;
 
 use pos_types::{ErrorBody, ErrorCode};
 use rusqlite::{Connection, ErrorCode as SqlCode, OptionalExtension};
+use serde::Serialize;
+use serde_json::Value;
 
 pub use catalog::SyncState;
 pub use identity::{Identity, PreviousIdentity};
 pub use note::{TillNote, read_note, remove_note, write_note};
 pub use outbox::{Batch, UnsentSummary};
+pub use pin_attempts::{LoggedIn, PinTry};
 pub use pull::{Applied, PullStart, PulledChanges};
 pub use tables::{JsonRow, mirror_table};
 
@@ -41,6 +45,8 @@ pub enum StoreError {
     Rule {
         code: &'static str,
         message: String,
+        /// What the screens need to say more, as the code's contract describes it.
+        details: Option<Value>,
     },
 }
 
@@ -53,13 +59,29 @@ impl StoreError {
         StoreError::Rule {
             code,
             message: message.into(),
+            details: None,
+        }
+    }
+
+    /// The same error with its details. Only a rule has any.
+    pub fn with_details(self, about: impl Serialize) -> StoreError {
+        match self {
+            StoreError::Rule { code, message, .. } => StoreError::Rule {
+                code,
+                message,
+                details: serde_json::to_value(about).ok(),
+            },
+            other => other,
         }
     }
 
     /// The error a command rejects with.
     pub fn to_body(&self) -> ErrorBody {
         match self {
-            StoreError::Rule { code, message } => error_body(code, message.clone()),
+            StoreError::Rule { code, message, details } => ErrorBody {
+                details: details.clone(),
+                ..error_body(code, message.clone())
+            },
             _ => error_body("store_failed", "The till could not read or write its own data"),
         }
     }
@@ -82,7 +104,7 @@ impl std::fmt::Display for StoreError {
         match self {
             StoreError::Sql(error) => write!(f, "sqlite: {error}"),
             StoreError::Corrupt(what) => write!(f, "unexpected data in the store: {what}"),
-            StoreError::Rule { code, message } => write!(f, "{code}: {message}"),
+            StoreError::Rule { code, message, .. } => write!(f, "{code}: {message}"),
         }
     }
 }
@@ -127,6 +149,8 @@ pub struct Store {
     /// overwrite it. Only as old as this run of the app, like the pull itself.
     activity: HashMap<String, u64>,
     step: u64,
+    /// Whose PIN was entered. Only in memory, so the till always starts locked (spec 0009).
+    logged_in: Option<LoggedIn>,
 }
 
 impl Store {
@@ -161,6 +185,7 @@ impl Store {
             conn,
             activity: HashMap::new(),
             step: 0,
+            logged_in: None,
         };
         store.start_over_after_update()?;
         Ok(store)

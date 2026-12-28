@@ -1,18 +1,14 @@
 // Spec 0008: nothing made for tests may reach a released till. `test-keychain` keeps the till's keys in a plain file,
-// and `VITE_TEST_SALE_PANEL` shows a panel that sells without a PIN. Run with `pnpm check:release-features`.
+// so it must never be in a real build. Run with `pnpm check:release-features`.
 //
 // 1. No feature the till builds with by default turns `test-keychain` on, and a release build with it does not compile.
-// 2. No script or workflow builds the app with either one, except the `--debug` test build.
-// 3. The till's built UI, when there is one, does not hold the panel.
+// 2. No script or workflow builds the app with it, except the `--debug` test build.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const FEATURE = 'test-keychain';
-const PANEL = 'VITE_TEST_SALE_PANEL';
-/** A heading only the panel has. */
-const PANEL_TEXT = 'Developers only';
 
 /** The commands in this text that build the app with a test switch and without `--debug`. */
 export function unsafeBuilds(text) {
@@ -21,7 +17,7 @@ export function unsafeBuilds(text) {
     .split(/\r?\n|&&|;/)
     .map((command) => command.trim())
     .filter((command) => /\b(tauri|cargo)\s+(build|bundle)\b/.test(command))
-    .filter((command) => command.includes(FEATURE) || command.includes(PANEL) || command.includes('--all-features'))
+    .filter((command) => command.includes(FEATURE) || command.includes('--all-features'))
     .filter((command) => !/\s--debug\b/.test(command));
 }
 
@@ -68,22 +64,12 @@ function problems(root) {
   return found;
 }
 
-function panelIn(dist) {
-  if (!existsSync(dist)) return false;
-  return readdirSync(dist, { recursive: true })
-    .filter((name) => name.endsWith('.js'))
-    .some((name) => readFileSync(path.join(dist, name), 'utf8').includes(PANEL_TEXT));
-}
-
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = path.resolve(import.meta.dirname, '..');
   const found = problems(root);
-  if (panelIn(path.join(root, 'apps/pos-desktop/dist'))) {
-    found.push('apps/pos-desktop/dist holds the test sale panel. Run `pnpm --filter pos-desktop build` to replace it.');
-  }
   if (found.length > 0) {
     console.error(`A released till could carry test code:\n${found.map((line) => `  ${line}`).join('\n')}`);
     process.exit(1);
   }
-  console.log(`No release build of the till turns on ${FEATURE} or shows the test sale panel.`);
+  console.log(`No release build of the till turns on ${FEATURE}.`);
 }

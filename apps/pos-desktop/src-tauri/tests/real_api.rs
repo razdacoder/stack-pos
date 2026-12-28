@@ -6,10 +6,12 @@
 mod support;
 
 use pos_desktop_lib::till::Signal;
+use pos_types::ErrorBody;
+use pos_types::ids::UserId;
 use pos_types::open::{SyncBlock, TillState};
 use pos_types::tauri::TakeOverOrderArgs;
 use serde_json::json;
-use support::{Machine, Network, Server, Trouble};
+use support::{Machine, Network, Server, Trouble, pin_of};
 
 const MAIN: &str = "MAIN";
 
@@ -349,6 +351,10 @@ async fn taking_an_order_over_leaves_the_old_holder_with_the_servers_version() {
         user_id: person("cashier"),
         approved_by_user_id: None,
     };
+    other.till().log_out().await.unwrap();
+    let nobody = other.till().take_over(&ask).await.unwrap_err();
+    assert_eq!(nobody.code.to_string(), "not_logged_in");
+    assert_eq!(other.seller().await.user_id, ask.user_id);
     let refused = other.till().take_over(&ask).await.unwrap_err();
     assert_eq!(refused.code.to_string(), "approval_required");
     assert_eq!(refused.details.unwrap()["holder"]["code"], "T01");
@@ -451,4 +457,77 @@ async fn random_failures_lose_and_repeat_nothing() {
             assert_eq!((order.status.as_str(), order.paid_total), ("completed", order.total));
         }
     }
+}
+
+/// Tries a PIN nobody has.
+async fn wrong(machine: &Machine, user: UserId) -> ErrorBody {
+    let refused = machine.till().log_in(user, "000000".to_owned()).await;
+    refused.unwrap_err().to_body()
+}
+
+/// Spec 0009, AC-14, AC-15 and AC-17: the PIN the server hashed works offline, wrong ones count over a restart, and a
+/// changed PIN locks the till.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs a real API: pnpm test:till"]
+async fn a_pin_logs_in_offline_and_a_new_one_locks_the_till() {
+    let (server, network) = shop().await;
+    let (mut machine, _) = Machine::paired(&server, &network, MAIN).await;
+    let staff = machine
+        .till()
+        .with_store(|store| store.list_staff())
+        .await
+        .unwrap()
+        .staff;
+    let names: Vec<&str> = staff.iter().map(|person| person.name.as_str()).collect();
+    assert_eq!(
+        names,
+        ["Ada (owner)", "Bola (cashier)", "Musa (manager)"],
+        "this branch and the owner"
+    );
+    let bola = &staff[1];
+
+    network.set(Trouble::Cut).await;
+    machine.until("offline", |status| !status.online).await;
+    for left in [4, 3] {
+        let refused = wrong(&machine, bola.user_id).await;
+        assert_eq!(refused.code.to_string(), "pin_wrong");
+        assert_eq!(refused.details.unwrap(), json!({ "triesLeft": left }));
+    }
+    machine.kill().await;
+    machine.start();
+    assert_eq!(
+        wrong(&machine, bola.user_id).await.details.unwrap(),
+        json!({ "triesLeft": 2 })
+    );
+    let person = machine
+        .till()
+        .log_in(bola.user_id, pin_of(&bola.name).to_owned())
+        .await
+        .unwrap();
+    assert_eq!(person.name, bola.name);
+    machine.sell().await;
+
+    network.set(Trouble::None).await;
+    machine.until_settled().await;
+    machine.signals();
+    let path = format!("staff/{}/pin", bola.user_id);
+    server.dashboard_put(&path, json!({ "pin": "739164" })).await;
+    machine
+        .until_store("a locked till", |store| {
+            store.current_staff().unwrap().is_none().then_some(())
+        })
+        .await;
+    assert!(machine.signals().contains(&Signal::Staff));
+    let old = machine.till().log_in(bola.user_id, pin_of(&bola.name).to_owned()).await;
+    assert_eq!(old.unwrap_err().to_body().code.to_string(), "pin_wrong");
+    machine.till().log_in(bola.user_id, "739164".to_owned()).await.unwrap();
+    machine.till().log_out().await.unwrap();
+    assert!(
+        machine
+            .till()
+            .with_store(|store| store.current_staff())
+            .await
+            .unwrap()
+            .is_none()
+    );
 }

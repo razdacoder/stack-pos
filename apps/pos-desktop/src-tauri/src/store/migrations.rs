@@ -5,7 +5,10 @@ use rusqlite_migration::{M, Migrations};
 
 use super::StoreError;
 
-const STEPS: &[M<'static>] = &[M::up(include_str!("migrations/0001_till_store.sql"))];
+const STEPS: &[M<'static>] = &[
+    M::up(include_str!("migrations/0001_till_store.sql")),
+    M::up(include_str!("migrations/0002_pin_attempts.sql")),
+];
 
 /// Brings the store up to this build's shape.
 pub fn migrate(conn: &mut Connection) -> Result<(), StoreError> {

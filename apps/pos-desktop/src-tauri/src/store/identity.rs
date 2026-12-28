@@ -156,6 +156,7 @@ impl Store {
             [],
         )?;
         tx.commit()?;
+        self.log_out();
         Ok(())
     }
 
@@ -179,6 +180,7 @@ impl Store {
         tx.execute("UPDATE till_identity SET state = 'revoked'", [])?;
         tx.execute("UPDATE sync_state SET cursor = NULL, block = NULL", [])?;
         tx.commit()?;
+        self.log_out();
         self.shrink()
     }
 

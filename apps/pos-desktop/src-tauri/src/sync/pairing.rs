@@ -73,7 +73,7 @@ impl Till {
             .map_err(|error| body(&error))?;
         tracing::info!("paired");
         self.set_online(true);
-        for signal in [Signal::SyncStatus, Signal::Orders, Signal::Modules] {
+        for signal in [Signal::SyncStatus, Signal::Orders, Signal::Modules, Signal::Staff] {
             self.signal(signal);
         }
         self.hurry();

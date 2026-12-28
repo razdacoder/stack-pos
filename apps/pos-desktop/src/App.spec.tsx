@@ -16,8 +16,12 @@ vi.mock('@tauri-apps/api/core', () => ({
       {
         module_state: { rows: [] },
         sellable_items: { items: [] },
-        list_staff: { staff: [] },
-        list_orders: { orders: [] },
+        list_staff: {
+          staff: [
+            { userId: '019b5000-0000-7000-8000-000000000009', name: 'Bola', roleKey: 'cashier', permissions: [] },
+          ],
+        },
+        log_out: {},
       }[name],
     ),
 }));
@@ -106,11 +110,11 @@ describe('pairing', () => {
     const forgotten = status({ block: 'till_unknown' });
     const source = new FakeSync(forgotten, { pair: status({ till: { ...TILL, code: 'T02' } }) });
     await show(source);
-    expect(title()).toBe('Front counter');
+    expect(title()).toBe('Who is selling?');
     await press('Pair again');
     expect(title()).toBe('Pair this till again');
     await press('Go back to selling');
-    expect(title()).toBe('Front counter');
+    expect(title()).toBe('Who is selling?');
     await press('Pair again');
     type(/Pairing code/, 'K7QP3WMX');
     await press('Pair this till');
@@ -157,7 +161,7 @@ describe('a till that can not sell', () => {
     expect(screen.getByText("It still doesn't answer.")).toBeTruthy();
     source.changed(status());
     await act(async () => undefined);
-    expect(title()).toBe('Front counter');
+    expect(title()).toBe('Who is selling?');
   });
 });
 

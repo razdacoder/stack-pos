@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-// covers: spec 0004 AC-12 in the rendered till: screens only for modules on for this branch, and a
+// covers: spec 0004 AC-12 and spec 0009 (Selling) in the rendered till: only the main module's screen, and a
 // change arriving while an order is open applies when the order closes.
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { callCommand } from '../lib/commands.js';
-import { defineModule, type TillModuleState } from '@stackpos/core';
+import { defineModule, type TillModuleState, type TillScreenProps } from '@stackpos/core';
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -38,7 +38,8 @@ vi.mock('../modules/registry.js', () => {
   return { tillModules: { alpha: entry('alpha'), beta: entry('beta') } };
 });
 
-const { ModuleHostProvider, ModuleScreens, useModuleHost } = await import('./ModuleHostProvider.js');
+const { ModuleHostProvider, PrimaryModuleScreen, useAppliedModules, useModuleHost } =
+  await import('./ModuleHostProvider.js');
 
 const rowsWithBeta = (betaOnForB1: boolean): TillModuleState =>
   ({
@@ -60,16 +61,27 @@ const keepHost = (h: ReturnType<typeof useModuleHost>) => {
   host = h;
 };
 
+const props = {} as TillScreenProps;
+function Modules() {
+  const applied = useAppliedModules();
+  return (
+    <>
+      <p>{applied ? `on: ${applied.enabled.join(', ')}` : 'waiting'}</p>
+      <PrimaryModuleScreen screen={props} />
+    </>
+  );
+}
+
 function renderTill() {
   return render(
     <ModuleHostProvider>
       <GrabHost onHost={keepHost} />
-      <ModuleScreens />
+      <Modules />
     </ModuleHostProvider>,
   );
 }
 
-describe('ModuleScreens', () => {
+describe("the main module's screen", () => {
   beforeEach(() => {
     state.onChange = undefined;
     state.stopped = 0;
@@ -78,11 +90,19 @@ describe('ModuleScreens', () => {
   });
   afterEach(cleanup);
 
-  it('mounts screens only for modules on for this branch', async () => {
-    state.current = rowsWithBeta(false);
+  it('is the only one mounted, also when other modules are on', async () => {
+    state.current = rowsWithBeta(true);
     renderTill();
     expect(await screen.findByText('alpha screen')).toBeTruthy();
+    expect(screen.getByText('on: alpha, beta')).toBeTruthy();
     expect(screen.queryByText('beta screen')).toBeNull();
+  });
+
+  it('says so when this version does not know the main module', async () => {
+    state.current = { ...rowsWithBeta(true), primaryModule: 'nails' };
+    renderTill();
+    expect(await screen.findByText("This till can't sell for your business yet")).toBeTruthy();
+    expect(screen.queryByText('alpha screen')).toBeNull();
   });
 
   it('shows a change at once with no order open, and holds it while an order is open', async () => {
@@ -92,16 +112,16 @@ describe('ModuleScreens', () => {
 
     state.current = rowsWithBeta(true);
     await act(async () => state.onChange?.());
-    expect(await screen.findByText('beta screen')).toBeTruthy();
+    expect(await screen.findByText('on: alpha, beta')).toBeTruthy();
 
     act(() => host?.setOrderOpen(true));
     state.current = rowsWithBeta(false);
     await act(async () => state.onChange?.());
-    expect(screen.getByText('beta screen')).toBeTruthy();
+    expect(screen.getByText('on: alpha, beta')).toBeTruthy();
     expect(host?.hasPending()).toBe(true);
 
     act(() => host?.setOrderOpen(false));
-    expect(screen.queryByText('beta screen')).toBeNull();
+    expect(screen.getByText('on: alpha')).toBeTruthy();
     expect(screen.getByText('alpha screen')).toBeTruthy();
   });
 
@@ -119,10 +139,10 @@ describe('ModuleScreens', () => {
     expect(resolvers).toHaveLength(2);
 
     await act(async () => resolvers[1]?.(rowsWithBeta(true)));
-    expect(await screen.findByText('beta screen')).toBeTruthy();
+    expect(await screen.findByText('on: alpha, beta')).toBeTruthy();
     await act(async () => resolvers[0]?.(rowsWithBeta(false)));
 
-    expect(screen.getByText('beta screen')).toBeTruthy();
+    expect(screen.getByText('on: alpha, beta')).toBeTruthy();
   });
 
   it('drops an older result from refresh() that arrives after a newer event refresh', async () => {
@@ -143,13 +163,13 @@ describe('ModuleScreens', () => {
     });
 
     await act(async () => resolvers[1]?.(rowsWithBeta(true)));
-    expect(await screen.findByText('beta screen')).toBeTruthy();
+    expect(await screen.findByText('on: alpha, beta')).toBeTruthy();
     await act(async () => {
       resolvers[0]?.(rowsWithBeta(false));
       await older;
     });
 
-    expect(screen.getByText('beta screen')).toBeTruthy();
+    expect(screen.getByText('on: alpha, beta')).toBeTruthy();
   });
 
   it('stops listening for module_state_changed when the till unmounts', async () => {
@@ -167,12 +187,12 @@ describe('ModuleScreens', () => {
     vi.mocked(callCommand).mockRejectedValueOnce(new Error('store locked'));
     renderTill();
     await vi.waitFor(() => expect(logged).toHaveBeenCalledWith('module_state failed', expect.any(Error)));
-    expect(screen.getByText('Loading modules…')).toBeTruthy();
+    expect(screen.getByText('waiting')).toBeTruthy();
 
     state.current = rowsWithBeta(true);
     await act(async () => state.onChange?.());
 
-    expect(await screen.findByText('beta screen')).toBeTruthy();
+    expect(await screen.findByText('on: alpha, beta')).toBeTruthy();
     logged.mockRestore();
   });
 
@@ -193,7 +213,7 @@ describe('ModuleScreens', () => {
     await act(async () => rejecters[1]?.(new Error('store locked')));
     await act(async () => resolvers[0]?.(rowsWithBeta(true)));
 
-    expect(await screen.findByText('beta screen')).toBeTruthy();
+    expect(await screen.findByText('on: alpha, beta')).toBeTruthy();
     logged.mockRestore();
   });
 
@@ -210,7 +230,7 @@ describe('ModuleScreens', () => {
   it('refuses to run outside a ModuleHostProvider', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    expect(() => render(<ModuleScreens />)).toThrow('ModuleScreens needs a ModuleHostProvider');
+    expect(() => render(<Modules />)).toThrow('useAppliedModules needs a ModuleHostProvider');
     expect(() => render(<GrabHost onHost={keepHost} />)).toThrow('useModuleHost needs a ModuleHostProvider');
     logged.mockRestore();
   });

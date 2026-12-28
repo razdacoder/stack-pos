@@ -5,8 +5,19 @@ import { SyncDetails } from './SyncDetails.js';
 import { syncView } from './sync-view.js';
 import { useNow } from './use-now.js';
 
-/** Always on screen: which till this is, whether it is online, and how many sales wait (spec 0008, AC-25). */
-export function StatusBar({ status, onPairAgain }: { status: SyncStatus; onPairAgain?: () => void }) {
+interface StatusBarProps {
+  readonly status: SyncStatus;
+  readonly onPairAgain?: () => void;
+  /** Who is logged in. */
+  readonly person?: string;
+  readonly onLock?: () => void;
+}
+
+/**
+ * Always on screen: which till this is, whether it is online, how many sales wait (spec 0008, AC-25), and who is
+ * logged in, with the button that locks the till.
+ */
+export function StatusBar({ status, onPairAgain, person, onLock }: StatusBarProps) {
   const { locale } = useBranding();
   const [open, setOpen] = useState(false);
   const view = syncView(status, useNow(), locale);
@@ -27,6 +38,12 @@ export function StatusBar({ status, onPairAgain }: { status: SyncStatus; onPairA
             <StatusChip {...view.unsent} />
           </output>
           <Button label="Sync details" onClick={() => setOpen(true)} />
+          {person && onLock && (
+            <>
+              <Text weight="semibold">{person}</Text>
+              <Button label="Lock" onClick={onLock} />
+            </>
+          )}
         </HStack>
       </HStack>
       {view.notices.length > 0 && (

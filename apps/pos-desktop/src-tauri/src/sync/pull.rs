@@ -145,6 +145,8 @@ impl Till {
             (applied.orders, Signal::Orders),
             (applied.modules, Signal::Modules),
             (applied.branding, Signal::Branding),
+            (applied.staff, Signal::Staff),
+            (applied.catalog, Signal::Catalog),
         ] {
             if changed {
                 self.signal(signal);
