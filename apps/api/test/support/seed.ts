@@ -35,10 +35,13 @@ export function openTestDb(url: string, max = 25): TestDb {
 }
 
 let counter = 0;
-/** A short unique suffix for codes, SKUs and keys within one run. */
+/**
+ * A short unique suffix for codes, SKUs and keys within one run. The `x` keeps a till code from ever looking like one
+ * the server hands out: `T839` plus a counter does when the process ID has no letters, and then a later one is taken.
+ */
 export function unique(prefix: string): string {
   counter += 1;
-  return `${prefix}${process.pid.toString(36)}${counter}`;
+  return `${prefix}x${process.pid.toString(36)}${counter}`;
 }
 
 /** Inserts the single business row (call once per database). */
