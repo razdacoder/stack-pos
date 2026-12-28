@@ -9,11 +9,12 @@ import { z } from 'zod';
 import { bootApp, testEnv } from './support/app.js';
 import { openTestDb, pgError, seedBusiness, type TestDb } from './support/seed.js';
 import { freshMigratedDatabase } from './support/test-database.js';
+import { asOwner } from './support/sign-in.js';
 
 const errorOf = (res: { json(): unknown }) => errorResponseSchema.parse(res.json()).error;
 const get = (app: NestFastifyApplication) => app.inject({ method: 'GET', url: '/api/v1/branding' });
 const put = (app: NestFastifyApplication, payload: unknown) =>
-  app.inject({ method: 'PUT', url: '/api/v1/branding', payload: payload as object });
+  asOwner(app, { method: 'PUT', url: '/api/v1/branding', payload: payload as object });
 
 describe('branding before the business exists', () => {
   let t: TestDb;

@@ -5,7 +5,7 @@ import { corePermissions } from '@stackpos/core';
 import { serverModules } from '../modules/registry.js';
 import { MODULE_ROUTE_METADATA } from './module-route.js';
 import { ModulesController } from './modules.controller.js';
-import { PERMISSION_METADATA } from './require-permission.js';
+import { ACCESS_METADATA } from '../auth/access.js';
 import { SystemController } from './system.controller.js';
 import { z } from 'zod';
 
@@ -17,10 +17,10 @@ function controllersOf(feature: Type | DynamicModule): Type[] {
   );
 }
 
-/** The permission key on a controller method (methods are read by name, never called). */
-function permissionOf(controller: Type, method: string): unknown {
+/** The access mark on a controller method (methods are read by name, never called). */
+function accessOf(controller: Type, method: string): unknown {
   const handler: unknown = Reflect.get(controller.prototype as object, method);
-  return typeof handler === 'function' ? Reflect.getMetadata(PERMISSION_METADATA, handler) : undefined;
+  return typeof handler === 'function' ? Reflect.getMetadata(ACCESS_METADATA, handler) : undefined;
 }
 
 describe('@ModuleRoute', () => {
@@ -41,12 +41,18 @@ describe('@ModuleRoute', () => {
 
 describe('@RequirePermission', () => {
   it('names modules.manage on both module PUTs and system.restart on the restart', () => {
-    expect(permissionOf(ModulesController, 'updateBusiness')).toBe(corePermissions.modulesManage);
-    expect(permissionOf(ModulesController, 'updateBranch')).toBe(corePermissions.modulesManage);
-    expect(permissionOf(SystemController, 'request')).toBe(corePermissions.systemRestart);
+    expect(accessOf(ModulesController, 'updateBusiness')).toEqual({
+      kind: 'permission',
+      key: corePermissions.modulesManage,
+    });
+    expect(accessOf(ModulesController, 'updateBranch')).toEqual({
+      kind: 'permission',
+      key: corePermissions.modulesManage,
+    });
+    expect(accessOf(SystemController, 'request')).toEqual({ kind: 'permission', key: corePermissions.systemRestart });
   });
 
   it('leaves the module list open to any signed in user', () => {
-    expect(permissionOf(ModulesController, 'list')).toBeUndefined();
+    expect(accessOf(ModulesController, 'list')).toEqual({ kind: 'signed_in' });
   });
 });

@@ -6,7 +6,7 @@ import { schema } from '@stackpos/db';
 import { asc, isNull } from 'drizzle-orm';
 import type { Database } from '../database/database.js';
 import { openApi } from '../http/openapi.js';
-import { RequirePermission } from '../module-system/require-permission.js';
+import { RequirePermission } from '../auth/access.js';
 
 /** The read only branch list the tills page picks from (spec 0008). */
 @ApiTags('branches')

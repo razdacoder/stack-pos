@@ -16,6 +16,7 @@ import { bootApp, testEnv } from '../support/app.js';
 import { openTestDb, seedBusiness, seedOrder, seedShop, type TestDb } from '../support/seed.js';
 import { freshMigratedDatabase } from '../support/test-database.js';
 import { sampleModule, sampleServer } from './sample-module.js';
+import { asOwner } from '../support/sign-in.js';
 
 const registry = [...serverModules, sampleServer];
 
@@ -44,9 +45,9 @@ function sharedDatabase(suffix: string, rows: (typeof schema.moduleSettings.$inf
       return app;
     },
     put: (app: NestFastifyApplication, path: string, payload: object) =>
-      app.inject({ method: 'PUT', url: `/api/v1/modules/${path}`, payload }),
+      asOwner(app, { method: 'PUT', url: `/api/v1/modules/${path}`, payload }),
     async list(app: NestFastifyApplication) {
-      return modulesResponseSchema.parse((await app.inject({ method: 'GET', url: '/api/v1/modules' })).json());
+      return modulesResponseSchema.parse((await asOwner(app, { method: 'GET', url: '/api/v1/modules' })).json());
     },
     async audits(module: string) {
       const all = await ctx.t.db.select().from(schema.auditLog).where(eq(schema.auditLog.entity, 'module_settings'));
@@ -229,7 +230,7 @@ describe('module management with add on modules loaded', () => {
   it('refuses a module route for a branch it is off for, at once and with no restart (AC-5)', async () => {
     const off = await seedShop(db.t.db);
     const on = await seedShop(db.t.db);
-    const ping = (branchId: string) => api.inject({ method: 'GET', url: `/api/v1/sample/branches/${branchId}/ping` });
+    const ping = (branchId: string) => asOwner(api, { method: 'GET', url: `/api/v1/sample/branches/${branchId}/ping` });
 
     expect((await ping(off.branchId)).statusCode).toBe(200);
     expect((await db.put(api, `sample/branches/${off.branchId}`, { enabled: false })).statusCode).toBe(200);
@@ -282,13 +283,13 @@ describe('module management with add on modules loaded', () => {
   });
 
   it('restarts both roles once, refuses a second restart within 30 s, and comes back current (AC-10)', async () => {
-    const restart = await api.inject({ method: 'POST', url: '/api/v1/system/restart' });
+    const restart = await asOwner(api, { method: 'POST', url: '/api/v1/system/restart' });
     expect(restart.statusCode).toBe(202);
     expect(restart.json()).toEqual({ restarting: true });
     await waitFor(() => api.get(ProcessLifecycle).exitRequested() === 'system.restart');
     await waitFor(() => jobs.get(ProcessLifecycle).exitRequested() === 'system.restart');
 
-    const again = await api.inject({ method: 'POST', url: '/api/v1/system/restart' });
+    const again = await asOwner(api, { method: 'POST', url: '/api/v1/system/restart' });
     expect(again.statusCode).toBe(429);
     expect(errorOf(again).code).toBe('restart_too_soon');
     const restarts = await db.t.db.select().from(schema.auditLog).where(eq(schema.auditLog.action, 'system.restart'));

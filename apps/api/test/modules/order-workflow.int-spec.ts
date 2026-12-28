@@ -41,6 +41,7 @@ import {
 import { bootApp, testEnv } from '../support/app.js';
 import { openTestDb, pgError, seedBusiness, seedShop, type Shop, type TestDb } from '../support/seed.js';
 import { freshMigratedDatabase } from '../support/test-database.js';
+import { asOwner } from '../support/sign-in.js';
 
 @Module({})
 class EmptyFeature {}
@@ -631,7 +632,7 @@ describe('OrderWorkflow', () => {
   it('the skip setting saved over HTTP reaches the next move, and a branch value wins (AC-8)', async () => {
     const put = async (url: string, allowSkipProcessing: boolean) => {
       const payload = { enabled: true, settings: { allowSkipProcessing } };
-      const res = await app.inject({ method: 'PUT', url: `/api/v1/modules/laundry${url}`, payload });
+      const res = await asOwner(app, { method: 'PUT', url: `/api/v1/modules/laundry${url}`, payload });
       expect(res.statusCode).toBe(200);
     };
     const [here, there] = [await seedShop(t.db), await seedShop(t.db)];

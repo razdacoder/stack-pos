@@ -1,6 +1,8 @@
 // A real API on its own new database, for the till's Rust tests (spec 0008, Milestone 5). Run `pnpm build` first.
 //
-// Prints `{"url": …}` once it answers, then takes one JSON command per line on stdin and answers each with one line:
+// Prints `{"url": …, "cookie": …}` once it answers, with the owner signed in. `--empty` leaves the database without a
+// shop, for a test that sets one up in the wizard (spec 0009, AC-24): the line then has no cookie, and SETUP_CODE and
+// PUBLIC_URL come from the environment. Then it takes one JSON command per line on stdin and answers each with one line:
 //   {"cmd":"sql","text":"…"}  runs SQL and answers {"rows": […]}
 //   {"cmd":"backup"}          keeps a copy of the database as it is now
 //   {"cmd":"restore"}         puts that copy back under a new pull epoch, as a restored server would be
@@ -14,7 +16,9 @@ import { createInterface } from 'node:readline';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { devOwner } from './dev-shop.mjs';
 
+const isEmpty = process.argv.includes('--empty');
 const api = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 if (!process.env.TEST_DATABASE_URL) {
   try {
@@ -77,7 +81,8 @@ const env = {
   WORKER_URL: 'http://127.0.0.1:9',
   WORKER_TOKEN: 't'.repeat(32),
   FILES_DIR: path.join(tmpdir(), 'stackpos-test-files'),
-  PUBLIC_URL: 'http://localhost:3100',
+  PUBLIC_URL: process.env.PUBLIC_URL ?? 'http://localhost:3100',
+  ...(process.env.SETUP_CODE ? { SETUP_CODE: process.env.SETUP_CODE } : {}),
 };
 
 let server;
@@ -86,6 +91,10 @@ async function start() {
     env: { ...env, NODE_ENV: 'test' },
     stdio: ['ignore', 'ignore', 2],
   });
+  // Code 0 is a restart asked for in the app; whatever supervises the server starts it again.
+  server.once('exit', (code) => {
+    if (code === 0) start().catch((error) => console.error(error));
+  });
   for (let i = 0; i < 300; i += 1) {
     if (server.exitCode !== null) throw new Error('the API did not start');
     const answer = await fetch(`${url}/api/v1/branding`).catch(() => undefined);
@@ -93,6 +102,18 @@ async function start() {
     await wait(100);
   }
   throw new Error('the API did not answer in time');
+}
+
+/** The owner's session cookie, as the dashboard would send it. */
+async function signIn() {
+  const { email, password } = devOwner;
+  const answer = await fetch(`${url}/api/v1/auth/sign-in`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!answer.ok) throw new Error(`the owner could not sign in: ${answer.status}`);
+  return answer.headers.getSetCookie()[0].split(';')[0];
 }
 
 async function stop() {
@@ -140,14 +161,19 @@ const say = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 // Every way out drops the databases, also when the test that started this was killed: its end of stdin closes.
 try {
   await admin(`CREATE DATABASE "${name}" TEMPLATE template0 ENCODING 'UTF8' LOCALE 'C'`);
-  const seed = spawn(process.execPath, [path.join(api, 'scripts/db-seed-dev.mjs')], {
-    env: { ...env, NODE_ENV: 'development' },
-    stdio: ['ignore', 'ignore', 2],
-  });
-  const [code] = await once(seed, 'exit');
-  if (code !== 0) throw new Error('the seed failed');
-  await start();
-  say({ url });
+  if (isEmpty) {
+    await start();
+    say({ url });
+  } else {
+    const seed = spawn(process.execPath, [path.join(api, 'scripts/db-seed-dev.mjs')], {
+      env: { ...env, NODE_ENV: 'development' },
+      stdio: ['ignore', 'ignore', 2],
+    });
+    const [code] = await once(seed, 'exit');
+    if (code !== 0) throw new Error('the seed failed');
+    await start();
+    say({ url, cookie: await signIn() });
+  }
   for await (const line of createInterface({ input: process.stdin })) {
     const command = JSON.parse(line);
     try {

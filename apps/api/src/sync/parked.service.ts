@@ -5,7 +5,7 @@ import { schema } from '@stackpos/db';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Database } from '../database/database.js';
 import type { ChangeContext } from '../module-system/module-settings.service.js';
-import { audit } from '../tills/audit.js';
+import { audit } from '../audit/audit.js';
 import { EventSettler } from './event-settler.js';
 import { loadSource } from './source-till.js';
 

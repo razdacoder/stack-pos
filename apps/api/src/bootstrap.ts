@@ -18,6 +18,8 @@ export async function configureApp(app: NestFastifyApplication, env: Env): Promi
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   if (env.APP_ROLE === 'api') {
+    // A change sent by another site's page is refused before any route sees it (spec 0009, AC-10).
+    app.enableCsrfProtection({ trustedOrigins: [new URL(env.PUBLIC_URL).origin] });
     app.enableCors({ origin: env.CORS_ORIGINS, credentials: true });
   }
   app.enableShutdownHooks();

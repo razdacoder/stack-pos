@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { branchesControllerListV1, brandingControllerGetV1, brandingControllerRemoveLogoV1, brandingControllerUpdateV1, brandingControllerUploadLogoV1, healthControllerHealthz, healthControllerReadyz, laundryControllerInfoV1, modulesControllerListV1, modulesControllerUpdateBranchV1, modulesControllerUpdateBusinessV1, type Options, pairingControllerPairV1, parkedControllerRetryV1, restaurantControllerInfoV1, retailControllerInfoV1, statusControllerStatusV1, syncControllerPullV1, syncControllerPushV1, syncControllerTakeOverV1, systemControllerRequestV1, tillsControllerAddV1, tillsControllerAllowRecoveryV1, tillsControllerListV1, tillsControllerNewCodeV1, tillsControllerRevokeV1 } from '../sdk.gen.js';
-import type { BranchesControllerListV1Data, BranchesControllerListV1Response, BrandingControllerGetV1Data, BrandingControllerGetV1Response, BrandingControllerRemoveLogoV1Data, BrandingControllerRemoveLogoV1Response, BrandingControllerUpdateV1Data, BrandingControllerUpdateV1Response, BrandingControllerUploadLogoV1Data, BrandingControllerUploadLogoV1Response, HealthControllerHealthzData, HealthControllerReadyzData, LaundryControllerInfoV1Data, ModulesControllerListV1Data, ModulesControllerListV1Response, ModulesControllerUpdateBranchV1Data, ModulesControllerUpdateBranchV1Response, ModulesControllerUpdateBusinessV1Data, ModulesControllerUpdateBusinessV1Response, PairingControllerPairV1Data, PairingControllerPairV1Response, ParkedControllerRetryV1Data, ParkedControllerRetryV1Response, RestaurantControllerInfoV1Data, RetailControllerInfoV1Data, StatusControllerStatusV1Data, StatusControllerStatusV1Response, SyncControllerPullV1Data, SyncControllerPullV1Response, SyncControllerPushV1Data, SyncControllerPushV1Response, SyncControllerTakeOverV1Data, SyncControllerTakeOverV1Response, SystemControllerRequestV1Data, SystemControllerRequestV1Response, TillsControllerAddV1Data, TillsControllerAddV1Response, TillsControllerAllowRecoveryV1Data, TillsControllerAllowRecoveryV1Response, TillsControllerListV1Data, TillsControllerListV1Response, TillsControllerNewCodeV1Data, TillsControllerNewCodeV1Response, TillsControllerRevokeV1Data, TillsControllerRevokeV1Response } from '../types.gen.js';
+import { authControllerMeV1, authControllerSignInV1, authControllerSignOutV1, branchesControllerListV1, brandingControllerGetV1, brandingControllerRemoveLogoV1, brandingControllerUpdateV1, brandingControllerUploadLogoV1, gettingStartedControllerStepsV1, healthControllerHealthz, healthControllerReadyz, laundryControllerInfoV1, modulesControllerListV1, modulesControllerUpdateBranchV1, modulesControllerUpdateBusinessV1, type Options, ordersControllerGetV1, ordersControllerListV1, pairingControllerPairV1, parkedControllerRetryV1, productsControllerAddV1, productsControllerArchiveV1, productsControllerGetV1, productsControllerListV1, productsControllerUpdateV1, restaurantControllerInfoV1, retailControllerInfoV1, setupControllerCheckCodeV1, setupControllerCreateV1, setupControllerStatusV1, staffControllerAddV1, staffControllerArchiveV1, staffControllerListV1, staffControllerResetPinV1, statusControllerStatusV1, syncControllerPullV1, syncControllerPushV1, syncControllerTakeOverV1, systemControllerRequestV1, taxRatesControllerListV1, tillsControllerAddV1, tillsControllerAllowRecoveryV1, tillsControllerListV1, tillsControllerNewCodeV1, tillsControllerRevokeV1 } from '../sdk.gen.js';
+import type { AuthControllerMeV1Data, AuthControllerMeV1Response, AuthControllerSignInV1Data, AuthControllerSignInV1Response, AuthControllerSignOutV1Data, AuthControllerSignOutV1Response, BranchesControllerListV1Data, BranchesControllerListV1Response, BrandingControllerGetV1Data, BrandingControllerGetV1Response, BrandingControllerRemoveLogoV1Data, BrandingControllerRemoveLogoV1Response, BrandingControllerUpdateV1Data, BrandingControllerUpdateV1Response, BrandingControllerUploadLogoV1Data, BrandingControllerUploadLogoV1Response, GettingStartedControllerStepsV1Data, GettingStartedControllerStepsV1Response, HealthControllerHealthzData, HealthControllerReadyzData, LaundryControllerInfoV1Data, ModulesControllerListV1Data, ModulesControllerListV1Response, ModulesControllerUpdateBranchV1Data, ModulesControllerUpdateBranchV1Response, ModulesControllerUpdateBusinessV1Data, ModulesControllerUpdateBusinessV1Response, OrdersControllerGetV1Data, OrdersControllerGetV1Response, OrdersControllerListV1Data, OrdersControllerListV1Response, PairingControllerPairV1Data, PairingControllerPairV1Response, ParkedControllerRetryV1Data, ParkedControllerRetryV1Response, ProductsControllerAddV1Data, ProductsControllerAddV1Response, ProductsControllerArchiveV1Data, ProductsControllerArchiveV1Response, ProductsControllerGetV1Data, ProductsControllerGetV1Response, ProductsControllerListV1Data, ProductsControllerListV1Response, ProductsControllerUpdateV1Data, ProductsControllerUpdateV1Response, RestaurantControllerInfoV1Data, RetailControllerInfoV1Data, SetupControllerCheckCodeV1Data, SetupControllerCheckCodeV1Response, SetupControllerCreateV1Data, SetupControllerCreateV1Response, SetupControllerStatusV1Data, SetupControllerStatusV1Response, StaffControllerAddV1Data, StaffControllerAddV1Response, StaffControllerArchiveV1Data, StaffControllerArchiveV1Response, StaffControllerListV1Data, StaffControllerListV1Response, StaffControllerResetPinV1Data, StaffControllerResetPinV1Response, StatusControllerStatusV1Data, StatusControllerStatusV1Response, SyncControllerPullV1Data, SyncControllerPullV1Response, SyncControllerPushV1Data, SyncControllerPushV1Response, SyncControllerTakeOverV1Data, SyncControllerTakeOverV1Response, SystemControllerRequestV1Data, SystemControllerRequestV1Response, TaxRatesControllerListV1Data, TaxRatesControllerListV1Response, TillsControllerAddV1Data, TillsControllerAddV1Response, TillsControllerAllowRecoveryV1Data, TillsControllerAllowRecoveryV1Response, TillsControllerListV1Data, TillsControllerListV1Response, TillsControllerNewCodeV1Data, TillsControllerNewCodeV1Response, TillsControllerRevokeV1Data, TillsControllerRevokeV1Response } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -126,6 +126,107 @@ export const healthControllerReadyzOptions = (options?: Options<HealthController
     queryKey: healthControllerReadyzQueryKey(options)
 });
 
+export const authControllerSignInV1Mutation = (options?: Partial<Options<AuthControllerSignInV1Data>>): UseMutationOptions<AuthControllerSignInV1Response, DefaultError, Options<AuthControllerSignInV1Data>> => {
+    const mutationOptions: UseMutationOptions<AuthControllerSignInV1Response, DefaultError, Options<AuthControllerSignInV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authControllerSignInV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const authControllerSignOutV1Mutation = (options?: Partial<Options<AuthControllerSignOutV1Data>>): UseMutationOptions<AuthControllerSignOutV1Response, DefaultError, Options<AuthControllerSignOutV1Data>> => {
+    const mutationOptions: UseMutationOptions<AuthControllerSignOutV1Response, DefaultError, Options<AuthControllerSignOutV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authControllerSignOutV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const authControllerMeV1QueryKey = (options?: Options<AuthControllerMeV1Data>) => createQueryKey('authControllerMeV1', options);
+
+export const authControllerMeV1Options = (options?: Options<AuthControllerMeV1Data>) => queryOptions<AuthControllerMeV1Response, DefaultError, AuthControllerMeV1Response, ReturnType<typeof authControllerMeV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await authControllerMeV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: authControllerMeV1QueryKey(options)
+});
+
+export const setupControllerStatusV1QueryKey = (options?: Options<SetupControllerStatusV1Data>) => createQueryKey('setupControllerStatusV1', options);
+
+export const setupControllerStatusV1Options = (options?: Options<SetupControllerStatusV1Data>) => queryOptions<SetupControllerStatusV1Response, DefaultError, SetupControllerStatusV1Response, ReturnType<typeof setupControllerStatusV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await setupControllerStatusV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: setupControllerStatusV1QueryKey(options)
+});
+
+export const setupControllerCreateV1Mutation = (options?: Partial<Options<SetupControllerCreateV1Data>>): UseMutationOptions<SetupControllerCreateV1Response, DefaultError, Options<SetupControllerCreateV1Data>> => {
+    const mutationOptions: UseMutationOptions<SetupControllerCreateV1Response, DefaultError, Options<SetupControllerCreateV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setupControllerCreateV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const setupControllerCheckCodeV1Mutation = (options?: Partial<Options<SetupControllerCheckCodeV1Data>>): UseMutationOptions<SetupControllerCheckCodeV1Response, DefaultError, Options<SetupControllerCheckCodeV1Data>> => {
+    const mutationOptions: UseMutationOptions<SetupControllerCheckCodeV1Response, DefaultError, Options<SetupControllerCheckCodeV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setupControllerCheckCodeV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const gettingStartedControllerStepsV1QueryKey = (options?: Options<GettingStartedControllerStepsV1Data>) => createQueryKey('gettingStartedControllerStepsV1', options);
+
+export const gettingStartedControllerStepsV1Options = (options?: Options<GettingStartedControllerStepsV1Data>) => queryOptions<GettingStartedControllerStepsV1Response, DefaultError, GettingStartedControllerStepsV1Response, ReturnType<typeof gettingStartedControllerStepsV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await gettingStartedControllerStepsV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: gettingStartedControllerStepsV1QueryKey(options)
+});
+
 export const statusControllerStatusV1QueryKey = (options?: Options<StatusControllerStatusV1Data>) => createQueryKey('statusControllerStatusV1', options);
 
 export const statusControllerStatusV1Options = (options?: Options<StatusControllerStatusV1Data>) => queryOptions<StatusControllerStatusV1Response, DefaultError, StatusControllerStatusV1Response, ReturnType<typeof statusControllerStatusV1QueryKey>>({
@@ -211,6 +312,180 @@ export const branchesControllerListV1Options = (options?: Options<BranchesContro
         return data;
     },
     queryKey: branchesControllerListV1QueryKey(options)
+});
+
+export const productsControllerListV1QueryKey = (options?: Options<ProductsControllerListV1Data>) => createQueryKey('productsControllerListV1', options);
+
+export const productsControllerListV1Options = (options?: Options<ProductsControllerListV1Data>) => queryOptions<ProductsControllerListV1Response, DefaultError, ProductsControllerListV1Response, ReturnType<typeof productsControllerListV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await productsControllerListV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: productsControllerListV1QueryKey(options)
+});
+
+export const productsControllerAddV1Mutation = (options?: Partial<Options<ProductsControllerAddV1Data>>): UseMutationOptions<ProductsControllerAddV1Response, DefaultError, Options<ProductsControllerAddV1Data>> => {
+    const mutationOptions: UseMutationOptions<ProductsControllerAddV1Response, DefaultError, Options<ProductsControllerAddV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await productsControllerAddV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const productsControllerGetV1QueryKey = (options: Options<ProductsControllerGetV1Data>) => createQueryKey('productsControllerGetV1', options);
+
+export const productsControllerGetV1Options = (options: Options<ProductsControllerGetV1Data>) => queryOptions<ProductsControllerGetV1Response, DefaultError, ProductsControllerGetV1Response, ReturnType<typeof productsControllerGetV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await productsControllerGetV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: productsControllerGetV1QueryKey(options)
+});
+
+export const productsControllerUpdateV1Mutation = (options?: Partial<Options<ProductsControllerUpdateV1Data>>): UseMutationOptions<ProductsControllerUpdateV1Response, DefaultError, Options<ProductsControllerUpdateV1Data>> => {
+    const mutationOptions: UseMutationOptions<ProductsControllerUpdateV1Response, DefaultError, Options<ProductsControllerUpdateV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await productsControllerUpdateV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const productsControllerArchiveV1Mutation = (options?: Partial<Options<ProductsControllerArchiveV1Data>>): UseMutationOptions<ProductsControllerArchiveV1Response, DefaultError, Options<ProductsControllerArchiveV1Data>> => {
+    const mutationOptions: UseMutationOptions<ProductsControllerArchiveV1Response, DefaultError, Options<ProductsControllerArchiveV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await productsControllerArchiveV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const taxRatesControllerListV1QueryKey = (options?: Options<TaxRatesControllerListV1Data>) => createQueryKey('taxRatesControllerListV1', options);
+
+export const taxRatesControllerListV1Options = (options?: Options<TaxRatesControllerListV1Data>) => queryOptions<TaxRatesControllerListV1Response, DefaultError, TaxRatesControllerListV1Response, ReturnType<typeof taxRatesControllerListV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await taxRatesControllerListV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: taxRatesControllerListV1QueryKey(options)
+});
+
+export const staffControllerListV1QueryKey = (options?: Options<StaffControllerListV1Data>) => createQueryKey('staffControllerListV1', options);
+
+export const staffControllerListV1Options = (options?: Options<StaffControllerListV1Data>) => queryOptions<StaffControllerListV1Response, DefaultError, StaffControllerListV1Response, ReturnType<typeof staffControllerListV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await staffControllerListV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: staffControllerListV1QueryKey(options)
+});
+
+export const staffControllerAddV1Mutation = (options?: Partial<Options<StaffControllerAddV1Data>>): UseMutationOptions<StaffControllerAddV1Response, DefaultError, Options<StaffControllerAddV1Data>> => {
+    const mutationOptions: UseMutationOptions<StaffControllerAddV1Response, DefaultError, Options<StaffControllerAddV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await staffControllerAddV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const staffControllerResetPinV1Mutation = (options?: Partial<Options<StaffControllerResetPinV1Data>>): UseMutationOptions<StaffControllerResetPinV1Response, DefaultError, Options<StaffControllerResetPinV1Data>> => {
+    const mutationOptions: UseMutationOptions<StaffControllerResetPinV1Response, DefaultError, Options<StaffControllerResetPinV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await staffControllerResetPinV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const staffControllerArchiveV1Mutation = (options?: Partial<Options<StaffControllerArchiveV1Data>>): UseMutationOptions<StaffControllerArchiveV1Response, DefaultError, Options<StaffControllerArchiveV1Data>> => {
+    const mutationOptions: UseMutationOptions<StaffControllerArchiveV1Response, DefaultError, Options<StaffControllerArchiveV1Data>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await staffControllerArchiveV1({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const ordersControllerListV1QueryKey = (options?: Options<OrdersControllerListV1Data>) => createQueryKey('ordersControllerListV1', options);
+
+export const ordersControllerListV1Options = (options?: Options<OrdersControllerListV1Data>) => queryOptions<OrdersControllerListV1Response, DefaultError, OrdersControllerListV1Response, ReturnType<typeof ordersControllerListV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await ordersControllerListV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: ordersControllerListV1QueryKey(options)
+});
+
+export const ordersControllerGetV1QueryKey = (options: Options<OrdersControllerGetV1Data>) => createQueryKey('ordersControllerGetV1', options);
+
+export const ordersControllerGetV1Options = (options: Options<OrdersControllerGetV1Data>) => queryOptions<OrdersControllerGetV1Response, DefaultError, OrdersControllerGetV1Response, ReturnType<typeof ordersControllerGetV1QueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await ordersControllerGetV1({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: ordersControllerGetV1QueryKey(options)
 });
 
 export const tillsControllerListV1QueryKey = (options?: Options<TillsControllerListV1Data>) => createQueryKey('tillsControllerListV1', options);

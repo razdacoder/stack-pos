@@ -73,7 +73,15 @@ export class ModuleSystemModule {
         GuardRunner,
       ],
       // EventBus stays private: events are emitted only through UnitOfWork, inside a transaction.
-      exports: [BOOT_MODULES, ModuleStateService, ProcessLifecycle, ModuleBranchGuard, UnitOfWork, GuardRunner],
+      exports: [
+        BOOT_MODULES,
+        ModuleStateService,
+        RestartService,
+        ProcessLifecycle,
+        ModuleBranchGuard,
+        UnitOfWork,
+        GuardRunner,
+      ],
     };
   }
 }

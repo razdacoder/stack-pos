@@ -12,7 +12,7 @@ import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { ApiError } from '../errors/api-error.js';
 import { changeContext } from '../module-system/modules.controller.js';
-import { RequirePermission } from '../module-system/require-permission.js';
+import { Public, RequirePermission } from '../auth/access.js';
 import { BrandingService } from './branding.service.js';
 
 const openApi = (s: z.ZodType) => z.toJSONSchema(s, { target: 'openapi-3.0', io: 'input' }) as object;
@@ -72,6 +72,7 @@ export class BrandingController {
 
   /** Public on purpose: the sign in and PIN screens show the brand before anyone signs in. */
   @Get()
+  @Public()
   @Header('Cache-Control', 'public, max-age=60')
   @ApiOkResponse({
     description: 'The business branding, or the defaults before setup.',

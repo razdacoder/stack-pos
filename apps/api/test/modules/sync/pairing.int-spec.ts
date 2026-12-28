@@ -15,6 +15,7 @@ import { bootApp, testEnv } from '../../support/app.js';
 import { addTill, errorOf, FakeTill, newToken, pairRequest } from './fake-till.js';
 import { openTestDb, seedBusiness, seedShop, type Shop, type TestDb } from '../../support/seed.js';
 import { freshMigratedDatabase } from '../../support/test-database.js';
+import { asOwner, someoneAs } from '../../support/sign-in.js';
 
 describe('tills and pairing', () => {
   let app: NestFastifyApplication;
@@ -34,9 +35,9 @@ describe('tills and pairing', () => {
     await t?.close();
   });
 
-  const post = (path: string) => app.inject({ method: 'POST', url: `/api/v1/tills/${path}` });
+  const post = (path: string) => asOwner(app, { method: 'POST', url: `/api/v1/tills/${path}` });
   const list = async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/v1/tills' });
+    const res = await asOwner(app, { method: 'GET', url: '/api/v1/tills' });
     return tillsResponseSchema.parse(res.json()).tills;
   };
   const viewOf = async (id: string) => (await list()).find((till) => till.id === id);
@@ -62,7 +63,7 @@ describe('tills and pairing', () => {
   });
 
   it('refuses a branch that does not exist, and a till that does not exist', async () => {
-    const res = await app.inject({ method: 'POST', url: '/api/v1/tills', payload: { name: 'X', branchId: 'nope' } });
+    const res = await asOwner(app, { method: 'POST', url: '/api/v1/tills', payload: { name: 'X', branchId: 'nope' } });
     expect([res.statusCode, errorOf(res).code]).toEqual([422, 'branch_unknown']);
     for (const path of ['nope/revoke', `${newId(tillIdSchema)}/pairing-code`]) {
       expect((await post(path)).statusCode).toBe(404);
@@ -188,8 +189,8 @@ describe('tills and pairing', () => {
       .select()
       .from(schema.auditLog)
       .where(and(eq(schema.auditLog.action, 'till.revoked'), sql`${schema.auditLog.entityId} = ${till.id}`));
-    // Nobody signs in to the dashboard yet, so there is no actor to name.
-    expect(rows).toMatchObject([{ tillId: till.id, actorUserId: null, ip: '127.0.0.1' }]);
+    const owner = await someoneAs(app, 'owner');
+    expect(rows).toMatchObject([{ tillId: till.id, actorUserId: owner, ip: '127.0.0.1' }]);
     expect(rows[0]?.requestId).toBeTruthy();
   });
 
@@ -251,7 +252,7 @@ describe('tills and pairing', () => {
   });
 
   it('lists branches that are not archived', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/v1/branches' });
+    const res = await asOwner(app, { method: 'GET', url: '/api/v1/branches' });
     expect(branchesResponseSchema.parse(res.json()).branches).toMatchObject([{ id: shop.branchId, name: 'Main' }]);
   });
 });

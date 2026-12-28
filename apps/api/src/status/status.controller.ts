@@ -2,6 +2,7 @@ import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { nowTimestamp, systemStatusSchema, type ModuleStatus, type SystemStatus } from '@stackpos/core';
 import { z } from 'zod';
+import { SignedIn } from '../auth/access.js';
 import { ENV } from '../config/env.module.js';
 import type { Env } from '../config/env.js';
 import { MigrationStatus } from '../database/migration-status.service.js';
@@ -12,6 +13,7 @@ import { WorkerClient } from '../worker/worker-client.service.js';
 
 /** `GET /api/v1/status`: the API's view of the deployment, shown on the dashboard status page. */
 @ApiTags('status')
+@SignedIn()
 @Controller('status')
 export class StatusController {
   constructor(

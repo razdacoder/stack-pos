@@ -4,7 +4,7 @@ import { corePermissions, restartResponseSchema, type RestartResponse } from '@s
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { changeContext } from './modules.controller.js';
-import { RequirePermission } from './require-permission.js';
+import { RequirePermission } from '../auth/access.js';
 import { RestartService } from './restart.service.js';
 
 /** `POST /api/v1/system/restart` (spec 0004, AC-10). */

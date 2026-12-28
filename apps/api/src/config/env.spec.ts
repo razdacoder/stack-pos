@@ -50,6 +50,41 @@ describe('envSchema', () => {
     expect(env.APP_VERSION).toBe('dev');
   });
 
+  // covers: spec 0009 AC-10. The same addresses as crates/sync-protocol/src/address.rs.
+  it.each([
+    'https://shop.example',
+    'http://localhost:3100',
+    'http://192.168.1.20',
+    'http://10.0.0.4:8080',
+    'http://172.31.0.1',
+    'http://169.254.3.4',
+    'http://Shop-Server.local:3100',
+    'http://dashboard:3100',
+    'http://[::1]:3100',
+    'http://[fd00::12]',
+    'http://[fe80::1]',
+    'http://[::ffff:192.168.1.2]',
+  ])('takes %s as PUBLIC_URL', (PUBLIC_URL) => {
+    expect(envSchema.safeParse({ ...valid, PUBLIC_URL }).success).toBe(true);
+  });
+
+  it.each([
+    'http://shop.example',
+    'http://8.8.8.8',
+    'http://172.32.0.1',
+    'http://local.example',
+    'http://[2001:db8::1]',
+    'http://localhost.example',
+  ])('refuses plain HTTP to %s', (PUBLIC_URL) => {
+    expect(envSchema.safeParse({ ...valid, PUBLIC_URL }).success).toBe(false);
+  });
+
+  it('wants a setup code of 12 characters or more, or none', () => {
+    expect(envSchema.parse({ ...valid, SETUP_CODE: '' }).SETUP_CODE).toBeUndefined();
+    expect(envSchema.safeParse({ ...valid, SETUP_CODE: 'short' }).success).toBe(false);
+    expect(envSchema.parse({ ...valid, SETUP_CODE: 'dev-setup-code' }).SETUP_CODE).toBe('dev-setup-code');
+  });
+
   it('allows the Tauri origins by default when CORS_ORIGINS is unset', () => {
     expect(envSchema.parse(valid).CORS_ORIGINS).toEqual([
       'tauri://localhost',

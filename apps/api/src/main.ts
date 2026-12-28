@@ -26,6 +26,14 @@ const app = await NestFactory.create<NestFastifyApplication>(
   { bufferLogs: true },
 );
 app.useLogger(app.get(Logger));
+if (env.APP_ROLE === 'api' && env.PUBLIC_URL.startsWith('http:')) {
+  app
+    .get(Logger)
+    .warn(
+      { event: 'http.plain' },
+      'PUBLIC_URL is plain HTTP: passwords and the session cookie cross the network readable',
+    );
+}
 app.get(ProcessLifecycle).attach(app);
 await configureApp(app, env);
 

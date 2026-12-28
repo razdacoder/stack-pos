@@ -178,6 +178,185 @@ export type HealthControllerReadyzResponses = {
     200: unknown;
 };
 
+export type AuthControllerSignInV1Data = {
+    body: {
+        email: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/sign-in';
+};
+
+export type AuthControllerSignInV1Responses = {
+    /**
+     * Who signed in. Sets the session cookie.
+     */
+    200: {
+        user: {
+            id: string;
+            name: string;
+            roleKey: string;
+            permissions: Array<string>;
+        };
+    };
+};
+
+export type AuthControllerSignInV1Response = AuthControllerSignInV1Responses[keyof AuthControllerSignInV1Responses];
+
+export type AuthControllerSignOutV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/sign-out';
+};
+
+export type AuthControllerSignOutV1Responses = {
+    /**
+     * The session is over, if there was one.
+     */
+    204: void;
+};
+
+export type AuthControllerSignOutV1Response = AuthControllerSignOutV1Responses[keyof AuthControllerSignOutV1Responses];
+
+export type AuthControllerMeV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/me';
+};
+
+export type AuthControllerMeV1Responses = {
+    /**
+     * Who is signed in.
+     */
+    200: {
+        user: {
+            id: string;
+            name: string;
+            roleKey: string;
+            permissions: Array<string>;
+        };
+    };
+};
+
+export type AuthControllerMeV1Response = AuthControllerMeV1Responses[keyof AuthControllerMeV1Responses];
+
+export type SetupControllerStatusV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/setup';
+};
+
+export type SetupControllerStatusV1Responses = {
+    /**
+     * How far setup is.
+     */
+    200: {
+        done: boolean;
+        ready: boolean;
+        codeConfigured: boolean;
+        businessTypes: Array<{
+            key: string;
+            name: string;
+            available: boolean;
+        }>;
+    };
+};
+
+export type SetupControllerStatusV1Response = SetupControllerStatusV1Responses[keyof SetupControllerStatusV1Responses];
+
+export type SetupControllerCreateV1Data = {
+    body: {
+        business: {
+            name: string;
+            type: string;
+            currencyCode: string;
+            timezone: string;
+            locale: string;
+        };
+        branch: {
+            name: string;
+            code: string;
+            address?: string;
+            phoneNumber?: string;
+        };
+        tax?: {
+            name: string;
+            rateBp: number;
+            inclusive: boolean;
+        };
+        owner: {
+            name: string;
+            email: string;
+            password: string;
+            pin: string;
+        };
+        code: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/setup';
+};
+
+export type SetupControllerCreateV1Responses = {
+    /**
+     * The shop exists and restarts.
+     */
+    201: {
+        user: {
+            id: string;
+            name: string;
+            roleKey: string;
+            permissions: Array<string>;
+        };
+        signedIn: boolean;
+    };
+};
+
+export type SetupControllerCreateV1Response = SetupControllerCreateV1Responses[keyof SetupControllerCreateV1Responses];
+
+export type SetupControllerCheckCodeV1Data = {
+    body: {
+        code: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/setup/code';
+};
+
+export type SetupControllerCheckCodeV1Responses = {
+    /**
+     * The code is right.
+     */
+    204: void;
+};
+
+export type SetupControllerCheckCodeV1Response = SetupControllerCheckCodeV1Responses[keyof SetupControllerCheckCodeV1Responses];
+
+export type GettingStartedControllerStepsV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/getting-started';
+};
+
+export type GettingStartedControllerStepsV1Responses = {
+    /**
+     * Which first steps are done.
+     */
+    200: {
+        product: boolean;
+        cashier: boolean;
+        till: boolean;
+        sale: boolean;
+    };
+};
+
+export type GettingStartedControllerStepsV1Response = GettingStartedControllerStepsV1Responses[keyof GettingStartedControllerStepsV1Responses];
+
 export type StatusControllerStatusV1Data = {
     body?: never;
     path?: never;
@@ -365,6 +544,383 @@ export type BranchesControllerListV1Responses = {
 };
 
 export type BranchesControllerListV1Response = BranchesControllerListV1Responses[keyof BranchesControllerListV1Responses];
+
+export type ProductsControllerListV1Data = {
+    body?: never;
+    path?: never;
+    query?: {
+        search?: string;
+        cursor?: string;
+    };
+    url: '/api/v1/products';
+};
+
+export type ProductsControllerListV1Responses = {
+    /**
+     * Live products by name, 50 a page.
+     */
+    200: {
+        products: Array<{
+            id: string;
+            name: string;
+            price: number;
+            sku: string | null;
+            taxRate: {
+                id: string;
+                name: string;
+                rateBp: number;
+                inclusive: boolean;
+            } | null;
+            version: string;
+        }>;
+        nextCursor?: string;
+    };
+};
+
+export type ProductsControllerListV1Response = ProductsControllerListV1Responses[keyof ProductsControllerListV1Responses];
+
+export type ProductsControllerAddV1Data = {
+    body: {
+        id: string;
+        name: string;
+        price: number;
+        sku?: string | null;
+        taxRateId?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/products';
+};
+
+export type ProductsControllerAddV1Responses = {
+    /**
+     * The new product.
+     */
+    201: {
+        id: string;
+        name: string;
+        price: number;
+        sku: string | null;
+        taxRate: {
+            id: string;
+            name: string;
+            rateBp: number;
+            inclusive: boolean;
+        } | null;
+        version: string;
+    };
+};
+
+export type ProductsControllerAddV1Response = ProductsControllerAddV1Responses[keyof ProductsControllerAddV1Responses];
+
+export type ProductsControllerGetV1Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/products/{id}';
+};
+
+export type ProductsControllerGetV1Responses = {
+    /**
+     * One product.
+     */
+    200: {
+        id: string;
+        name: string;
+        price: number;
+        sku: string | null;
+        taxRate: {
+            id: string;
+            name: string;
+            rateBp: number;
+            inclusive: boolean;
+        } | null;
+        version: string;
+    };
+};
+
+export type ProductsControllerGetV1Response = ProductsControllerGetV1Responses[keyof ProductsControllerGetV1Responses];
+
+export type ProductsControllerUpdateV1Data = {
+    body: {
+        version: string;
+        name: string;
+        price: number;
+        sku?: string | null;
+        taxRateId?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/products/{id}';
+};
+
+export type ProductsControllerUpdateV1Responses = {
+    /**
+     * The product after the change.
+     */
+    200: {
+        id: string;
+        name: string;
+        price: number;
+        sku: string | null;
+        taxRate: {
+            id: string;
+            name: string;
+            rateBp: number;
+            inclusive: boolean;
+        } | null;
+        version: string;
+    };
+};
+
+export type ProductsControllerUpdateV1Response = ProductsControllerUpdateV1Responses[keyof ProductsControllerUpdateV1Responses];
+
+export type ProductsControllerArchiveV1Data = {
+    body: {
+        version: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/products/{id}/archive';
+};
+
+export type ProductsControllerArchiveV1Responses = {
+    /**
+     * The product is archived.
+     */
+    204: void;
+};
+
+export type ProductsControllerArchiveV1Response = ProductsControllerArchiveV1Responses[keyof ProductsControllerArchiveV1Responses];
+
+export type TaxRatesControllerListV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/tax-rates';
+};
+
+export type TaxRatesControllerListV1Responses = {
+    /**
+     * Live tax rates.
+     */
+    200: {
+        taxRates: Array<{
+            id: string;
+            name: string;
+            rateBp: number;
+            inclusive: boolean;
+        }>;
+    };
+};
+
+export type TaxRatesControllerListV1Response = TaxRatesControllerListV1Responses[keyof TaxRatesControllerListV1Responses];
+
+export type StaffControllerListV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/staff';
+};
+
+export type StaffControllerListV1Responses = {
+    /**
+     * Everyone who is not archived.
+     */
+    200: {
+        staff: Array<{
+            id: string;
+            name: string;
+            roleKey: string;
+            roleName: string;
+            branches: Array<{
+                id: string;
+                name: string;
+            }>;
+            hasPin: boolean;
+        }>;
+    };
+};
+
+export type StaffControllerListV1Response = StaffControllerListV1Responses[keyof StaffControllerListV1Responses];
+
+export type StaffControllerAddV1Data = {
+    body: {
+        id: string;
+        name: string;
+        pin: string;
+        branchIds: Array<string>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/staff';
+};
+
+export type StaffControllerAddV1Responses = {
+    /**
+     * The new cashier.
+     */
+    201: {
+        id: string;
+        name: string;
+        roleKey: string;
+        roleName: string;
+        branches: Array<{
+            id: string;
+            name: string;
+        }>;
+        hasPin: boolean;
+    };
+};
+
+export type StaffControllerAddV1Response = StaffControllerAddV1Responses[keyof StaffControllerAddV1Responses];
+
+export type StaffControllerResetPinV1Data = {
+    body: {
+        pin: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/staff/{id}/pin';
+};
+
+export type StaffControllerResetPinV1Responses = {
+    /**
+     * The new PIN works on each till after its next sync.
+     */
+    204: void;
+};
+
+export type StaffControllerResetPinV1Response = StaffControllerResetPinV1Responses[keyof StaffControllerResetPinV1Responses];
+
+export type StaffControllerArchiveV1Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/staff/{id}/archive';
+};
+
+export type StaffControllerArchiveV1Responses = {
+    /**
+     * The person is archived.
+     */
+    204: void;
+};
+
+export type StaffControllerArchiveV1Response = StaffControllerArchiveV1Responses[keyof StaffControllerArchiveV1Responses];
+
+export type OrdersControllerListV1Data = {
+    body?: never;
+    path?: never;
+    query?: {
+        cursor?: string;
+    };
+    url: '/api/v1/orders';
+};
+
+export type OrdersControllerListV1Responses = {
+    /**
+     * Orders, newest first, 50 a page.
+     */
+    200: {
+        orders: Array<{
+            id: string;
+            number: string;
+            invoiceNo: number | null;
+            kind: string;
+            status: string;
+            statusName: string;
+            phase: 'open' | 'completed' | 'voided';
+            occurredAt: string;
+            timezone: string;
+            branchName: string;
+            cashierName: string;
+            total: number;
+            paidTotal: number;
+        }>;
+        nextCursor?: string;
+    };
+};
+
+export type OrdersControllerListV1Response = OrdersControllerListV1Responses[keyof OrdersControllerListV1Responses];
+
+export type OrdersControllerGetV1Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/orders/{id}';
+};
+
+export type OrdersControllerGetV1Responses = {
+    /**
+     * The whole order.
+     */
+    200: {
+        id: string;
+        number: string;
+        invoiceNo: number | null;
+        kind: string;
+        status: string;
+        statusName: string;
+        phase: 'open' | 'completed' | 'voided';
+        occurredAt: string;
+        timezone: string;
+        branchName: string;
+        cashierName: string;
+        total: number;
+        paidTotal: number;
+        subtotal: number;
+        discountTotal: number;
+        taxTotal: number;
+        note: string | null;
+        tillName: string;
+        lines: Array<{
+            id: string;
+            name: string;
+            sku: string | null;
+            unit: string;
+            unitPrice: number;
+            quantityMilli: number;
+            total: number;
+            voided: boolean;
+        }>;
+        taxes: Array<{
+            name: string;
+            rateBp: number;
+            inclusive: boolean;
+            amount: number;
+        }>;
+        payments: Array<{
+            id: string;
+            method: string;
+            status: string;
+            amount: number;
+            tendered: number | null;
+            changeGiven: number | null;
+            occurredAt: string;
+        }>;
+        history: Array<{
+            id: string;
+            statusName: string;
+            byName: string | null;
+            occurredAt: string;
+        }>;
+    };
+};
+
+export type OrdersControllerGetV1Response = OrdersControllerGetV1Responses[keyof OrdersControllerGetV1Responses];
 
 export type TillsControllerListV1Data = {
     body?: never;

@@ -1,12 +1,14 @@
 import { Controller, Get, HttpStatus, Inject, Res, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
+import { Public } from '../auth/access.js';
 import { ENV } from '../config/env.module.js';
 import type { Env } from '../config/env.js';
 import { MigrationStatus } from '../database/migration-status.service.js';
 
 /** `/api/healthz` (process up, never touches the DB) and `/api/readyz` (DB reachable, migrations applied). */
 @ApiTags('health')
+@Public()
 @Controller({ version: VERSION_NEUTRAL })
 export class HealthController {
   constructor(

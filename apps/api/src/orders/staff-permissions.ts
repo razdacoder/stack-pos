@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { corePermissionDefs, type Actor, type UserId } from '@stackpos/core';
 import { schema } from '@stackpos/db';
 import { eq } from 'drizzle-orm';
+import type { Database } from '../database/database.js';
 import type { BootModules } from '../module-system/boot.js';
 import type { Transaction } from '../module-system/event-bus.js';
 import { BOOT_MODULES } from '../module-system/tokens.js';
@@ -10,8 +11,8 @@ import { BOOT_MODULES } from '../module-system/tokens.js';
 const OWNER_ROLE = 'owner';
 
 /**
- * What a staff member may do, from their role (spec 0007). It ignores branch access and says nothing about who they
- * are; feature 14 replaces it.
+ * What a staff member may do, from their role (spec 0007). It ignores branch access,
+ * which feature 14 adds.
  */
 @Injectable()
 export class StaffPermissions {
@@ -23,7 +24,7 @@ export class StaffPermissions {
   }
 
   /** The person with their permissions as they are now. Unknown or archived people, and archived roles, hold none. */
-  async actor(tx: Transaction, userId: UserId | undefined): Promise<Actor | undefined> {
+  async actor(tx: Database | Transaction, userId: UserId | undefined): Promise<Actor | undefined> {
     if (userId === undefined) return undefined;
     const { users, roles } = schema;
     const [row] = await tx

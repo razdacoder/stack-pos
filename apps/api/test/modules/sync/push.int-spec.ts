@@ -22,6 +22,7 @@ import { bootApp, testEnv } from '../../support/app.js';
 import { errorOf, FakeTill } from './fake-till.js';
 import { openTestDb, seedBusiness, seedProduct, seedShop, type Shop, type TestDb } from '../../support/seed.js';
 import { freshMigratedDatabase } from '../../support/test-database.js';
+import { asOwner } from '../../support/sign-in.js';
 
 describe('sync push', () => {
   let app: NestFastifyApplication;
@@ -73,7 +74,7 @@ describe('sync push', () => {
   const countOf = async (table: 'payments' | 'order_status_events', id: OrderId) =>
     Number((await t.pool.query(`SELECT count(*) AS n FROM ${table} WHERE order_id = $1`, [id])).rows[0]?.n);
   const retry = async (id = till.id) => {
-    const res = await app.inject({ method: 'POST', url: `/api/v1/tills/${id}/parked/retry` });
+    const res = await asOwner(app, { method: 'POST', url: `/api/v1/tills/${id}/parked/retry` });
     return parkedRetryResponseSchema.parse(res.json());
   };
 
@@ -161,7 +162,7 @@ describe('sync push', () => {
   it('counts on the Tills page only what is still kept back (AC-26)', async () => {
     const holder = await FakeTill.pair(app, shop.branchId, cashier);
     const parkedCount = async () => {
-      const res = await app.inject({ method: 'GET', url: '/api/v1/tills' });
+      const res = await asOwner(app, { method: 'GET', url: '/api/v1/tills' });
       return tillsResponseSchema.parse(res.json()).tills.find((row) => row.id === holder.id)?.parkedCount;
     };
     const payments = [holder.rows([{ unitPrice: 1000 }]), holder.rows([{ unitPrice: 1000 }])].map((order) => {
