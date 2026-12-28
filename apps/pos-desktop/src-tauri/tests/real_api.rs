@@ -269,6 +269,59 @@ async fn a_till_the_restored_server_forgot_pairs_again_and_loses_nothing() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs a real API: pnpm test:till"]
+async fn a_till_restored_to_before_it_was_paired_pairs_again_and_loses_nothing() {
+    let (server, network) = shop().await;
+    let (_, first_code) = server.add_till(MAIN).await;
+    server.backup().await;
+    let machine = Machine::new();
+    machine.till().pair(&network.url, &first_code).await.unwrap();
+    machine.until("ready", |status| status.ready).await;
+    machine.sell().await;
+    machine.until_settled().await;
+    network.set(Trouble::Cut).await;
+    machine.sell().await;
+    server.restore().await;
+    network.set(Trouble::None).await;
+    machine.until("unknown", |status| status.block.is_some()).await;
+    let (_, code) = server.add_till(MAIN).await;
+    machine.till().pair(&network.url, &code).await.unwrap();
+    machine.until("ready", |status| status.ready).await;
+    machine.sell().await;
+    machine.until_settled().await;
+    assert_clean(&server, 3).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs a real API: pnpm test:till"]
+async fn old_sales_the_server_refuses_do_not_hold_up_new_ones() {
+    let (server, network) = shop().await;
+    let (machine, id) = Machine::paired(&server, &network, MAIN).await;
+    network.set(Trouble::Cut).await;
+    machine.sell().await;
+    // As if another machine had paired as this till since.
+    server
+        .sql(&format!(
+            "UPDATE tills SET token_hash = repeat('0', 64) WHERE id = '{id}' RETURNING code"
+        ))
+        .await;
+    network.set(Trouble::None).await;
+    machine.until("unknown", |status| status.block.is_some()).await;
+    let (_, code) = server.add_till(MAIN).await;
+    machine.till().pair(&network.url, &code).await.unwrap();
+    machine.until("ready", |status| status.ready).await;
+    machine.sell().await;
+    let status = machine
+        .until("sent but for the old sale", |status| status.unsent_sales.get() == 1)
+        .await;
+    assert_eq!(status.block, None);
+    let sold = server
+        .sql("SELECT t.code FROM orders o JOIN tills t ON t.id = o.till_id")
+        .await;
+    assert_eq!(sold, [json!({ "code": "T02" })]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs a real API: pnpm test:till"]
 async fn taking_an_order_over_leaves_the_old_holder_with_the_servers_version() {
     let (server, network) = shop().await;
     let cut_off = Network::to(&server.url).await;

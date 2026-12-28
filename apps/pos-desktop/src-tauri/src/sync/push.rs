@@ -176,6 +176,14 @@ impl Till {
                         }
                     }
                 }
+                // The server can't tell that this machine was that till. Those sales wait; newer ones don't wait for them.
+                Err(CallError::Refused(refusal))
+                    if refusal.code == codes::TILL_MISMATCH && batch.till_id != link.till.till_id =>
+                {
+                    self.set_online(true);
+                    tracing::warn!(till = %batch.till_id, "the server refused the sales of an older till");
+                    later.extend(batch.events.iter().map(|event| event.entity_id.to_string()));
+                }
                 Err(error) => return Err(error.into()),
             }
         }

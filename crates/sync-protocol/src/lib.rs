@@ -23,6 +23,8 @@ pub mod codes {
     pub const TILL_UNKNOWN: &str = "till_unknown";
     /// This till was switched off.
     pub const TILL_REVOKED: &str = "till_revoked";
+    /// The batch names a till this one never was, as far as the server knows.
+    pub const TILL_MISMATCH: &str = "till_mismatch";
     /// The database was restored or replaced since the till's last pull.
     pub const EPOCH_CHANGED: &str = "epoch_changed";
     /// The till is on a newer protocol than the server.
