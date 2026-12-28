@@ -1,6 +1,6 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use chrono::{DateTime, Datelike, NaiveDateTime, Timelike, Utc};
+use chrono::{DateTime, Datelike, NaiveDateTime, TimeDelta, Timelike, Utc};
 
 use crate::ValueError;
 
@@ -23,6 +23,14 @@ impl Timestamp {
     /// The instant as a chrono UTC date time.
     pub const fn as_datetime(&self) -> &DateTime<Utc> {
         &self.0
+    }
+
+    /// The instant this many seconds later, or this one when no date is that late.
+    #[must_use]
+    pub fn plus_seconds(self, seconds: u32) -> Timestamp {
+        self.0
+            .checked_add_signed(TimeDelta::seconds(i64::from(seconds)))
+            .map_or(self, Timestamp)
     }
 
     /// Parses the exact wire format, rejecting offsets, other precisions, leap seconds and year 0000.
@@ -65,6 +73,12 @@ mod tests {
         assert_eq!(Timestamp::parse(s).unwrap().to_string(), s);
         let now = Timestamp::now();
         assert_eq!(Timestamp::parse(&now.to_string()), Ok(now));
+    }
+
+    #[test]
+    fn adds_seconds() {
+        let at = Timestamp::parse("2026-12-31T23:59:30.123Z").unwrap();
+        assert_eq!(at.plus_seconds(60).to_string(), "2027-01-01T00:00:30.123Z");
     }
 
     #[test]

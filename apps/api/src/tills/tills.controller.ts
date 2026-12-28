@@ -18,10 +18,10 @@ import {
 import type { FastifyRequest } from 'fastify';
 import { openApi } from '../http/openapi.js';
 import { changeContext } from '../module-system/modules.controller.js';
-import { RequirePermission } from '../module-system/require-permission.js';
+import { RequirePermission } from '../auth/access.js';
 import { TillsService } from './tills.service.js';
 
-/** The dashboard's till routes (spec 0008). Open until feature 14 enforces the permissions. */
+/** The dashboard's till routes (spec 0008). */
 @ApiTags('tills')
 @Controller('tills')
 @RequirePermission(corePermissions.tillsManage)

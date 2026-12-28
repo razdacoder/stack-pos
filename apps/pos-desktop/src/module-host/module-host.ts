@@ -1,12 +1,18 @@
-import { resolveModuleState, type ModuleDefinition, type ModuleState, type TillModuleState } from '@stackpos/core';
+import {
+  resolveModuleState,
+  type ModuleDefinition,
+  type ModuleState,
+  type TillModuleState,
+  type TillScreenProps,
+} from '@stackpos/core';
 import type { ComponentType } from 'react';
 
 /** One module's till half, as the till registry lists it (spec 0004). */
 export interface TillModuleEntry {
   /** Static: guards need it even before any screen is shown. */
   readonly definition: ModuleDefinition;
-  /** Lazy: the module's till screens, loaded only when the module is on. */
-  readonly screens: () => Promise<{ default: ComponentType }>;
+  /** Lazy: the module's selling screen, loaded only when the module is the business's main one (spec 0009). */
+  readonly screens: () => Promise<{ default: ComponentType<TillScreenProps> }>;
 }
 
 /** What the till shows: the resolved state and the module keys on for this till. */
@@ -75,7 +81,7 @@ export class ModuleHost {
     }
   }
 
-  /** The selling screen reports whether an order is open (features 10 and 17). */
+  /** The selling screen reports whether an order is open (spec 0009). */
   setOrderOpen(open: boolean): void {
     this.orderOpen = open;
     if (!open && this.pending !== null) {

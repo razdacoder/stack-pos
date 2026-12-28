@@ -7,7 +7,7 @@ import type { TillModuleEntry } from '../module-host/module-host.js';
 export const tillModules: Readonly<Record<string, TillModuleEntry>> = {
   retail: {
     definition: retailModule,
-    screens: () => import('@stackpos/module-retail/till').then((m) => ({ default: m.RetailTillHome })),
+    screens: () => import('@stackpos/module-retail/till').then((m) => ({ default: m.RetailTillScreen })),
   },
   laundry: {
     definition: laundryModule,

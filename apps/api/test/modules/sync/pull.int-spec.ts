@@ -1,7 +1,7 @@
 // Spec 0008: what a till downloads. covers: AC-17, AC-18, AC-19, AC-21.
 import { randomUUID } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { newId, pulledTables, roleIdSchema, userIdSchema, type PulledTable } from '@stackpos/core';
+import { newId, pulledTables, userIdSchema, type PulledTable } from '@stackpos/core';
 import { pullColumns, schema } from '@stackpos/db';
 import { eq, sql } from 'drizzle-orm';
 import { inject } from 'vitest';
@@ -74,8 +74,9 @@ describe('sync pull', { timeout: QUIET_TEST_TIMEOUT_MS }, () => {
   });
 
   it('never leaks a secret, a staff email or another branch (AC-17)', async () => {
-    const roleId = newId(roleIdSchema);
-    await t.db.insert(schema.roles).values({ id: roleId, key: 'owner', name: 'Owner' });
+    // Adding the tills already made an owner.
+    const [ownerRole] = await t.db.select().from(schema.roles).where(eq(schema.roles.key, 'owner'));
+    const roleId = ownerRole!.id;
     const [boss, here, there] = [newId(userIdSchema), newId(userIdSchema), newId(userIdSchema)];
     const [cashier] = await t.db.select().from(schema.users).where(eq(schema.users.id, shop.userId));
     const secret = { email: 'x@secret.example', passwordHash: 'PWHASH' };

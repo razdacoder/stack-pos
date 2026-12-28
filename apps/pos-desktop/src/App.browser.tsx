@@ -3,10 +3,12 @@
 import { StackposUiProvider } from '@stackpos/ui';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import './styles.css';
 import { App } from './App';
+import { FakeCore, item } from './selling/fake-core.js';
 import { FakeSync, status, TILL } from './sync-status/status.fixture.js';
 
 afterEach(() => document.body.replaceChildren());
@@ -65,4 +67,60 @@ test.each([
     await page.viewport(width, height);
     expect(document.documentElement.scrollWidth, `${name} at ${width}`).toBeLessThanOrEqual(width);
   }
+});
+
+// covers: spec 0009 AC-16, AC-18, AC-20 (each step of a sale fits the window, with nothing cut off).
+test('selling, from the names to the change, fits the window', async () => {
+  const core = new FakeCore();
+  const vat = { taxRateId: '019b5000-0000-7000-8000-000000000090', name: 'VAT', rateBp: 750, inclusive: false };
+  const names = ['Bottled water 75cl', 'Hand soap', 'Rice, long grain', 'Vegetable oil 1L', 'Exercise book'];
+  core.items = Array.from({ length: 200 }, (_, index) =>
+    item(index + 1, {
+      productName: `${names[index % names.length]}${index < names.length ? '' : ` no. ${index}`}`,
+      unitPrice: 15_000 + index * 5_000,
+      taxes: index % 2 === 0 ? [vat] : [],
+    }),
+  );
+  mockIPC((name, args) => core.invoke(name, args as { args: Record<string, unknown> }), { shouldMockEvents: true });
+  const host = document.createElement('div');
+  document.body.append(host);
+  createRoot(host).render(
+    <StackposUiProvider density="touch" mode="light">
+      <App source={new FakeSync(status())} />
+    </StackposUiProvider>,
+  );
+  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true });
+  // A card is pressed anywhere on it: its button is only there for the keyboard and screen readers.
+  const card = (text: string) => page.getByText(text, { exact: true });
+  const fits = async (step: string) => {
+    for (const [width, height] of [
+      [480, 800],
+      [1280, 800],
+    ] as const) {
+      await page.viewport(width, height);
+      expect(document.documentElement.scrollWidth, `${step} at ${width}`).toBeLessThanOrEqual(width);
+      const shots = import.meta.env['VITE_SHOTS'] as string | undefined;
+      if (shots) await page.screenshot({ path: `${shots}/${step}-${width}.png` });
+      // The page itself never scrolls: only the products and the cart do, so Pay is always in view.
+      expect(document.documentElement.scrollHeight, `${step} at ${width}`).toBeLessThanOrEqual(height);
+    }
+  };
+  await expect.element(card('Bola')).toBeVisible();
+  await fits('names');
+  await card('Bola').click();
+  await fits('pin');
+  for (const key of '482915') await button(key).click();
+  await expect.element(card('Hand soap')).toBeVisible();
+  await fits('empty');
+  for (const name of names) await card(name).click();
+  await button('One more Hand soap').click();
+  await fits('cart');
+  await button('Pay').click();
+  for (const key of '5000') await button(key).click();
+  await fits('payment');
+  await button('Take payment').click();
+  await expect.element(page.getByText('Give change')).toBeVisible();
+  await fits('done');
+  await button('New sale').click();
+  await expect.element(page.getByText('Press a product to start a sale.')).toBeVisible();
 });

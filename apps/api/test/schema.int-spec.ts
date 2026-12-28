@@ -67,6 +67,7 @@ const CORE_TABLES = [
   'till_pairing_codes',
   'tills',
   'user_branches',
+  'user_sessions',
   'users',
   'variants',
 ].toSorted();

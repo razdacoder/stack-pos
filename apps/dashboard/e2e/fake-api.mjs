@@ -1,4 +1,6 @@
-// A stand in for the Nest API during the dashboard browser tests (spec 0005, AC-20, AC-22). It answers
+// A stand in for the Nest API during the dashboard browser tests (spec 0005, AC-20, AC-22). Someone is always signed in,
+// unless the cookie says otherwise: `fake_api=empty` has no shop yet, `signed_out` has no session, and `down` answers
+// nothing useful at all (spec 0009). It answers
 // the branding read with a business accent only when the forwarded cookie asks for it, and fails
 // otherwise, so one server covers both the branded render and the fallback to the defaults. For a
 // branded caller it also takes a logo upload and removal, and serves the logo image.
@@ -85,6 +87,26 @@ const tills = [
   aTill({ id: 't3', code: 'T03', name: 'Old laptop', state: 'revoked', unsentCount: 3, oldestUnsentAt: ago(600) }),
 ];
 
+const owner = {
+  id: 'u1',
+  name: 'Ada',
+  roleKey: 'owner',
+  permissions: [
+    'branding.manage',
+    'catalog.manage',
+    'modules.manage',
+    'orders.view',
+    'staff.manage',
+    'system.restart',
+    'tills.manage',
+    'tills.recover',
+  ],
+};
+const businessTypes = [
+  { key: 'one', name: 'First kind', available: true },
+  { key: 'two', name: 'Second kind', available: false },
+];
+
 const json = (response, status, body) => {
   response.writeHead(status, { 'content-type': 'application/json' });
   response.end(JSON.stringify(body));
@@ -102,6 +124,19 @@ createServer(async (request, response) => {
   if (request.url === '/logo.png') {
     response.writeHead(200, { 'content-type': 'image/png' });
     response.end(png);
+    return;
+  }
+  const mode = /fake_api=(\w+)/.exec(request.headers.cookie ?? '')?.[1];
+  if (mode !== 'down' && request.url === '/api/v1/auth/me') {
+    if (mode === 'empty' || mode === 'signed_out') {
+      json(response, 401, { error: { code: 'not_signed_in', message: 'Sign in first' } });
+    } else {
+      json(response, 200, { user: owner });
+    }
+    return;
+  }
+  if (mode !== 'down' && request.url === '/api/v1/setup') {
+    json(response, 200, { done: mode !== 'empty', ready: mode !== 'empty', codeConfigured: true, businessTypes });
     return;
   }
   if (isBranded && request.url === '/api/v1/branding' && request.method === 'GET') {

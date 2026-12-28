@@ -5,6 +5,7 @@ import type { TillView } from '@stackpos/core';
 import { StackposUiProvider } from '@stackpos/ui';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { misnamedButtons } from '../shared/testing';
 import type { TillsPageData } from './tills-api';
 import { TillsPage, type TillsActions } from './TillsPage';
 
@@ -82,6 +83,18 @@ describe('TillsPage', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+  });
+
+  it('names every button by the words on it, in every state', () => {
+    setup(
+      page(
+        till({ parkedCount: 2 }),
+        till({ id: 't2', name: 'Bar', state: 'waiting' }),
+        till({ id: 't3', name: 'Kiosk', state: 'code_expired' }),
+        till({ id: 't4', name: 'Old till', state: 'revoked' }),
+      ),
+    );
+    expect(misnamedButtons()).toEqual([]);
   });
 
   it('shows how each till is doing', () => {

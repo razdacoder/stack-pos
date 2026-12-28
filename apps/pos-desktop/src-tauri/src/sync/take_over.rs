@@ -23,7 +23,10 @@ fn body(error: &SyncError) -> ErrorBody {
 impl Till {
     /// Makes this till the one that may edit the order. Done only once the server's version of the order is here.
     pub async fn take_over(&self, args: &TakeOverOrderArgs) -> Result<TillOrderSummary, ErrorBody> {
-        let order = args.order_id;
+        let (order, user) = (args.order_id, args.user_id);
+        self.with_store(move |store| store.check_seller(user))
+            .await
+            .map_err(|error| error.to_body())?;
         let link = self
             .link()
             .await

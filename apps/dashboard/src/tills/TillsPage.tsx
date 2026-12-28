@@ -27,15 +27,16 @@ import { useEffect, useState } from 'react';
 import { AddTillDialog } from './AddTillDialog';
 import { PairingCodeDialog, type ShownCode } from './PairingCodeDialog';
 import { describeAgo, refusalText, tillActions, tillRowView } from './till-view';
-import type { TillResult, TillsPageData } from './tills-api';
+import type { ApiAnswer } from '../server/answer';
+import type { TillsPageData } from './tills-api';
 
 /** What the page does; the route passes the server functions, tests pass fakes. */
 export interface TillsActions {
-  add(till: TillCreate): Promise<TillResult<TillCreated>>;
-  newCode(id: string): Promise<TillResult<PairingCodeResponse>>;
-  revoke(id: string): Promise<TillResult<TillView>>;
-  allowUpload(id: string): Promise<TillResult<TillRecoveryResponse>>;
-  retryParked(id: string): Promise<TillResult<ParkedRetryResponse>>;
+  add(till: TillCreate): Promise<ApiAnswer<TillCreated>>;
+  newCode(id: string): Promise<ApiAnswer<PairingCodeResponse>>;
+  revoke(id: string): Promise<ApiAnswer<TillView>>;
+  allowUpload(id: string): Promise<ApiAnswer<TillRecoveryResponse>>;
+  retryParked(id: string): Promise<ApiAnswer<ParkedRetryResponse>>;
   /** Reloads the list. */
   refresh(): Promise<void>;
 }
@@ -78,7 +79,7 @@ export function TillsPage({
     return () => clearInterval(timer);
   }, [actions, refreshMs]);
 
-  async function run<T>(work: Promise<TillResult<T>>, done: (data: T) => Notice | null) {
+  async function run<T>(work: Promise<ApiAnswer<T>>, done: (data: T) => Notice | null) {
     setBusy(true);
     setNotice(null);
     const result = await work;

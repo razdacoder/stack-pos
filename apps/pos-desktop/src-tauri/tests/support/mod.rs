@@ -6,4 +6,4 @@ mod shop;
 
 pub use network::{Network, Trouble};
 pub use server::Server;
-pub use shop::Machine;
+pub use shop::{Machine, pin_of};

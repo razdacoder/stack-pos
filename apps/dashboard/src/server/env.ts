@@ -4,6 +4,8 @@ import { z } from 'zod';
 const envSchema = z.object({
   // How the SSR layer reaches Nest (spec 0001). The browser always uses relative /api.
   API_INTERNAL_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:3000'),
+  // On only when a proxy of ours stands in front and adds the caller's address (spec 0009).
+  TRUST_PROXY: z.stringbool({ truthy: ['true'], falsy: ['false'] }).default(false),
 });
 
 export type DashboardEnv = z.infer<typeof envSchema>;

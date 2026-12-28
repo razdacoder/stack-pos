@@ -188,12 +188,13 @@ impl Store {
         Ok(SellableItemsResult { items })
     }
 
-    /// Everyone who can work at this till. A PIN hash never leaves the store.
+    /// Everyone who can log in at this till: the branch's people and the owner, if they have a PIN. The hash itself
+    /// never leaves the store.
     pub fn list_staff(&self) -> Result<ListStaffResult, StoreError> {
         let till = self.paired()?;
         let mut statement = self.conn.prepare_cached(
             "SELECT u.id, u.name, r.key, r.permissions FROM users u JOIN roles r ON r.id = u.role_id
-             WHERE u.archived_at IS NULL AND r.archived_at IS NULL
+             WHERE u.archived_at IS NULL AND r.archived_at IS NULL AND u.pin_hash IS NOT NULL
                AND (r.key = 'owner' OR EXISTS (SELECT 1 FROM user_branches b
                     WHERE b.user_id = u.id AND b.branch_id = ?1 AND b.removed_at IS NULL))
              ORDER BY u.name, u.id",

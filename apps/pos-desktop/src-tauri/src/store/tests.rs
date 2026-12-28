@@ -436,6 +436,8 @@ fn pairing_again_keeps_the_old_tills_sales_apart() {
     let start = shop.store.pull_start().unwrap();
     assert_eq!((start.cursor, start.epoch.as_deref()), (None, Some(EPOCH)));
     let new = OrderId::new();
+    assert_eq!(code(shop.store.commit_order(&shop.sale(new))), "not_logged_in");
+    shop.store.act_as(shop.user);
     let saved = shop.store.commit_order(&shop.sale(new)).unwrap();
     assert_eq!((saved.till_code.as_str(), saved.order_seq.get()), ("T02", 1));
     let first = shop.store.next_batch(&BTreeSet::new()).unwrap().unwrap();
@@ -479,4 +481,171 @@ fn a_locked_till_keeps_only_what_it_still_has_to_send() {
     assert_eq!(code(shop.store.commit_order(&shop.sale(OrderId::new()))), "till_locked");
     let start = shop.store.pull_start().unwrap();
     assert_eq!(code(shop.store.apply_pull(&start, &full(vec![]))), "pull_outdated");
+}
+
+fn at(time: &str) -> pos_types::Timestamp {
+    pos_types::Timestamp::parse(&format!("2026-12-24T{time}.000Z")).unwrap()
+}
+
+/// The code and details a wrong PIN is answered with, whether it was checked or not.
+fn wrong_pin(shop: &mut Shop, time: &str) -> (&'static str, Value) {
+    let refusal = match shop.store.begin_pin_try(shop.user, at(time)) {
+        Ok(attempt) => attempt.refusal,
+        Err(error) => error,
+    };
+    match refusal {
+        StoreError::Rule { code, details, .. } => (code, details.unwrap()),
+        other => panic!("not a rule: {other}"),
+    }
+}
+
+/// Everything about Ada but the hash and what `change` sets.
+fn ada(shop: &Shop, change: &Value) -> (&'static str, JsonRow) {
+    let role: String = shop
+        .store
+        .conn
+        .query_row("SELECT id FROM roles", [], |row| row.get(0))
+        .unwrap();
+    let mut user = json!({ "id": shop.user, "roleId": role, "name": "Ada", "pinHash": "secret-hash" });
+    for (property, value) in change.as_object().unwrap() {
+        user[property] = value.clone();
+    }
+    row("users", user)
+}
+
+#[test]
+fn wrong_pins_cost_longer_and_longer_waits() {
+    let mut shop = Shop::new();
+    for left in [4, 3, 2, 1] {
+        assert_eq!(
+            wrong_pin(&mut shop, "10:00:00"),
+            ("pin_wrong", json!({ "triesLeft": left }))
+        );
+    }
+    let until = |time: &str| ("pin_locked", json!({ "until": at(time) }));
+    assert_eq!(wrong_pin(&mut shop, "10:00:00"), until("10:01:00"));
+    // Trying during the wait neither counts nor makes it longer.
+    assert_eq!(wrong_pin(&mut shop, "10:00:59"), until("10:01:00"));
+    assert_eq!(wrong_pin(&mut shop, "10:01:00"), until("10:06:00"));
+    assert_eq!(wrong_pin(&mut shop, "10:06:00"), until("10:21:00"));
+    assert_eq!(wrong_pin(&mut shop, "10:21:00"), until("10:36:00"));
+    // The clock was moved back two hours: the wait is cut to its own length, and stays there.
+    assert_eq!(wrong_pin(&mut shop, "08:00:00"), until("08:15:00"));
+    assert_eq!(wrong_pin(&mut shop, "08:10:00"), until("08:15:00"));
+}
+
+#[test]
+fn a_right_pin_or_a_new_one_clears_the_count() {
+    let mut shop = Shop::new();
+    wrong_pin(&mut shop, "10:00:00");
+    let person = shop.store.finish_pin_try(shop.user, "secret-hash").unwrap();
+    assert_eq!(person.name, "Ada");
+    assert_eq!(count(&shop.store, "SELECT count(*) FROM pin_attempts"), 0);
+    for _ in 0..5 {
+        wrong_pin(&mut shop, "10:00:00");
+    }
+    shop.pull(changes(vec![ada(&shop, &json!({ "pinHash": "new-hash" }))]));
+    assert_eq!(
+        wrong_pin(&mut shop, "10:00:01"),
+        ("pin_wrong", json!({ "triesLeft": 4 }))
+    );
+}
+
+#[test]
+fn someone_removed_during_the_check_is_not_let_in() {
+    for change in [json!({ "archivedAt": AT }), json!({ "pinHash": "new-hash" })] {
+        let mut shop = Shop::new();
+        shop.store.log_out();
+        let attempt = shop.store.begin_pin_try(shop.user, at("10:00:00")).unwrap();
+        shop.pull(changes(vec![ada(&shop, &change)]));
+        let finished = shop.store.finish_pin_try(shop.user, &attempt.pin_hash);
+        assert_eq!(code(finished), "staff_unavailable");
+        assert!(shop.store.current_staff().unwrap().is_none());
+    }
+    let mut shop = Shop::new();
+    assert!(matches!(
+        shop.store.begin_pin_try(UserId::new(), at("10:00:00")),
+        Err(StoreError::Rule {
+            code: "staff_unavailable",
+            ..
+        })
+    ));
+}
+
+#[test]
+fn a_pull_logs_out_whoever_it_changes() {
+    let mut shop = Shop::new();
+    let applied = shop.pull(changes(vec![ada(&shop, &json!({ "name": "Ada O." }))]));
+    assert!(applied.staff && !applied.catalog);
+    assert_eq!(shop.store.current_staff().unwrap().unwrap().name, "Ada O.");
+    let archived = |shop: &Shop| ada(shop, &json!({ "archivedAt": AT }));
+    let new_pin = |shop: &Shop| ada(shop, &json!({ "pinHash": "new-hash" }));
+    let moved = |shop: &Shop| {
+        let gone = json!({ "userId": shop.user, "branchId": shop.branch, "removedAt": AT });
+        row("user_branches", gone)
+    };
+    type Change<'a> = &'a dyn Fn(&Shop) -> (&'static str, JsonRow);
+    let every: [Change<'_>; 3] = [&archived, &new_pin, &moved];
+    for change in every {
+        let mut shop = Shop::new();
+        assert!(shop.pull(changes(vec![change(&shop)])).staff);
+        assert!(shop.store.current_staff().unwrap().is_none());
+        let sale = shop.sale(OrderId::new());
+        assert_eq!(code(shop.store.commit_order(&sale)), "not_logged_in");
+    }
+}
+
+#[test]
+fn someone_without_a_pin_is_not_listed() {
+    let mut shop = Shop::new();
+    let mut no_pin = ada(&shop, &json!({}));
+    no_pin.1.remove("pinHash");
+    let applied = shop.pull(changes(vec![no_pin]));
+    assert!(applied.staff);
+    assert!(shop.store.list_staff().unwrap().staff.is_empty());
+}
+
+#[test]
+fn only_the_person_logged_in_changes_an_order() {
+    let mut shop = Shop::new();
+    let order = OrderId::new();
+    let sale = shop.sale(order);
+    let other = json!(UserId::new());
+    for (step, pointer) in [
+        (0, "/transition/userId"),
+        (0, "/order/order/userId"),
+        (1, "/payment/userId"),
+        (2, "/transition/userId"),
+    ] {
+        let mut wrong = sale.clone();
+        *wrong.steps[step].payload.pointer_mut(pointer).unwrap() = other.clone();
+        assert_eq!(
+            code(shop.store.commit_order(&wrong)),
+            "seller_mismatch",
+            "{step} {pointer}"
+        );
+    }
+    let mut nobody = sale.clone();
+    nobody.steps[2].payload["transition"]
+        .as_object_mut()
+        .unwrap()
+        .remove("userId");
+    assert_eq!(code(shop.store.commit_order(&nobody)), "seller_mismatch");
+    assert_eq!(count(&shop.store, "SELECT count(*) FROM orders"), 0);
+
+    let open = shop.open_order(order);
+    shop.store.commit_order(&open).unwrap();
+    let rows = open.steps[0].payload["order"].clone();
+    let mut change = edit(&shop, order, 1, rows);
+    // Someone else goes on with an order Ada started: her name stays on it.
+    let next = UserId::new();
+    shop.store.act_as(next);
+    assert_eq!(code(shop.store.commit_order(&change)), "seller_mismatch");
+    change.steps[0].payload["userId"] = json!(next);
+    shop.store.commit_order(&change).unwrap();
+
+    assert_eq!(code(shop.store.check_seller(shop.user)), "seller_mismatch");
+    shop.store.log_out();
+    assert_eq!(code(shop.store.check_seller(next)), "not_logged_in");
+    assert_eq!(code(shop.store.commit_order(&sale)), "not_logged_in");
 }

@@ -291,6 +291,7 @@ export class BrandingService {
   ): Promise<void> {
     await tx.insert(schema.auditLog).values({
       action,
+      actorUserId: context.actorUserId,
       entity: 'business',
       entityId: row.id,
       changes,

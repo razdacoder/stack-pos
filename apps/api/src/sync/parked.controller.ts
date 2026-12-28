@@ -4,7 +4,7 @@ import { corePermissions, parkedRetryResponseSchema, type ParkedRetryResponse } 
 import type { FastifyRequest } from 'fastify';
 import { openApi } from '../http/openapi.js';
 import { changeContext } from '../module-system/modules.controller.js';
-import { RequirePermission } from '../module-system/require-permission.js';
+import { RequirePermission } from '../auth/access.js';
 import { TillsService } from '../tills/tills.service.js';
 import { ParkedEvents } from './parked.service.js';
 

@@ -3,6 +3,13 @@ import { appInfoArgsSchema, appInfoSchema } from './app-info.js';
 import { brandingStateArgsSchema, brandingStateSchema } from './branding-state.js';
 import { moduleStateArgsSchema, moduleStateSchema } from './module-state.js';
 import {
+  currentStaffArgsSchema,
+  currentStaffResultSchema,
+  logInArgsSchema,
+  logOutArgsSchema,
+  logOutResultSchema,
+} from './login.js';
+import {
   commitOrderArgsSchema,
   commitOrderResultSchema,
   getOrderArgsSchema,
@@ -15,6 +22,7 @@ import {
   takeOverOrderArgsSchema,
   tillOrderSchema,
   tillOrderSummarySchema,
+  tillStaffSchema,
 } from './orders.js';
 import {
   pairTillArgsSchema,
@@ -41,6 +49,9 @@ export const tauriCommands = {
   list_orders: { args: listOrdersArgsSchema, result: listOrdersResultSchema },
   sellable_items: { args: sellableItemsArgsSchema, result: sellableItemsResultSchema },
   list_staff: { args: listStaffArgsSchema, result: listStaffResultSchema },
+  log_in: { args: logInArgsSchema, result: tillStaffSchema },
+  log_out: { args: logOutArgsSchema, result: logOutResultSchema },
+  current_staff: { args: currentStaffArgsSchema, result: currentStaffResultSchema },
 } as const satisfies Record<string, { args: z.ZodObject; result: z.ZodType }>;
 
 export type TauriCommandName = keyof typeof tauriCommands;

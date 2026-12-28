@@ -12,6 +12,7 @@ import {
   type ModuleUpdate,
   type ModuleUpdateResponse,
   type ModuleView,
+  type UserId,
 } from '@stackpos/core';
 import { schema } from '@stackpos/db';
 import { and, count, eq, isNull, sql, TransactionRollbackError } from 'drizzle-orm';
@@ -23,8 +24,10 @@ import type { ModuleSnapshot } from './load-state.js';
 import { ModuleStateService } from './module-state.service.js';
 import { BOOT_MODULES } from './tokens.js';
 
-/** Who made a change, for the audit row. The user comes with features 10 and 14. */
+/** Who made a change, for the audit row. */
 export interface ChangeContext {
+  /** The person signed in, or null when a till or nobody did it. */
+  actorUserId: UserId | null;
   ip: string | null;
   requestId: string | null;
 }
@@ -191,6 +194,7 @@ export class ModuleSettingsService {
         await tx.update(t).set({ enabled, settings, updatedAt: new Date() }).where(eq(t.id, row.id));
         await tx.insert(schema.auditLog).values({
           action: enabled === row.enabled ? 'module.settings' : enabled ? 'module.enable' : 'module.disable',
+          actorUserId: context.actorUserId,
           entity: 'module_settings',
           entityId: row.id,
           changes: {

@@ -19,6 +19,17 @@ const MAX_REFRESH: i64 = 500;
 /// The most orders one pull prunes, so a till that was off for months never holds up a sale. The next one goes on.
 const MAX_PRUNED: i64 = 500;
 
+/// Who can log in depends on these.
+const STAFF_TABLES: [&str; 3] = ["users", "roles", "user_branches"];
+/// What is for sale, and at what price, depends on these.
+const CATALOG_TABLES: [&str; 5] = [
+    "products",
+    "variants",
+    "branch_variants",
+    "tax_rates",
+    "product_tax_rates",
+];
+
 /// Where a pull starts.
 #[derive(Debug, Clone, Default)]
 pub struct PullStart {
@@ -49,6 +60,10 @@ pub struct Applied {
     pub modules: bool,
     pub branding: bool,
     pub orders: bool,
+    /// Who can log in, or who is logged in.
+    pub staff: bool,
+    /// What is for sale, or its price.
+    pub catalog: bool,
     /// Confirmed events went back in the queue, because the server was restored.
     pub resend: bool,
 }
@@ -146,6 +161,8 @@ impl Store {
                 "SELECT entity_id FROM outbox UNION SELECT order_id FROM refresh_orders",
             )?;
             applied.orders = true;
+            applied.staff = true;
+            applied.catalog = true;
         }
 
         let sent: HashSet<String> = pulled
@@ -185,6 +202,8 @@ impl Store {
 
         let mut order_of_item: HashMap<&str, &str> = HashMap::new();
         for (table, row) in &pulled.rows {
+            applied.staff |= STAFF_TABLES.contains(table);
+            applied.catalog |= CATALOG_TABLES.contains(table);
             let order: Option<String> = match *table {
                 "orders" => text_of(row, "id").map(str::to_owned),
                 "order_items" => {
@@ -228,6 +247,7 @@ impl Store {
         super::catalog::create_module_tables(&tx)?;
         tx.commit()?;
 
+        applied.staff |= self.log_out_if_changed()?;
         applied.modules = before.0 != self.module_state()?;
         applied.branding = before.1 != self.branding_state()?;
         Ok(applied)

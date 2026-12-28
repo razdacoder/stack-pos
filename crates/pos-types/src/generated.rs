@@ -9,9 +9,12 @@ pub const TAURI_COMMANDS: &[&str] = &[
     "app_info",
     "branding_state",
     "commit_order",
+    "current_staff",
     "get_order",
     "list_orders",
     "list_staff",
+    "log_in",
+    "log_out",
     "module_state",
     "pair_till",
     "reset_store",
@@ -140,15 +143,22 @@ pub mod tauri {
     pub use crate::BrandingStateArgs;
     pub use crate::CommitOrderArgs;
     pub use crate::CommitOrderResult;
+    pub use crate::CurrentStaffArgs;
+    pub use crate::CurrentStaffResult;
     pub use crate::GetOrderArgs;
     pub use crate::ListOrdersArgs;
     pub use crate::ListOrdersResult;
     pub use crate::ListStaffArgs;
     pub use crate::ListStaffResult;
+    pub use crate::LogInArgs;
+    pub use crate::LogOutArgs;
+    pub use crate::LogOutResult;
     pub use crate::ModuleState;
     pub use crate::ModuleStateArgs;
     pub use crate::OrderStep;
     pub use crate::PairTillArgs;
+    pub use crate::PinLockedDetails;
+    pub use crate::PinWrongDetails;
     pub use crate::RemovedOrderRows;
     pub use crate::ResetStoreArgs;
     pub use crate::SellableItem;
@@ -245,6 +255,36 @@ pub struct CommitOrderResult {
     #[serde(rename = "tillCode")]
     pub till_code: ::std::string::String,
 }
+#[doc = "`CurrentStaffArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct CurrentStaffArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for CurrentStaffArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<CurrentStaffArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: CurrentStaffArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for CurrentStaffArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`CurrentStaffResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, PartialEq)]
+pub struct CurrentStaffResult {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub staff: ::std::option::Option<TillStaff>,
+}
 #[doc = "`ErrorBody`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct ErrorBody {
@@ -323,6 +363,53 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct ListStaffResult {
     pub staff: ::std::vec::Vec<TillStaff>,
+}
+#[doc = "`LogInArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct LogInArgs {
+    pub pin: ::std::string::String,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
+}
+#[doc = "`LogOutArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct LogOutArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for LogOutArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<LogOutArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: LogOutArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for LogOutArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`LogOutResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct LogOutResult(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for LogOutResult {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<LogOutResult> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: LogOutResult) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for LogOutResult {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
 }
 #[doc = "`ModuleState`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -960,6 +1047,17 @@ pub struct PaymentRecord {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct PaymentRecordedPayload {
     pub payment: PaymentRecord,
+}
+#[doc = "`PinLockedDetails`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PinLockedDetails {
+    pub until: crate::Timestamp,
+}
+#[doc = "`PinWrongDetails`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct PinWrongDetails {
+    #[serde(rename = "triesLeft")]
+    pub tries_left: ::std::num::NonZeroU64,
 }
 #[doc = "`PreviousTill`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]

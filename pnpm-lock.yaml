@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@astryxdesign/cli@0.7.32': 884eddbc54bc91cd9ac29d5e4f307bb7550446911818b256435ec13d45fe9ef9
+
 importers:
 
   .:
@@ -215,6 +218,9 @@ importers:
       '@fastify/static':
         specifier: 10.1.12
         version: 10.1.12
+      '@nestjs/authentication':
+        specifier: 1.0.0
+        version: 1.0.0(@nestjs/common@12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.4(@nestjs/common@12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/common':
         specifier: 12.7.4
         version: 12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -357,6 +363,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      srvx:
+        specifier: 1.0.11
+        version: 1.0.11
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -647,6 +656,12 @@ importers:
       '@stackpos/core':
         specifier: workspace:*
         version: link:../../core
+      '@stackpos/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      lucide-react:
+        specifier: 1.95.0
+        version: 1.95.0(@types/react@19.3.4)(react@19.3.1)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -696,7 +711,7 @@ importers:
     devDependencies:
       '@astryxdesign/cli':
         specifier: 0.7.32
-        version: 0.7.32(@astryxdesign/core@0.7.32(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 0.7.32(patch_hash=884eddbc54bc91cd9ac29d5e4f307bb7550446911818b256435ec13d45fe9ef9)(@astryxdesign/core@0.7.32(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@stackpos/config':
         specifier: workspace:*
         version: link:../config
@@ -1559,6 +1574,22 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
+
+  '@nestjs/authentication@1.0.0':
+    resolution: {integrity: sha512-OeS8h+3elBMsLpAZ/io/J4cN7bkgAvjbkIQ+nuaLcx03ahzlSnT1Y8M3fMhqOUsGuXe8HoLEcrDd0JzhCKzrkA==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      '@nestjs/common': ^12.0.0
+      '@nestjs/core': ^12.0.0
+      '@nestjs/microservices': ^12.0.0
+      '@nestjs/websockets': ^12.0.0
+      reflect-metadata: ^0.1.13 || ^0.2.0
+      rxjs: ^7.1.0
+    peerDependenciesMeta:
+      '@nestjs/microservices':
+        optional: true
+      '@nestjs/websockets':
+        optional: true
 
   '@nestjs/cli@12.0.15':
     resolution: {integrity: sha512-oNZ70g6wtE8X82PflsW2xfW50u4XiJQwq6u4HafrgP9eVnSw6m+WqnX4/7K6ehaod5E0+WFrczjT19rx5SHlhA==}
@@ -4881,7 +4912,7 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@astryxdesign/cli@0.7.32(@astryxdesign/core@0.7.32(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@astryxdesign/cli@0.7.32(patch_hash=884eddbc54bc91cd9ac29d5e4f307bb7550446911818b256435ec13d45fe9ef9)(@astryxdesign/core@0.7.32(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/parser': 7.29.17
@@ -5831,6 +5862,13 @@ snapshots:
       '@emnapi/runtime': 1.11.0
       '@tybys/wasm-util': 0.10.5
     optional: true
+
+  '@nestjs/authentication@1.0.0(@nestjs/common@12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.4(@nestjs/common@12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.4(@nestjs/common@12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+      rxjs: 7.8.2
 
   '@nestjs/cli@12.0.15(@types/node@26.6.12)(prettier@3.10.3)':
     dependencies:

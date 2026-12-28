@@ -23,8 +23,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 6 | Design system & UI foundation | Foundation | done |
 | 7 | Pricing & totals engine | Slice 1 | done |
 | 8 | Order workflow engine | Slice 1 | done |
-| 9 | Device pairing & offline sync | Slice 1 | in-progress |
-| 10 | First sale thread | Slice 1 | planned |
+| 9 | Device pairing & offline sync | Slice 1 | done |
+| 10 | First sale thread | Slice 1 | done |
 | 11 | Receipt printing & cash drawer | Slice 1 | planned |
 | 12 | Deployment bundle & installer | Slice 2 | planned |
 | 13 | Error reporting & health | Slice 2 | planned |

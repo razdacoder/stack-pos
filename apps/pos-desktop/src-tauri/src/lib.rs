@@ -7,6 +7,7 @@ use std::sync::Arc;
 use tauri::{Emitter, Manager};
 
 mod commands;
+mod login;
 mod logs;
 mod modules;
 pub mod store;
@@ -47,6 +48,9 @@ commands!(
     list_orders,
     sellable_items,
     list_staff,
+    log_in,
+    log_out,
+    current_staff,
 );
 
 /// Opens the till's data, then starts syncing. A second copy of the app stops here.

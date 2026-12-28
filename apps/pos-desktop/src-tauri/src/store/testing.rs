@@ -94,6 +94,7 @@ impl Shop {
             .unwrap();
         let mut shop = Shop { store, branch, user };
         shop.pull(full(catalog(branch, user)));
+        shop.store.act_as(user);
         shop
     }
 

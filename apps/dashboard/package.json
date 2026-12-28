@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "start": "srvx serve --prod --dir dist --entry server/server.js --static client",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test"
@@ -22,6 +23,7 @@
     "@tanstack/react-start": "1.170.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "srvx": "1.0.11",
     "zod": "4.6.7"
   },
   "devDependencies": {

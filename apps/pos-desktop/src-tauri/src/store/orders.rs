@@ -3,7 +3,7 @@
 //! Rust checks shapes, numbers and who holds the order. Prices, totals and which moves are allowed come worked out
 //! from packages/core in the webview.
 
-use pos_types::ids::{OrderId, TillId};
+use pos_types::ids::{OrderId, TillId, UserId};
 use pos_types::sync::{OrderEditedPayload, OrderMovedPayload, OrderRows, OrderSavedPayload, PaymentRecordedPayload};
 use pos_types::tauri::{
     CommitOrderArgs, CommitOrderResult, ListOrdersArgs, ListOrdersResult, OrderStep, RemovedOrderRows, TillOrder,
@@ -17,6 +17,7 @@ use serde_json::Value;
 
 use super::identity::Identity;
 use super::outbox;
+use super::pin_attempts::seller_mismatch;
 use super::tables::{JsonRow, json_row, read_rows, typed, write_row};
 use super::{Store, StoreError, error_body};
 
@@ -55,10 +56,11 @@ impl Store {
         if till.revoked {
             return Err(StoreError::rule("till_locked", "This till was switched off"));
         }
+        let seller = self.seller()?;
         let order_id = args.order_id.to_string();
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         for step in &args.steps {
-            let payload = apply_step(&tx, &till, args.order_id, step)?;
+            let payload = apply_step(&tx, &till, seller, args.order_id, step)?;
             if payload.len() > MAX_EVENT_BYTES {
                 return Err(StoreError::rule("order_too_large", "This order is too big to save"));
             }
@@ -193,12 +195,18 @@ fn existing(conn: &Connection, till: &Identity, order_id: &str) -> Result<Head, 
 }
 
 /// Checks one step, writes its rows, and returns the event payload to send.
-fn apply_step(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) -> Result<String, StoreError> {
+fn apply_step(
+    conn: &Connection,
+    till: &Identity,
+    seller: UserId,
+    order: OrderId,
+    step: &OrderStep,
+) -> Result<String, StoreError> {
     match step.type_ {
-        TillEventType::OrderSaved => save(conn, till, order, step),
-        TillEventType::OrderEdited => edit(conn, till, order, step),
-        TillEventType::OrderMoved => move_order(conn, till, order, step),
-        TillEventType::PaymentRecorded => pay(conn, till, order, step),
+        TillEventType::OrderSaved => save(conn, till, seller, order, step),
+        TillEventType::OrderEdited => edit(conn, till, seller, order, step),
+        TillEventType::OrderMoved => move_order(conn, till, seller, order, step),
+        TillEventType::PaymentRecorded => pay(conn, till, seller, order, step),
         TillEventType::Other(_) => Err(invalid("The till does not know this kind of change")),
     }
 }
@@ -217,7 +225,13 @@ fn text(payload: &impl Serialize) -> Result<String, StoreError> {
     Ok(serde_json::to_string(payload)?)
 }
 
-fn save(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) -> Result<String, StoreError> {
+fn save(
+    conn: &Connection,
+    till: &Identity,
+    seller: UserId,
+    order: OrderId,
+    step: &OrderStep,
+) -> Result<String, StoreError> {
     let phase = phase_of(step)?;
     let mut payload = step.payload.clone();
     let id = order.to_string();
@@ -233,6 +247,8 @@ fn save(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) ->
     let payload: OrderSavedPayload = parse(payload)?;
     let rows = &payload.order;
     check_transition(&payload.transition, order)?;
+    acts(seller, payload.transition.user_id)?;
+    acts(seller, Some(rows.order.user_id))?;
     if rows.order.id != order || rows.order.branch_id != till.branch_id || payload.transition.from.is_some() {
         return Err(invalid("The order is not a new one of this till's branch"));
     }
@@ -251,8 +267,16 @@ fn save(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) ->
     text(&payload)
 }
 
-fn edit(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) -> Result<String, StoreError> {
+fn edit(
+    conn: &Connection,
+    till: &Identity,
+    seller: UserId,
+    order: OrderId,
+    step: &OrderStep,
+) -> Result<String, StoreError> {
     let payload: OrderEditedPayload = parse(step.payload.clone())?;
+    // The order's own `userId` is whoever sold it first, so only the editor is checked.
+    acts(seller, Some(payload.user_id))?;
     let id = order.to_string();
     let rows = &payload.order;
     let stored = existing(conn, till, &id)?;
@@ -301,10 +325,17 @@ fn edit(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) ->
     text(&payload)
 }
 
-fn move_order(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) -> Result<String, StoreError> {
+fn move_order(
+    conn: &Connection,
+    till: &Identity,
+    seller: UserId,
+    order: OrderId,
+    step: &OrderStep,
+) -> Result<String, StoreError> {
     let phase = phase_of(step)?;
     let payload: OrderMovedPayload = parse(step.payload.clone())?;
     check_transition(&payload.transition, order)?;
+    acts(seller, payload.transition.user_id)?;
     let stored = existing(conn, till, &order.to_string())?;
     let from = payload.transition.from.as_ref().map(ToString::to_string);
     if from != Some(stored.status) {
@@ -320,12 +351,19 @@ fn move_order(conn: &Connection, till: &Identity, order: OrderId, step: &OrderSt
     text(&payload)
 }
 
-fn pay(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) -> Result<String, StoreError> {
+fn pay(
+    conn: &Connection,
+    till: &Identity,
+    seller: UserId,
+    order: OrderId,
+    step: &OrderStep,
+) -> Result<String, StoreError> {
     let payload: PaymentRecordedPayload = parse(step.payload.clone())?;
     let id = order.to_string();
     if payload.payment.order_id != order {
         return Err(invalid("The payment is for another order"));
     }
+    acts(seller, payload.payment.user_id)?;
     existing(conn, till, &id)?;
     let payment_id = payload.payment.id.to_string();
     if super::exists(conn, "SELECT 1 FROM payments WHERE id = ?1", [&payment_id])? {
@@ -340,6 +378,15 @@ fn pay(conn: &Connection, till: &Identity, order: OrderId, step: &OrderStep) -> 
     )?
     .execute([&id])?;
     text(&payload)
+}
+
+/// Whoever a step names must be the person logged in (spec 0009, AC-17). Naming nobody is refused too.
+fn acts(seller: UserId, named: Option<UserId>) -> Result<(), StoreError> {
+    if named == Some(seller) {
+        Ok(())
+    } else {
+        Err(seller_mismatch())
+    }
 }
 
 fn phase_of(step: &OrderStep) -> Result<OrderStepPhase, StoreError> {

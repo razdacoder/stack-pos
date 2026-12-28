@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use pos_types::ErrorBody;
 use pos_types::tauri::{
-    AppInfo, BrandingState, CommitOrderArgs, CommitOrderResult, GetOrderArgs, ListOrdersArgs, ListOrdersResult,
-    ListStaffResult, ModuleState, PairTillArgs, SellableItemsResult, SetServerAddressArgs, SyncStatus,
-    TakeOverOrderArgs, TillOrder, TillOrderSummary,
+    AppInfo, BrandingState, CommitOrderArgs, CommitOrderResult, CurrentStaffResult, GetOrderArgs, ListOrdersArgs,
+    ListOrdersResult, ListStaffResult, LogInArgs, LogOutResult, ModuleState, PairTillArgs, SellableItemsResult,
+    SetServerAddressArgs, SyncStatus, TakeOverOrderArgs, TillOrder, TillOrderSummary, TillStaff,
 };
 use tauri::State;
 
@@ -127,6 +127,31 @@ pub async fn sellable_items(till: Shared<'_>) -> Result<SellableItemsResult, Err
 #[tauri::command]
 pub async fn list_staff(till: Shared<'_>) -> Result<ListStaffResult, ErrorBody> {
     read(&till, |store| store.list_staff()).await
+}
+
+/// Checks a PIN and remembers whose it was. Until it is right, nothing can be sold (spec 0009, AC-17).
+#[tauri::command]
+pub async fn log_in(till: Shared<'_>, args: LogInArgs) -> Result<TillStaff, ErrorBody> {
+    till.log_in(args.user_id, args.pin)
+        .await
+        .map_err(|error| failed(&error))
+}
+
+#[tauri::command]
+pub async fn log_out(till: Shared<'_>) -> Result<LogOutResult, ErrorBody> {
+    till.log_out().await.map_err(|error| failed(&error))?;
+    Ok(LogOutResult::default())
+}
+
+#[tauri::command]
+pub async fn current_staff(till: Shared<'_>) -> Result<CurrentStaffResult, ErrorBody> {
+    till.with_slot(|slot| match slot {
+        Slot::Open(store) => store.current_staff(),
+        _ => Ok(None),
+    })
+    .await
+    .map(|staff| CurrentStaffResult { staff })
+    .map_err(|error| failed(&error))
 }
 
 impl Till {

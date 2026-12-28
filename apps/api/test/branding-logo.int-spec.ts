@@ -12,6 +12,7 @@ import { LOGO_STORE, S3LogoStore, StorageUnavailableError, type LogoStore } from
 import { bootApp, testEnv } from './support/app.js';
 import { openTestDb, seedBusiness, type TestDb } from './support/seed.js';
 import { freshMigratedDatabase } from './support/test-database.js';
+import { asOwner } from './support/sign-in.js';
 
 const PUBLIC_BASE = 'https://logos.example.com/';
 const storageEnv = {
@@ -105,8 +106,8 @@ const logoFile = (bytes: Uint8Array, filename = 'logo.png', contentType = 'image
 });
 
 const upload = (app: NestFastifyApplication, parts: readonly Part[]) =>
-  app.inject({ method: 'POST', url: '/api/v1/branding/logo', ...multipart(parts) });
-const remove = (app: NestFastifyApplication) => app.inject({ method: 'DELETE', url: '/api/v1/branding/logo' });
+  asOwner(app, { method: 'POST', url: '/api/v1/branding/logo', ...multipart(parts) });
+const remove = (app: NestFastifyApplication) => asOwner(app, { method: 'DELETE', url: '/api/v1/branding/logo' });
 const get = (app: NestFastifyApplication) => app.inject({ method: 'GET', url: '/api/v1/branding' });
 const errorOf = (res: { json(): unknown }) => errorResponseSchema.parse(res.json()).error;
 
@@ -228,7 +229,7 @@ describe('logo upload with storage', () => {
   });
 
   it('answers 422 for a body that is not multipart (AC-17)', async () => {
-    const res = await app.inject({ method: 'POST', url: '/api/v1/branding/logo', payload: { file: 'x' } });
+    const res = await asOwner(app, { method: 'POST', url: '/api/v1/branding/logo', payload: { file: 'x' } });
     expect(res.statusCode).toBe(422);
     expect(errorOf(res).code).toBe('validation_failed');
   });
@@ -321,7 +322,7 @@ describe('logo with no storage configured', () => {
 
   it('boots, reports uploads unavailable, and keeps the accent working (AC-18)', async () => {
     expect(brandingSchema.parse((await get(app)).json())).toMatchObject({ logo: null, logoUploads: false });
-    const res = await app.inject({ method: 'PUT', url: '/api/v1/branding', payload: { accent: '#e11d48' } });
+    const res = await asOwner(app, { method: 'PUT', url: '/api/v1/branding', payload: { accent: '#e11d48' } });
     expect(res.statusCode).toBe(200);
   });
 

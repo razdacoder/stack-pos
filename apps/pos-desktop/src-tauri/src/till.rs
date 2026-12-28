@@ -24,6 +24,9 @@ pub enum Signal {
     Orders,
     Modules,
     Branding,
+    /// Who can log in, or who is.
+    Staff,
+    Catalog,
 }
 
 impl Signal {
@@ -34,6 +37,8 @@ impl Signal {
             Signal::Orders => "orders_changed",
             Signal::Modules => "module_state_changed",
             Signal::Branding => "branding_changed",
+            Signal::Staff => "staff_changed",
+            Signal::Catalog => "catalog_changed",
         }
     }
 }
@@ -83,6 +88,8 @@ pub struct Till {
     /// Held while a pull runs, so two never overlap.
     pub(crate) pulling: Mutex<()>,
     pub(crate) pairing: Mutex<()>,
+    /// Held while a PIN is checked, so tries are counted one by one.
+    pub(crate) logging_in: Mutex<()>,
     /// Held for as long as the app runs.
     _lock: File,
 }
@@ -151,6 +158,7 @@ impl Till {
             pull_now: Notify::new(),
             pulling: Mutex::new(()),
             pairing: Mutex::new(()),
+            logging_in: Mutex::new(()),
             _lock: lock,
         })
     }
@@ -245,7 +253,14 @@ impl Till {
         let (folder, secrets) = (self.folder.clone(), Arc::clone(&self.secrets));
         self.with_slot(move |slot| wipe_slot(slot, &folder, secrets.as_ref()))
             .await?;
-        for signal in [Signal::SyncStatus, Signal::Orders, Signal::Modules, Signal::Branding] {
+        for signal in [
+            Signal::SyncStatus,
+            Signal::Orders,
+            Signal::Modules,
+            Signal::Branding,
+            Signal::Staff,
+            Signal::Catalog,
+        ] {
             self.signal(signal);
         }
         Ok(())

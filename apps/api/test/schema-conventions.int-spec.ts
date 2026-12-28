@@ -124,6 +124,8 @@ describe('schema conventions (sweep)', () => {
     expect(rows.length).toBeGreaterThan(0);
     const problems: string[] = [];
     for (const row of rows) {
+      // A session's id is the hash of its cookie (spec 0009).
+      if (row.table_name === 'user_sessions') continue;
       const id = columnsOf(row.table_name).find((c) => c.column_name === 'id');
       if (id?.data_type !== 'uuid') problems.push(`${row.table_name}: id is not uuid`);
       if (id?.column_default !== 'uuidv7()') problems.push(`${row.table_name}: id default is not uuidv7()`);

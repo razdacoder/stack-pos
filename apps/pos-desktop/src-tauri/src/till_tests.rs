@@ -40,6 +40,7 @@ async fn selling(folder: &Folder, secrets: &Arc<MemorySecrets>) -> Till {
         let branch = BranchId::new();
         store.become_till(&paired_as("T07", branch), "http://localhost:1/")?;
         let shop = Shop { branch, ..Shop::new() };
+        store.act_as(shop.user);
         store.commit_order(&shop.sale(OrderId::new())).map(drop)
     })
     .await

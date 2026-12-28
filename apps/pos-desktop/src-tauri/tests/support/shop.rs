@@ -142,19 +142,28 @@ impl Machine {
         panic!("never saw {what}");
     }
 
-    /// The first item for sale and someone to sell it.
+    /// The person logged in. Logs in the first cashier or manager when nobody is.
+    pub async fn seller(&self) -> TillStaff {
+        let till = self.till();
+        if let Some(person) = till.with_store(|store| store.current_staff()).await.unwrap() {
+            return person;
+        }
+        let staff = till.with_store(|store| store.list_staff()).await.unwrap().staff;
+        let person = staff.into_iter().find(|person| person.role_key != "owner").unwrap();
+        till.log_in(person.user_id, pin_of(&person.name).to_owned())
+            .await
+            .unwrap()
+    }
+
+    /// The first item for sale and whoever sells it.
     pub async fn counter(&self) -> (SellableItem, TillStaff) {
         let till = self.till();
         let items = till.with_store(|store| store.sellable_items()).await.unwrap().items;
-        let staff = till.with_store(|store| store.list_staff()).await.unwrap().staff;
         let water = items
             .into_iter()
             .find(|item| item.sku.as_deref() == Some("WATER-75"))
             .unwrap();
-        (
-            water,
-            staff.into_iter().find(|person| person.role_key != "owner").unwrap(),
-        )
+        (water, self.seller().await)
     }
 
     /// Sells one item for cash.
@@ -183,6 +192,17 @@ impl Machine {
         let order = make(&branch, &item, &staff);
         let id = order.order_id;
         self.till().commit(order).await.map(|_| id)
+    }
+}
+
+/// The PIN of someone in the dev shop (`apps/api/scripts/dev-shop.mjs`).
+pub fn pin_of(name: &str) -> &'static str {
+    match name.split(' ').next() {
+        Some("Ada") => "482915",
+        Some("Musa") => "573820",
+        Some("Bola") => "260713",
+        Some("Chidi") => "915306",
+        _ => panic!("{name} is not in the dev shop"),
     }
 }
 

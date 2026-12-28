@@ -16,7 +16,8 @@ Tauri 2.13, React 19, Vite 8, Tailwind CSS v4 (UI in `src/`); Rust in `src-tauri
 | `src-tauri/src/lib.rs` | Tauri builder and the typed commands the UI may call (`commands!` list) |
 | `src/lib/commands.ts` | `callCommand`, the only place the webview calls `invoke()`; parses every result with its Zod contract |
 | `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | App config and permissions |
-| `src/module-host/` | `ModuleHost` and `ModuleScreens`: mounts the modules on for this branch, applies a change only at a safe point (spec 0004) |
+| `src/login/`, `src/selling/` | PIN login and idle lock; the cart, and saving a sale (spec 0009) |
+| `src/module-host/` | `ModuleHost` and `PrimaryModuleScreen`: mounts the main module's selling screen, applies a change only at a safe point (spec 0004) |
 | `src/modules/registry.ts`, `src-tauri/src/modules/` | The only lists of the till's modules (UI and Rust) |
 
 ## Commands

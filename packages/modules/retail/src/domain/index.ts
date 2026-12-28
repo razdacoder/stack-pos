@@ -10,6 +10,7 @@ export { retailOrderFlow } from './order-flow.js';
 export const retailModule = defineModule({
   key: 'retail',
   name: 'Retail',
+  availableForSetup: true,
   vocabulary: [],
   settings: z.object({}),
   permissions: [],

@@ -1,4 +1,5 @@
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
+import { PasswordHasher } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/bootstrap.js';
@@ -52,6 +53,9 @@ export async function bootApp(env: Env, options: BootOptions = {}): Promise<Nest
     logger: silentLogger,
   });
   let builder = Test.createTestingModule({ imports: [AppModule.forRole(env, boot)] });
+  // The real cost would add half a second to every PIN and password.
+  if (env.APP_ROLE === 'api')
+    builder = builder.overrideProvider(PasswordHasher).useValue(new PasswordHasher({ logN: 10 }));
   for (const override of options.overrides ?? []) {
     builder = builder.overrideProvider(override.provide).useValue(override.useValue);
   }

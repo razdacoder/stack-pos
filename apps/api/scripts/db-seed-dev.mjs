@@ -1,37 +1,28 @@
-// `pnpm db:seed:dev`: a small shop to develop against, until the setup wizard exists (spec 0008; feature 10).
-// Refuses to run outside development, or once the database has a business. Run `pnpm build` first.
-import { corePermissionDefs, money, newId, nonNegativeMoney } from '@stackpos/core';
-import * as core from '@stackpos/core';
-import { migrationsFolder, schema } from '@stackpos/db';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import pg from 'pg';
+// `pnpm db:seed:dev`: a small shop to develop against, made by the real setup service plus sample products and staff
+// (specs 0008 and 0009). Refuses to run outside development and test, or once the database has a business.
+// Run `pnpm build` first.
+import 'reflect-metadata';
+import { PasswordHasher } from '@nestjs/authentication';
+import { getDrizzleToken } from '@nestjs/drizzle';
+import { NestFactory } from '@nestjs/core';
+import {
+  branchIdSchema,
+  categoryIdSchema,
+  money,
+  newId,
+  nonNegativeMoney,
+  productIdSchema,
+  userIdSchema,
+  variantIdSchema,
+} from '@stackpos/core';
+import { schema } from '@stackpos/db';
+import { AppModule } from '../dist/app.module.js';
+import { loadEnv } from '../dist/config/env.js';
+import { bootSourceFor, prepareModules } from '../dist/module-system/boot.js';
+import { serverModules } from '../dist/modules/registry.js';
+import { SetupService } from '../dist/setup/setup.service.js';
+import { devBranches, devOwner, devStaff } from './dev-shop.mjs';
 
-function stop(message) {
-  console.error(message);
-  process.exit(1);
-}
-
-const { DATABASE_URL: url, NODE_ENV } = process.env;
-if (!url) stop('DATABASE_URL is not set. Copy apps/api/.env.example to apps/api/.env first.');
-if (NODE_ENV !== 'development') stop('The dev seed runs only with NODE_ENV=development.');
-
-const ROLES = [
-  { key: 'owner', name: 'Owner' },
-  { key: 'manager', name: 'Manager' },
-  { key: 'cashier', name: 'Cashier' },
-];
-const BRANCHES = [
-  { name: 'Main Street', code: 'MAIN' },
-  { name: 'Market Square', code: 'MKT' },
-];
-/** `branch` is an index into BRANCHES; the owner works everywhere without one. */
-const STAFF = [
-  { name: 'Ada (owner)', role: 'owner' },
-  { name: 'Musa (manager)', role: 'manager', branch: 0 },
-  { name: 'Bola (cashier)', role: 'cashier', branch: 0 },
-  { name: 'Chidi (cashier)', role: 'cashier', branch: 1 },
-];
 const CATALOG = {
   Drinks: [
     { name: 'Bottled water 75cl', price: 30_000, sku: 'WATER-75' },
@@ -44,44 +35,59 @@ const CATALOG = {
   Household: [{ name: 'Detergent 1kg', price: 250_000, sku: 'SOAP-1K' }],
 };
 
-const pool = new pg.Pool({ connectionString: url, max: 1 });
+if (process.env.NODE_ENV !== 'development' && process.env.NODE_ENV !== 'test') {
+  console.error('The dev seed runs only with NODE_ENV=development or test.');
+  process.exit(1);
+}
+
+const env = loadEnv({ ...process.env, APP_ROLE: 'api', LOG_LEVEL: 'error' });
+let app;
 try {
-  const db = drizzle({ client: pool });
-  await migrate(db, { migrationsFolder });
+  const boot = await prepareModules(env, { registry: serverModules, source: bootSourceFor(env) });
+  app = await NestFactory.createApplicationContext(AppModule.forRole(env, boot), { logger: ['error'] });
+  const db = app.get(getDrizzleToken(), { strict: false });
+  const hasher = app.get(PasswordHasher, { strict: false });
+  if ((await db.select({ id: schema.business.id }).from(schema.business)).length > 0) {
+    throw new Error('This database already has a business. Nothing was changed.');
+  }
+
+  const { branchId, taxRateId } = await app.get(SetupService, { strict: false }).create(
+    {
+      business: {
+        name: 'Dev Shop',
+        type: 'retail',
+        currencyCode: 'NGN',
+        timezone: 'Africa/Lagos',
+        locale: 'en-NG',
+      },
+      branch: devBranches[0],
+      tax: { name: 'VAT', rateBp: 750, inclusive: false },
+      owner: devOwner,
+    },
+    { actorUserId: null, ip: null, requestId: null },
+  );
+
+  const staff = await Promise.all(
+    devStaff.map(async ({ pin, ...person }) => ({ ...person, pinHash: await hasher.hash(pin) })),
+  );
   await db.transaction(async (tx) => {
-    const existing = await tx.select({ id: schema.business.id }).from(schema.business);
-    if (existing.length > 0) throw new Error('This database already has a business. Nothing was changed.');
-    await tx.insert(schema.business).values({
-      name: 'Dev Shop',
-      primaryModule: 'retail',
-      currencyCode: 'NGN',
-      currencyMinorUnitDigits: 2,
-      timezone: 'Africa/Lagos',
-    });
-    const branches = BRANCHES.map((branch) => ({ id: newId(core.branchIdSchema), ...branch }));
-    await tx.insert(schema.branches).values(branches);
-    const roles = ROLES.map((role) => ({
-      id: newId(core.roleIdSchema),
-      ...role,
-      isSystem: true,
-      permissions: corePermissionDefs.filter((p) => p.defaultRoles.includes(role.key)).map((p) => p.key),
-    }));
-    await tx.insert(schema.roles).values(roles);
-    for (const { name, role, branch } of STAFF) {
-      const id = newId(core.userIdSchema);
-      await tx.insert(schema.users).values({ id, name, roleId: roles.find((r) => r.key === role).id });
-      if (branch !== undefined) {
-        await tx.insert(schema.userBranches).values({ userId: id, branchId: branches[branch].id });
-      }
+    const branches = [branchId, newId(branchIdSchema)];
+    await tx.insert(schema.branches).values({ id: branches[1], ...devBranches[1] });
+
+    const roles = await tx.select({ id: schema.roles.id, key: schema.roles.key }).from(schema.roles);
+    for (const { name, role, branch, pinHash } of staff) {
+      const id = newId(userIdSchema);
+      const roleId = roles.find((r) => r.key === role).id;
+      await tx.insert(schema.users).values({ id, name, roleId, pinHash });
+      await tx.insert(schema.userBranches).values({ userId: id, branchId: branches[branch] });
     }
-    const taxRateId = newId(core.taxRateIdSchema);
-    await tx.insert(schema.taxRates).values({ id: taxRateId, name: 'VAT', rateBp: 750, inclusive: false });
+
     for (const [name, products] of Object.entries(CATALOG)) {
-      const categoryId = newId(core.categoryIdSchema);
+      const categoryId = newId(categoryIdSchema);
       await tx.insert(schema.categories).values({ id: categoryId, name });
       for (const product of products) {
-        const productId = newId(core.productIdSchema);
-        const variantId = newId(core.variantIdSchema);
+        const productId = newId(productIdSchema);
+        const variantId = newId(variantIdSchema);
         await tx.insert(schema.products).values({ id: productId, categoryId, name: product.name });
         await tx.insert(schema.variants).values({
           id: variantId,
@@ -95,15 +101,22 @@ try {
         if (product.sku === 'WATER-75') {
           await tx
             .insert(schema.branchVariants)
-            .values({ branchId: branches[1].id, variantId, priceOverride: money(35_000), available: true });
+            .values({ branchId: branches[1], variantId, priceOverride: money(35_000), available: true });
         }
       }
     }
   });
-  console.log('Seeded "Dev Shop": 2 branches, 4 staff, 5 products. Add a till at /settings/tills next.');
+  const pins = [devOwner, ...devStaff].map((person) => `  ${person.name}: PIN ${person.pin}`);
+  console.log(
+    [
+      'Seeded "Dev Shop": 2 branches, 4 staff, 5 products. Restart the API if it is running.',
+      `Sign in with ${devOwner.email} and "${devOwner.password}", then add a till at /settings/tills.`,
+      ...pins,
+    ].join('\n'),
+  );
 } catch (error) {
   console.error(`Could not seed: ${error?.cause?.message ?? error?.message ?? error}`);
   process.exitCode = 1;
 } finally {
-  await pool.end();
+  await app?.close();
 }

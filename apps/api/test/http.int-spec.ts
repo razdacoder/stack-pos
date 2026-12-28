@@ -5,6 +5,7 @@ import { systemStatusSchema } from '@stackpos/core';
 import { bootApp, testEnv } from './support/app.js';
 import { json, startFakeWorker, type FakeWorker } from './support/fake-worker.js';
 import { cloneForWorker, freshEmptyDatabase } from './support/test-database.js';
+import { asOwner } from './support/sign-in.js';
 
 const TOKEN = 't'.repeat(32);
 
@@ -42,7 +43,7 @@ describe('api role', () => {
   });
 
   it('GET /api/v1/status reports api, database and worker up, in the shared schema', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/v1/status' });
+    const res = await asOwner(app, { method: 'GET', url: '/api/v1/status' });
     expect(res.statusCode).toBe(200);
     const body = systemStatusSchema.parse(res.json());
     expect(body.api).toEqual({ status: 'up', version: '9.9.9-test' });
@@ -77,7 +78,7 @@ describe('api role with the worker down', () => {
   afterAll(async () => app?.close());
 
   it('still answers /api/v1/status with 200 and marks only the worker down', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/v1/status' });
+    const res = await asOwner(app, { method: 'GET', url: '/api/v1/status' });
     expect(res.statusCode).toBe(200);
     const body = systemStatusSchema.parse(res.json());
     expect(body.worker.status).toBe('down');

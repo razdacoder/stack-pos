@@ -29,4 +29,14 @@ describe('serverEnv', () => {
       expect(() => serverEnv()).toThrow(/Invalid dashboard environment/);
     },
   );
+
+  it('trusts a proxy only when told to', async () => {
+    vi.stubEnv('TRUST_PROXY', undefined);
+    expect((await loadServerEnv())().TRUST_PROXY).toBe(false);
+    vi.stubEnv('TRUST_PROXY', 'true');
+    expect((await loadServerEnv())().TRUST_PROXY).toBe(true);
+    vi.stubEnv('TRUST_PROXY', 'yes');
+    const serverEnv = await loadServerEnv();
+    expect(() => serverEnv()).toThrow(/TRUST_PROXY/);
+  });
 });

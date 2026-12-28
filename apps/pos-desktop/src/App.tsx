@@ -1,11 +1,13 @@
 import { Banner, BrandMark, Heading, Spinner, VStack } from '@stackpos/ui';
 import { useState } from 'react';
+import { TillStaffProvider } from './login/TillStaffProvider.js';
 import { ModuleHostProvider } from './module-host/ModuleHostProvider.js';
 import { KeychainScreen } from './pairing/KeychainScreen.js';
 import { LockedScreen } from './pairing/LockedScreen.js';
 import { LostDataScreen } from './pairing/LostDataScreen.js';
 import { PairingScreen } from './pairing/PairingScreen.js';
-import { SellingScreen } from './SellingScreen.js';
+import { SaleProvider } from './selling/SaleProvider.js';
+import { SellingScreen } from './selling/SellingScreen.js';
 import { SyncStatusProvider, useSyncStatus, type SyncSource } from './sync-status/SyncStatusProvider.js';
 
 /** Before the till core has answered, or when it can't. */
@@ -54,7 +56,11 @@ export function App({ source }: { source?: SyncSource }) {
   return (
     <SyncStatusProvider {...(source ? { source } : {})}>
       <ModuleHostProvider>
-        <TillScreens />
+        <TillStaffProvider>
+          <SaleProvider>
+            <TillScreens />
+          </SaleProvider>
+        </TillStaffProvider>
       </ModuleHostProvider>
     </SyncStatusProvider>
   );

@@ -12,13 +12,13 @@ import {
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { ModuleSettingsService, type ChangeContext } from './module-settings.service.js';
-import { RequirePermission } from './require-permission.js';
+import { RequirePermission, SignedIn } from '../auth/access.js';
 
 const openApi = (s: z.ZodType) => z.toJSONSchema(s, { target: 'openapi-3.0' }) as object;
 
 /** The request facts the audit row records. */
 export function changeContext(request: FastifyRequest): ChangeContext {
-  return { ip: request.ip || null, requestId: request.id };
+  return { actorUserId: request.actor?.userId ?? null, ip: request.ip || null, requestId: request.id };
 }
 
 /** Module management (spec 0004, API surface). */
@@ -28,6 +28,7 @@ export class ModulesController {
   constructor(private readonly modules: ModuleSettingsService) {}
 
   @Get()
+  @SignedIn()
   @ApiOkResponse({
     description: 'Every module this build knows, its switches and settings.',
     schema: openApi(modulesResponseSchema),

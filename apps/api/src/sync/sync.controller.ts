@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Post,
-  Req,
-  Res,
-  StreamableFile,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, Post, Req, Res, StreamableFile } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
   orderSyncStateSchema,
@@ -27,9 +16,10 @@ import {
 } from '@stackpos/core';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ApiError } from '../errors/api-error.js';
+import { TillRoute } from '../auth/access.js';
 import { openApi } from '../http/openapi.js';
 import { changeContext } from '../module-system/modules.controller.js';
-import { AllowRecovery, CurrentTill, TillGuard, type TillRow } from '../tills/till-guard.js';
+import { AllowRecovery, CurrentTill, type TillRow } from '../tills/till-guard.js';
 import { PULL_RETRY_SECONDS, PullService } from './pull.service.js';
 import { PushService } from './push.service.js';
 import { TakeOverService } from './take-over.service.js';
@@ -38,7 +28,7 @@ import { TakeOverService } from './take-over.service.js';
 @ApiTags('till')
 @ApiBearerAuth()
 @Controller('till')
-@UseGuards(TillGuard)
+@TillRoute()
 export class SyncController {
   constructor(
     private readonly pushes: PushService,

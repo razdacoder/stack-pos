@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { allowsPlainHttp } from './plain-http.js';
 
 /** http(s) only: plain `z.url()` also accepts `worker:8080` (read as the scheme `worker:`). */
 const httpUrl = () => z.url({ protocol: /^https?$/ });
@@ -33,7 +34,13 @@ export const envSchema = z
     WORKER_URL: httpUrl(),
     WORKER_TOKEN: z.string().min(32, 'WORKER_TOKEN must be at least 32 characters'),
     FILES_DIR: z.string().min(1),
-    PUBLIC_URL: httpUrl(),
+    /** Where people open the dashboard. Decides whether the session cookie is `Secure` (spec 0009, AC-10). */
+    PUBLIC_URL: httpUrl().refine(
+      (url) => url.startsWith('https:') || allowsPlainHttp(url),
+      'PUBLIC_URL must use https, unless it is localhost, a private network address, a .local name or one word',
+    ),
+    /** What the setup wizard asks for (spec 0009). Useless once the business exists. */
+    SETUP_CODE: optional(z.string().trim().min(12, 'SETUP_CODE must be at least 12 characters')),
     CORS_ORIGINS: z
       .string()
       .optional()

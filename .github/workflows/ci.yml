@@ -180,7 +180,8 @@ jobs:
 
   till:
     # Spec 0008, AC-27 and AC-28: the till's Rust core against a real API and Postgres (with random network
-    # failures), a big shop on a slow line, and the whole app through tauri-driver. Kept out of the main job.
+    # failures), a big shop on a slow line, and the first sale from an empty database to the dashboard with both real
+    # apps (spec 0009, AC-24). Kept out of the main job.
     name: Till (real API, full app, size)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -235,14 +236,29 @@ jobs:
       - name: Install tauri-driver
         run: cargo install tauri-driver --version 2.2.0 --locked
 
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @stackpos/ui exec playwright install --with-deps chromium
+
+      - name: Install Chromium system libraries
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @stackpos/ui exec playwright install-deps chromium
+
       # The till compiles against its built UI.
       - name: Build
-        run: pnpm turbo run build --filter=api --filter=pos-desktop
+        run: pnpm turbo run build --filter=api --filter=dashboard --filter=pos-desktop
 
       - name: Till core against a real API, with random failures
         run: pnpm test:till
 
-      - name: Full till app through tauri-driver
+      - name: The first sale, from an empty database to the dashboard, with both real apps
         run: xvfb-run --auto-servernum pnpm test:till-app
 
       - name: First download and save times with a big shop

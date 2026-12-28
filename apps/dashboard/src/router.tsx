@@ -9,4 +9,9 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }
+
+  interface StaticDataRouteOption {
+    /** The permission a page needs. The layout hides the page without it; the API refuses its data. */
+    permission?: string;
+  }
 }

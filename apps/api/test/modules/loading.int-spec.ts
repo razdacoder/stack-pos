@@ -10,6 +10,7 @@ import { serverModules } from '../../src/modules/registry.js';
 import { bootApp, testEnv } from '../support/app.js';
 import { openTestDb, seedBusiness, type TestDb } from '../support/seed.js';
 import { freshMigratedDatabase } from '../support/test-database.js';
+import { asOwner } from '../support/sign-in.js';
 
 /** A test only module whose feature throws while loading. */
 const brokenServer = defineServerModule({
@@ -47,7 +48,7 @@ describe('module loading at boot', () => {
   }
 
   async function status(a: NestFastifyApplication) {
-    const res = await a.inject({ method: 'GET', url: '/api/v1/status' });
+    const res = await asOwner(a, { method: 'GET', url: '/api/v1/status' });
     return systemStatusSchema.parse(res.json()).modules;
   }
 
@@ -55,7 +56,7 @@ describe('module loading at boot', () => {
     await freshDb('modempty');
     app = await bootApp(testEnv({ DATABASE_URL: url }));
     expect((await app.inject({ method: 'GET', url: '/api/readyz' })).statusCode).toBe(200);
-    expect((await app.inject({ method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(404);
+    expect((await asOwner(app, { method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(404);
     expect(await status(app)).toMatchObject({ loaded: [], restartRequired: false });
   });
 
@@ -63,7 +64,7 @@ describe('module loading at boot', () => {
     await freshDb('modprimary');
     await seedBusiness(t.db, 'retail');
     app = await bootApp(testEnv({ DATABASE_URL: url }));
-    const res = await app.inject({ method: 'GET', url: '/api/v1/retail/info' });
+    const res = await asOwner(app, { method: 'GET', url: '/api/v1/retail/info' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ module: 'retail' });
     expect(await status(app)).toMatchObject({ loaded: ['retail'], skippedUnknown: [], restartRequired: false });
@@ -74,9 +75,9 @@ describe('module loading at boot', () => {
     await seedBusiness(t.db, 'retail');
     await t.db.insert(schema.moduleSettings).values({ module: 'laundry', enabled: true });
     app = await bootApp(testEnv({ DATABASE_URL: url }));
-    expect((await app.inject({ method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(200);
-    expect((await app.inject({ method: 'GET', url: '/api/v1/laundry/info' })).statusCode).toBe(200);
-    expect((await app.inject({ method: 'GET', url: '/api/v1/restaurant/info' })).statusCode).toBe(404);
+    expect((await asOwner(app, { method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(200);
+    expect((await asOwner(app, { method: 'GET', url: '/api/v1/laundry/info' })).statusCode).toBe(200);
+    expect((await asOwner(app, { method: 'GET', url: '/api/v1/restaurant/info' })).statusCode).toBe(404);
     expect(await status(app)).toMatchObject({ loaded: ['laundry', 'retail'], restartRequired: false });
   });
 
@@ -85,7 +86,7 @@ describe('module loading at boot', () => {
     await seedBusiness(t.db, 'nothing_known');
     await t.db.insert(schema.moduleSettings).values({ module: 'retail', enabled: true });
     app = await bootApp(testEnv({ DATABASE_URL: url }));
-    expect((await app.inject({ method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(200);
+    expect((await asOwner(app, { method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(200);
 
     await t.db.update(schema.moduleSettings).set({ enabled: false });
     expect(await status(app)).toMatchObject({ loaded: ['retail'], restartRequired: true });
@@ -107,7 +108,7 @@ describe('module loading at boot', () => {
     await freshDb('modgate');
     await seedBusiness(t.db, 'retail');
     app = await bootApp(testEnv({ DATABASE_URL: url }), { gate: { allows: (key) => key !== 'retail' } });
-    expect((await app.inject({ method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(404);
+    expect((await asOwner(app, { method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(404);
     expect(await status(app)).toMatchObject({ loaded: [], gateDenied: ['retail'] });
   });
 
@@ -146,7 +147,7 @@ describe('module loading at boot', () => {
   it('wires every module in when the source is "all", as openapi:emit does (AC-4)', async () => {
     await freshDb('modall');
     app = await bootApp(testEnv({ DATABASE_URL: url }), { source: { kind: 'all' } });
-    expect((await app.inject({ method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(200);
+    expect((await asOwner(app, { method: 'GET', url: '/api/v1/retail/info' })).statusCode).toBe(200);
   });
 
   it('the jobs role loads the module but serves none of its routes', async () => {

@@ -2,9 +2,11 @@
 import { Controller, Get, Module, Param } from '@nestjs/common';
 import { defineModule } from '@stackpos/core';
 import { z } from 'zod';
+import { SignedIn } from '../../src/auth/access.js';
 import { ModuleRoute } from '../../src/module-system/module-route.js';
 import { defineServerModule } from '../../src/module-system/server-module.js';
 
+@SignedIn()
 @ModuleRoute('sample', { branch: 'param' })
 @Controller('sample')
 class SampleController {

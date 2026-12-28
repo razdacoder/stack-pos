@@ -15,7 +15,7 @@ import type { Database } from '../database/database.js';
 import { ApiError } from '../errors/api-error.js';
 import type { ChangeContext } from '../module-system/module-settings.service.js';
 import type { Transaction } from '../module-system/event-bus.js';
-import { audit } from './audit.js';
+import { audit } from '../audit/audit.js';
 import { checkProtocol } from './protocol.js';
 import type { TillRow } from './till-guard.js';
 import { nextTillCode } from './tills.service.js';

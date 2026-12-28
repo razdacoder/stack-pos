@@ -38,6 +38,7 @@ import {
   type TillId,
   type UserId,
 } from '@stackpos/core';
+import { asOwner } from '../../support/sign-in.js';
 
 export const newToken = () => `spt_${randomBytes(32).toString('base64url')}`;
 export const errorOf = (res: { json(): unknown; body?: string }) => {
@@ -48,7 +49,7 @@ export const errorOf = (res: { json(): unknown; body?: string }) => {
 
 /** Adds a till through the dashboard route. */
 export async function addTill(app: NestFastifyApplication, branchId: string, name = 'Front') {
-  const res = await app.inject({ method: 'POST', url: '/api/v1/tills', payload: { name, branchId } });
+  const res = await asOwner(app, { method: 'POST', url: '/api/v1/tills', payload: { name, branchId } });
   if (res.statusCode !== 201) throw new Error(`adding a till failed: ${res.body}`);
   return tillCreatedSchema.parse(res.json());
 }

@@ -18,7 +18,7 @@ import type { ChangeContext } from '../module-system/module-settings.service.js'
 import { lockOrder } from '../orders/order-view.js';
 import { OrderWorkflow } from '../orders/order-workflow.service.js';
 import { StaffPermissions } from '../orders/staff-permissions.js';
-import { audit } from '../tills/audit.js';
+import { audit } from '../audit/audit.js';
 import type { TillRow } from '../tills/till-guard.js';
 import { lockEntity } from './lock-entity.js';
 

@@ -28,9 +28,10 @@ getrandom = "0.4"
 keyring = { version = "3.6", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 rusqlite = { version = "0.43", features = ["bundled-sqlcipher"] }
 rusqlite_migration = "2.9"
+scrypt = { version = "0.12", features = ["phc"] }
 serde.workspace = true
 serde_json.workspace = true
-tokio = { version = "1", features = ["macros", "sync", "time"] }
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 tracing.workspace = true
 tracing-appender = "0.2"
 tracing-subscriber.workspace = true

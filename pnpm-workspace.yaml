@@ -36,3 +36,6 @@ minimumReleaseAgeExclude:
   - '@nestjs/platform-fastify@12.7.4'
   - '@nestjs/testing@12.7.4'
   - vite@8.4.5
+
+patchedDependencies:
+  '@astryxdesign/cli@0.7.32': patches/@astryxdesign__cli@0.7.32.patch

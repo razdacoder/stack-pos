@@ -44,6 +44,7 @@ export class RestartService {
       }
       await tx.insert(a).values({
         action: 'system.restart',
+        actorUserId: context.actorUserId,
         entity: 'system',
         entityId: null,
         ip: context.ip,

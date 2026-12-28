@@ -1,0 +1,99 @@
+{
+  "input": {
+    "kind": "sale",
+    "module": "core",
+    "lines": [
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 21500,
+          "quantityMilli": 1000
+        },
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d4",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "strategy": "unit",
+        "strategyInput": {
+          "unitPrice": 999,
+          "quantityMilli": 1000
+        },
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d4",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "pricingVersion": 1,
+    "kind": "sale",
+    "lines": [
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003e9",
+        "lineNo": 1,
+        "unitPrice": 21500,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 21500,
+        "lineDiscount": 0,
+        "lineTax": 1500,
+        "lineTotal": 21500,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d4",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true,
+            "amount": 1500
+          }
+        ]
+      },
+      {
+        "itemId": "01890a5d-ac96-774b-bcce-0000000003ea",
+        "lineNo": 2,
+        "unitPrice": 999,
+        "quantityMilli": 1000,
+        "unit": "each",
+        "lineSubtotal": 999,
+        "lineDiscount": 0,
+        "lineTax": 70,
+        "lineTotal": 999,
+        "voided": false,
+        "modifiers": [],
+        "taxes": [
+          {
+            "taxRateId": "01890a5d-ac96-774b-bcce-0000000007d4",
+            "name": "VAT",
+            "rateBp": 750,
+            "inclusive": true,
+            "amount": 70
+          }
+        ]
+      }
+    ],
+    "discounts": [],
+    "subtotal": 22499,
+    "discountTotal": 0,
+    "taxTotal": 1570,
+    "total": 22499
+  }
+}
