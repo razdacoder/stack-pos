@@ -12,6 +12,7 @@ import {
   requiredText,
   rowVersion,
   rowVersionIndex,
+  timestamptz,
   updatedAt,
   v7Check,
 } from './columns.js';
@@ -72,4 +73,23 @@ export const userBranches = pgTable(
     index('user_branches_branch_id_idx').on(t.branchId),
     rowVersionIndex('user_branches', t.rowVersion),
   ],
+);
+
+/**
+ * A dashboard session (spec 0009). `id` is the SHA-256 of the cookie, so a leaked table signs nobody in. Rows are
+ * really deleted on sign out and once expired, so tills never pull this table.
+ */
+export const userSessions = pgTable(
+  'user_sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: fk<UserId>('user_id', () => users.id).notNull(),
+    /** Moves forward at most once a minute. */
+    lastActiveAt: timestamptz('last_active_at').notNull(),
+    /** Never extended. */
+    expiresAt: timestamptz('expires_at').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('user_sessions_user_id_idx').on(t.userId)],
 );

@@ -118,6 +118,8 @@ export const orders = pgTable(
     check('orders_return_original_check', sql`${t.kind} <> 'return' OR ${t.originalOrderId} IS NOT NULL`),
     index('orders_branch_id_business_date_idx').on(t.branchId, t.businessDate),
     index('orders_branch_id_occurred_at_idx').on(t.branchId, t.occurredAt),
+    // The dashboard's order list, newest first over every branch (spec 0009).
+    index('orders_occurred_at_id_idx').on(t.occurredAt, t.id),
     index('orders_till_id_idx').on(t.tillId),
     index('orders_shift_id_idx').on(t.shiftId),
     index('orders_customer_id_idx').on(t.customerId),
