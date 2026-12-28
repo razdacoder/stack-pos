@@ -6,7 +6,7 @@ import { interactive } from './interactive';
 
 test('AC-12, AC-5: the first Tab stop is the skip link, and it moves focus into the main content', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Stackpos' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Ada' })).toBeVisible();
   const skip = page.getByRole('link', { name: /skip to content/i });
   await interactive(skip);
   await page.keyboard.press('Tab');
@@ -25,17 +25,17 @@ test('AC-12: the side nav named Main holds the brand, the Business group and the
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(nav.getByRole('group', { name: 'Business' })).toBeVisible();
-  for (const name of ['Status', 'Tills', 'Modules', 'Branding & region']) {
+  for (const name of ['Tills', 'Modules', 'Branding & region', 'Status']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
-  await expect(nav.getByRole('link', { name: 'Status', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
   // One main landmark only: the shell owns it, pages render inside.
   await expect(page.getByRole('main')).toHaveCount(1);
 });
 
 test('AC-12: side nav links change the page on the client and move aria-current with it', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Stackpos' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Ada' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
   await interactive(nav.getByRole('link', { name: 'Modules', exact: true }));
   // A marker on window survives client side navigation but not a full reload.
@@ -45,7 +45,7 @@ test('AC-12: side nav links change the page on the client and move aria-current 
   await expect(page).toHaveURL(/\/settings\/modules$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Modules' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Modules', exact: true })).toHaveAttribute('aria-current', 'page');
-  await expect(nav.getByRole('link', { name: 'Status', exact: true })).not.toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Home', exact: true })).not.toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('alert')).toContainText('Cannot reach the API to load the modules.');
 
   expect(await page.evaluate(() => '__stayed' in window)).toBe(true);

@@ -27,7 +27,7 @@ export const CORE_AREAS = [
   { root: 'apps/api/test', exclude: ['modules'] },
   { root: 'apps/pos-desktop/src', exclude: ['modules'] },
   { root: 'apps/pos-desktop/src-tauri/src', exclude: ['modules'] },
-  { root: 'apps/dashboard/src', exclude: ['modules', 'routes/_modules', 'routeTree.gen.ts'] },
+  { root: 'apps/dashboard/src', exclude: ['modules', 'routes/_app/_modules', 'routeTree.gen.ts'] },
   { root: 'crates/pos-types/src', exclude: ['generated.rs', 'open.rs'] },
   { root: 'crates/worker/src', exclude: [] },
   { root: 'crates/sync-protocol/src', exclude: [] },
@@ -446,7 +446,7 @@ function appPlace(file) {
   if (!m) return null;
   const [, app, dir, rest] = m;
   const modules = /^modules\/([^/]+)\//.exec(rest);
-  const routes = /^routes\/_modules\/([^/]+)\//.exec(rest);
+  const routes = /^routes\/_app\/_modules\/([^/]+)\//.exec(rest);
   return {
     app,
     dir,
@@ -550,7 +550,7 @@ export function importFailures(file, imports) {
         fail(
           line,
           'route-imports-other-module',
-          `routes/_modules/${place.routeModule} imports ${spec}. Fix: a module route imports only its own module.`,
+          `routes/_app/_modules/${place.routeModule} imports ${spec}. Fix: a module route imports only its own module.`,
         );
       }
     }

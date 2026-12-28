@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // covers: spec 0004 AC-13 (navigation only for modules that are on) on the dashboard.
 // covers: spec 0005 AC-12 (ModuleNav inside the kit's SideNav, named groups, aria-current).
+import { corePermissions } from '@stackpos/core';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -29,11 +30,13 @@ vi.mock('../modules/registry', () => ({
   },
 }));
 
+const EVERYTHING = Object.values(corePermissions);
+
 // The shell places ModuleNav inside SideNav and names the landmark "Main".
-const renderNav = (enabled: string[]) =>
+const renderNav = (enabled: string[], permissions: string[] = EVERYTHING) =>
   render(
     <SideNav aria-label="Main">
-      <ModuleNav enabled={enabled} />
+      <ModuleNav enabled={enabled} permissions={permissions} />
     </SideNav>,
   );
 
@@ -42,31 +45,30 @@ const linkNames = () =>
     .getAllByRole('link')
     .map((link) => [link.textContent, link.getAttribute('href')]);
 
+const CORE = [
+  ['Home', '/'],
+  ['Orders', '/orders'],
+  ['Products', '/products'],
+  ['Staff', '/staff'],
+  ['Tills', '/settings/tills'],
+  ['Modules', '/settings/modules'],
+  ['Branding & region', '/settings/branding'],
+  ['Status', '/settings/status'],
+];
+
 describe('ModuleNav', () => {
   afterEach(cleanup);
 
   it('shows only the core links when no module is on', () => {
     renderNav([]);
 
-    expect(linkNames()).toEqual([
-      ['Status', '/'],
-      ['Tills', '/settings/tills'],
-      ['Modules', '/settings/modules'],
-      ['Branding & region', '/settings/branding'],
-    ]);
+    expect(linkNames()).toEqual(CORE);
   });
 
   it('adds every link of each enabled module after the core links', () => {
     renderNav(['beta']);
 
-    expect(linkNames()).toEqual([
-      ['Status', '/'],
-      ['Tills', '/settings/tills'],
-      ['Modules', '/settings/modules'],
-      ['Branding & region', '/settings/branding'],
-      ['Beta', '/beta'],
-      ['Beta reports', '/beta/reports'],
-    ]);
+    expect(linkNames()).toEqual([...CORE, ['Beta', '/beta'], ['Beta reports', '/beta/reports']]);
   });
 
   it('leaves out a module that is not enabled', () => {
@@ -76,10 +78,16 @@ describe('ModuleNav', () => {
     expect(screen.getByRole('link', { name: 'Alpha' })).toBeDefined();
   });
 
+  it('shows only the pages this person may open (spec 0009, AC-8)', () => {
+    renderNav([], [corePermissions.ordersView]);
+
+    expect(linkNames().map(([name]) => name)).toEqual(['Home', 'Orders', 'Status']);
+  });
+
   it('ignores an enabled key this dashboard build does not know', () => {
     renderNav(['spa', 'alpha']);
 
-    expect(linkNames().map(([name]) => name)).toEqual(['Status', 'Tills', 'Modules', 'Branding & region', 'Alpha']);
+    expect(linkNames()).toEqual([...CORE, ['Alpha', '/alpha']]);
   });
 
   it('AC-12: groups the links under named sections and marks the current page', () => {

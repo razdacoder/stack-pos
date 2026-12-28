@@ -84,7 +84,7 @@ void test('core areas exclude module folders and generated files', () => {
   assert.equal(inCoreArea('packages/core/src/a.ts'), true);
   assert.equal(inCoreArea('apps/api/src/modules/laundry/x.ts'), false);
   assert.equal(inCoreArea('apps/api/test/modules/loading.int-spec.ts'), false);
-  assert.equal(inCoreArea('apps/dashboard/src/routes/_modules/laundry/index.tsx'), false);
+  assert.equal(inCoreArea('apps/dashboard/src/routes/_app/_modules/laundry/index.tsx'), false);
   assert.equal(inCoreArea('apps/dashboard/src/routeTree.gen.ts'), false);
   assert.equal(inCoreArea('packages/db/src/schema/modules/laundry.ts'), false);
   assert.equal(inCoreArea('packages/db/src/schema/sales.ts'), true);
@@ -156,7 +156,7 @@ void test('module folders never import each other', () => {
 });
 
 void test('a module route imports only its own module', () => {
-  const file = 'apps/dashboard/src/routes/_modules/laundry/index.tsx';
+  const file = 'apps/dashboard/src/routes/_app/_modules/laundry/index.tsx';
   assert.deepEqual(imports(file, "import { A } from '@stackpos/module-laundry/dashboard';"), []);
   assert.deepEqual(rules(imports(file, "import { A } from '@stackpos/module-retail/dashboard';")), [
     'route-imports-other-module',

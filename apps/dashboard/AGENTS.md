@@ -18,7 +18,7 @@ TanStack Start 1.170 + TanStack Router + TanStack Query 5, React 19, Tailwind CS
 | `vite.config.ts` | Dev server on :3100, proxies `/api` (and websockets) to Nest |
 | `src/module-host/` | Module nav, the "this module is off" page, the modules settings page and its server functions (spec 0004) |
 | `src/modules/registry.ts` | The only file that lists the dashboard's modules |
-| `src/routes/_modules.tsx` | Pathless layout for every module route; shows the off page when the module is not on |
+| `src/routes/_app/_modules.tsx` | Pathless layout for every module route; shows the off page when the module is not on |
 
 ## Commands
 

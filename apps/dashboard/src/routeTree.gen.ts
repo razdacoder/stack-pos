@@ -9,205 +9,378 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as ModulesRouteImport } from './routes/_modules'
-import { Route as SettingsBrandingRouteImport } from './routes/settings/branding'
-import { Route as SettingsModulesRouteImport } from './routes/settings/modules'
-import { Route as SettingsTillsRouteImport } from './routes/settings/tills'
-import { Route as ModulesLaundryIndexRouteImport } from './routes/_modules/laundry/index'
-import { Route as ModulesRestaurantIndexRouteImport } from './routes/_modules/restaurant/index'
-import { Route as ModulesRetailIndexRouteImport } from './routes/_modules/retail/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as SetupRouteImport } from './routes/setup'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppModulesRouteImport } from './routes/_app/_modules'
+import { Route as AppProductsRouteImport } from './routes/_app/products'
+import { Route as AppStaffRouteImport } from './routes/_app/staff'
+import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
+import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders/$orderId'
+import { Route as AppSettingsBrandingRouteImport } from './routes/_app/settings/branding'
+import { Route as AppSettingsModulesRouteImport } from './routes/_app/settings/modules'
+import { Route as AppSettingsStatusRouteImport } from './routes/_app/settings/status'
+import { Route as AppSettingsTillsRouteImport } from './routes/_app/settings/tills'
+import { Route as AppModulesLaundryIndexRouteImport } from './routes/_app/_modules/laundry/index'
+import { Route as AppModulesRestaurantIndexRouteImport } from './routes/_app/_modules/restaurant/index'
+import { Route as AppModulesRetailIndexRouteImport } from './routes/_app/_modules/retail/index'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const ModulesRoute = ModulesRouteImport.update({
+const AppModulesRoute = AppModulesRouteImport.update({
   id: '/_modules',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const SettingsBrandingRoute = SettingsBrandingRouteImport.update({
+const AppProductsRoute = AppProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffRoute = AppStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrdersOrderIdRoute = AppOrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsBrandingRoute = AppSettingsBrandingRouteImport.update({
   id: '/settings/branding',
   path: '/settings/branding',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const SettingsModulesRoute = SettingsModulesRouteImport.update({
+const AppSettingsModulesRoute = AppSettingsModulesRouteImport.update({
   id: '/settings/modules',
   path: '/settings/modules',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const SettingsTillsRoute = SettingsTillsRouteImport.update({
+const AppSettingsStatusRoute = AppSettingsStatusRouteImport.update({
+  id: '/settings/status',
+  path: '/settings/status',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsTillsRoute = AppSettingsTillsRouteImport.update({
   id: '/settings/tills',
   path: '/settings/tills',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const ModulesLaundryIndexRoute = ModulesLaundryIndexRouteImport.update({
+const AppModulesLaundryIndexRoute = AppModulesLaundryIndexRouteImport.update({
   id: '/laundry/',
   path: '/laundry/',
-  getParentRoute: () => ModulesRoute,
+  getParentRoute: () => AppModulesRoute,
 } as any)
-const ModulesRestaurantIndexRoute = ModulesRestaurantIndexRouteImport.update({
-  id: '/restaurant/',
-  path: '/restaurant/',
-  getParentRoute: () => ModulesRoute,
-} as any)
-const ModulesRetailIndexRoute = ModulesRetailIndexRouteImport.update({
+const AppModulesRestaurantIndexRoute =
+  AppModulesRestaurantIndexRouteImport.update({
+    id: '/restaurant/',
+    path: '/restaurant/',
+    getParentRoute: () => AppModulesRoute,
+  } as any)
+const AppModulesRetailIndexRoute = AppModulesRetailIndexRouteImport.update({
   id: '/retail/',
   path: '/retail/',
-  getParentRoute: () => ModulesRoute,
+  getParentRoute: () => AppModulesRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/settings/branding': typeof SettingsBrandingRoute
-  '/settings/modules': typeof SettingsModulesRoute
-  '/settings/tills': typeof SettingsTillsRoute
-  '/laundry/': typeof ModulesLaundryIndexRoute
-  '/restaurant/': typeof ModulesRestaurantIndexRoute
-  '/retail/': typeof ModulesRetailIndexRoute
+  '/': typeof AppIndexRoute
+  '/setup': typeof SetupRoute
+  '/sign-in': typeof SignInRoute
+  '/products': typeof AppProductsRoute
+  '/staff': typeof AppStaffRoute
+  '/orders/$orderId': typeof AppOrdersOrderIdRoute
+  '/settings/branding': typeof AppSettingsBrandingRoute
+  '/settings/modules': typeof AppSettingsModulesRoute
+  '/settings/status': typeof AppSettingsStatusRoute
+  '/settings/tills': typeof AppSettingsTillsRoute
+  '/orders/': typeof AppOrdersIndexRoute
+  '/laundry/': typeof AppModulesLaundryIndexRoute
+  '/restaurant/': typeof AppModulesRestaurantIndexRoute
+  '/retail/': typeof AppModulesRetailIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/settings/branding': typeof SettingsBrandingRoute
-  '/settings/modules': typeof SettingsModulesRoute
-  '/settings/tills': typeof SettingsTillsRoute
-  '/laundry': typeof ModulesLaundryIndexRoute
-  '/restaurant': typeof ModulesRestaurantIndexRoute
-  '/retail': typeof ModulesRetailIndexRoute
+  '/setup': typeof SetupRoute
+  '/sign-in': typeof SignInRoute
+  '/': typeof AppIndexRoute
+  '/products': typeof AppProductsRoute
+  '/staff': typeof AppStaffRoute
+  '/orders/$orderId': typeof AppOrdersOrderIdRoute
+  '/settings/branding': typeof AppSettingsBrandingRoute
+  '/settings/modules': typeof AppSettingsModulesRoute
+  '/settings/status': typeof AppSettingsStatusRoute
+  '/settings/tills': typeof AppSettingsTillsRoute
+  '/orders': typeof AppOrdersIndexRoute
+  '/laundry': typeof AppModulesLaundryIndexRoute
+  '/restaurant': typeof AppModulesRestaurantIndexRoute
+  '/retail': typeof AppModulesRetailIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/_modules': typeof ModulesRouteWithChildren
-  '/settings/branding': typeof SettingsBrandingRoute
-  '/settings/modules': typeof SettingsModulesRoute
-  '/settings/tills': typeof SettingsTillsRoute
-  '/_modules/laundry/': typeof ModulesLaundryIndexRoute
-  '/_modules/restaurant/': typeof ModulesRestaurantIndexRoute
-  '/_modules/retail/': typeof ModulesRetailIndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/setup': typeof SetupRoute
+  '/sign-in': typeof SignInRoute
+  '/_app/_modules': typeof AppModulesRouteWithChildren
+  '/_app/products': typeof AppProductsRoute
+  '/_app/staff': typeof AppStaffRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/orders/$orderId': typeof AppOrdersOrderIdRoute
+  '/_app/settings/branding': typeof AppSettingsBrandingRoute
+  '/_app/settings/modules': typeof AppSettingsModulesRoute
+  '/_app/settings/status': typeof AppSettingsStatusRoute
+  '/_app/settings/tills': typeof AppSettingsTillsRoute
+  '/_app/orders/': typeof AppOrdersIndexRoute
+  '/_app/_modules/laundry/': typeof AppModulesLaundryIndexRoute
+  '/_app/_modules/restaurant/': typeof AppModulesRestaurantIndexRoute
+  '/_app/_modules/retail/': typeof AppModulesRetailIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/setup'
+    | '/sign-in'
+    | '/products'
+    | '/staff'
+    | '/orders/$orderId'
     | '/settings/branding'
     | '/settings/modules'
+    | '/settings/status'
     | '/settings/tills'
+    | '/orders/'
     | '/laundry/'
     | '/restaurant/'
     | '/retail/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/setup'
+    | '/sign-in'
     | '/'
+    | '/products'
+    | '/staff'
+    | '/orders/$orderId'
     | '/settings/branding'
     | '/settings/modules'
+    | '/settings/status'
     | '/settings/tills'
+    | '/orders'
     | '/laundry'
     | '/restaurant'
     | '/retail'
   id:
     | '__root__'
-    | '/'
-    | '/_modules'
-    | '/settings/branding'
-    | '/settings/modules'
-    | '/settings/tills'
-    | '/_modules/laundry/'
-    | '/_modules/restaurant/'
-    | '/_modules/retail/'
+    | '/_app'
+    | '/setup'
+    | '/sign-in'
+    | '/_app/_modules'
+    | '/_app/products'
+    | '/_app/staff'
+    | '/_app/'
+    | '/_app/orders/$orderId'
+    | '/_app/settings/branding'
+    | '/_app/settings/modules'
+    | '/_app/settings/status'
+    | '/_app/settings/tills'
+    | '/_app/orders/'
+    | '/_app/_modules/laundry/'
+    | '/_app/_modules/restaurant/'
+    | '/_app/_modules/retail/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  ModulesRoute: typeof ModulesRouteWithChildren
-  SettingsBrandingRoute: typeof SettingsBrandingRoute
-  SettingsModulesRoute: typeof SettingsModulesRoute
-  SettingsTillsRoute: typeof SettingsTillsRoute
+  AppRoute: typeof AppRouteWithChildren
+  SetupRoute: typeof SetupRoute
+  SignInRoute: typeof SignInRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_modules': {
-      id: '/_modules'
+    '/_app': {
+      id: '/_app'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof ModulesRouteImport
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings/branding': {
-      id: '/settings/branding'
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/_modules': {
+      id: '/_app/_modules'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppModulesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/products': {
+      id: '/_app/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof AppProductsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/staff': {
+      id: '/_app/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof AppStaffRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orders/': {
+      id: '/_app/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof AppOrdersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orders/$orderId': {
+      id: '/_app/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof AppOrdersOrderIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/branding': {
+      id: '/_app/settings/branding'
       path: '/settings/branding'
       fullPath: '/settings/branding'
-      preLoaderRoute: typeof SettingsBrandingRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppSettingsBrandingRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/settings/modules': {
-      id: '/settings/modules'
+    '/_app/settings/modules': {
+      id: '/_app/settings/modules'
       path: '/settings/modules'
       fullPath: '/settings/modules'
-      preLoaderRoute: typeof SettingsModulesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppSettingsModulesRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/settings/tills': {
-      id: '/settings/tills'
+    '/_app/settings/status': {
+      id: '/_app/settings/status'
+      path: '/settings/status'
+      fullPath: '/settings/status'
+      preLoaderRoute: typeof AppSettingsStatusRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/tills': {
+      id: '/_app/settings/tills'
       path: '/settings/tills'
       fullPath: '/settings/tills'
-      preLoaderRoute: typeof SettingsTillsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppSettingsTillsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_modules/laundry/': {
-      id: '/_modules/laundry/'
+    '/_app/_modules/laundry/': {
+      id: '/_app/_modules/laundry/'
       path: '/laundry'
       fullPath: '/laundry/'
-      preLoaderRoute: typeof ModulesLaundryIndexRouteImport
-      parentRoute: typeof ModulesRoute
+      preLoaderRoute: typeof AppModulesLaundryIndexRouteImport
+      parentRoute: typeof AppModulesRoute
     }
-    '/_modules/restaurant/': {
-      id: '/_modules/restaurant/'
+    '/_app/_modules/restaurant/': {
+      id: '/_app/_modules/restaurant/'
       path: '/restaurant'
       fullPath: '/restaurant/'
-      preLoaderRoute: typeof ModulesRestaurantIndexRouteImport
-      parentRoute: typeof ModulesRoute
+      preLoaderRoute: typeof AppModulesRestaurantIndexRouteImport
+      parentRoute: typeof AppModulesRoute
     }
-    '/_modules/retail/': {
-      id: '/_modules/retail/'
+    '/_app/_modules/retail/': {
+      id: '/_app/_modules/retail/'
       path: '/retail'
       fullPath: '/retail/'
-      preLoaderRoute: typeof ModulesRetailIndexRouteImport
-      parentRoute: typeof ModulesRoute
+      preLoaderRoute: typeof AppModulesRetailIndexRouteImport
+      parentRoute: typeof AppModulesRoute
     }
   }
 }
 
-interface ModulesRouteChildren {
-  ModulesLaundryIndexRoute: typeof ModulesLaundryIndexRoute
-  ModulesRestaurantIndexRoute: typeof ModulesRestaurantIndexRoute
-  ModulesRetailIndexRoute: typeof ModulesRetailIndexRoute
+interface AppModulesRouteChildren {
+  AppModulesLaundryIndexRoute: typeof AppModulesLaundryIndexRoute
+  AppModulesRestaurantIndexRoute: typeof AppModulesRestaurantIndexRoute
+  AppModulesRetailIndexRoute: typeof AppModulesRetailIndexRoute
 }
 
-const ModulesRouteChildren: ModulesRouteChildren = {
-  ModulesLaundryIndexRoute: ModulesLaundryIndexRoute,
-  ModulesRestaurantIndexRoute: ModulesRestaurantIndexRoute,
-  ModulesRetailIndexRoute: ModulesRetailIndexRoute,
+const AppModulesRouteChildren: AppModulesRouteChildren = {
+  AppModulesLaundryIndexRoute: AppModulesLaundryIndexRoute,
+  AppModulesRestaurantIndexRoute: AppModulesRestaurantIndexRoute,
+  AppModulesRetailIndexRoute: AppModulesRetailIndexRoute,
 }
 
-const ModulesRouteWithChildren =
-  ModulesRoute._addFileChildren(ModulesRouteChildren)
+const AppModulesRouteWithChildren = AppModulesRoute._addFileChildren(
+  AppModulesRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppModulesRoute: typeof AppModulesRouteWithChildren
+  AppProductsRoute: typeof AppProductsRoute
+  AppStaffRoute: typeof AppStaffRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppOrdersOrderIdRoute: typeof AppOrdersOrderIdRoute
+  AppSettingsBrandingRoute: typeof AppSettingsBrandingRoute
+  AppSettingsModulesRoute: typeof AppSettingsModulesRoute
+  AppSettingsStatusRoute: typeof AppSettingsStatusRoute
+  AppSettingsTillsRoute: typeof AppSettingsTillsRoute
+  AppOrdersIndexRoute: typeof AppOrdersIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppModulesRoute: AppModulesRouteWithChildren,
+  AppProductsRoute: AppProductsRoute,
+  AppStaffRoute: AppStaffRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppOrdersOrderIdRoute: AppOrdersOrderIdRoute,
+  AppSettingsBrandingRoute: AppSettingsBrandingRoute,
+  AppSettingsModulesRoute: AppSettingsModulesRoute,
+  AppSettingsStatusRoute: AppSettingsStatusRoute,
+  AppSettingsTillsRoute: AppSettingsTillsRoute,
+  AppOrdersIndexRoute: AppOrdersIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  ModulesRoute: ModulesRouteWithChildren,
-  SettingsBrandingRoute: SettingsBrandingRoute,
-  SettingsModulesRoute: SettingsModulesRoute,
-  SettingsTillsRoute: SettingsTillsRoute,
+  AppRoute: AppRouteWithChildren,
+  SetupRoute: SetupRoute,
+  SignInRoute: SignInRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
