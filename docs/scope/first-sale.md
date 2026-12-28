@@ -43,7 +43,7 @@ spec [0008](../specs/0008-device-pairing-offline-sync/index.md) · code in `pack
   - [x] People can run it: revoke and recovery, pairing again, lost key, dashboard tills page, sync status (AC-22 to AC-26)
   - [x] Proof: real API harness, random failure test, full till run in CI, size test (AC-27, AC-28)
 - [x] Verify it: `/check verify device pairing & offline sync`
-- [ ] Test it: `/test device pairing & offline sync`
+- [x] Test it: `/test device pairing & offline sync`
 - [ ] Review it (fresh model): `/check review device pairing & offline sync`
 - [ ] Document it: `/document device pairing & offline sync`
 
