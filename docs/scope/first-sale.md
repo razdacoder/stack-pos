@@ -47,7 +47,7 @@ spec [0008](../specs/0008-device-pairing-offline-sync/index.md) · code in `pack
 - [x] Review it (fresh model): `/check review device pairing & offline sync`
 - [x] Document it: `/document device pairing & offline sync`
 
-### 10. First sale thread · in-progress
+### 10. First sale thread · done
 The minimal setup wizard (business, type, currency, first branch, owner), one product, a cashier PIN login on the till, a cash sale, and the order list in the dashboard.
 **Done when:** from a fresh database, an owner completes the wizard, adds a product, pairs a till, sells it for cash while offline, and sees the order in the dashboard after sync, with no manual database edits.
 spec [0009](../specs/0009-first-sale-thread/index.md) · code in `packages/core/src/{auth,setup,staff,catalog,orders,selling}`, `packages/db/drizzle/20261228124419_first_sale`, `apps/api/src/{auth,setup,catalog,staff,orders}`, `apps/dashboard/src/{auth,setup,catalog,staff,orders,home}`, `apps/pos-desktop/src/{login,selling}`, `apps/pos-desktop/src-tauri/src/login.rs`, `packages/modules/retail/src/till`
