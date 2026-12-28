@@ -38,4 +38,17 @@ describe('styles.css (spec 0005 slice 1 exit check b)', () => {
     expect(css).toContain("@import '@fontsource-variable/figtree'");
     expect(css).not.toMatch(/https?:\/\//);
   });
+
+  // WebKit rechecks the whole page for an `html:has(...)` rule on every insert, so the till froze for
+  // over half a second each time it drew more products (spec 0009, AC-18). If this fails after an Astryx
+  // upgrade, carry patches/@astryxdesign__cli@*.patch over and run theme:build again.
+  it('has no `:has()` on the page root in the built theme, and still sets its light and dark scheme', () => {
+    const theme = readFileSync(new URL('./theme/stackpos-themes.css', import.meta.url), 'utf8');
+    expect(theme).not.toMatch(/(?:html|:root)[^{},]*:has\(/);
+    for (const mode of ['light', 'dark']) {
+      expect(theme).toMatch(
+        new RegExp(`html\\[data-theme="${mode}"\\]:where\\([^{}]*"stackpos-touch"[^{}]*\\{ color-scheme: ${mode}; \\}`),
+      );
+    }
+  });
 });

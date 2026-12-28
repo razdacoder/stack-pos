@@ -1,9 +1,11 @@
 import { addToCart, searchItems, type Cart, type SellableItem } from '@stackpos/core';
 import { Button, ClickableCard, EmptyState, MoneyText, Text, TextInput, VStack } from '@stackpos/ui';
-import { memo, useDeferredValue, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
+import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 
 /** How many products are drawn at first, and added each time the end comes near. */
 export const PRODUCTS_PER_STEP = 60;
+/** A step is drawn this many per frame, as each costs the till's web view about 2 ms: 60 at once stops the scroll. */
+const PRODUCTS_PER_FRAME = 4;
 /** How close to the end, in pixels, the next ones are added. */
 const NEAR_END = 600;
 
@@ -54,9 +56,17 @@ export function ProductPicker({
     latest.current.onCartChange(addToCart(latest.current.cart, item));
   });
 
-  const more = () => setDrawn((count) => count + PRODUCTS_PER_STEP);
+  // Asking for more draws the start of a step; the rest of that step follows, a few per frame.
+  const more = () => setDrawn((count) => count + PRODUCTS_PER_FRAME);
+  const midStep = drawn % PRODUCTS_PER_STEP !== 0 && drawn < found.length;
+  useEffect(() => {
+    if (!midStep) return;
+    const frame = requestAnimationFrame(() => setDrawn(drawn + PRODUCTS_PER_FRAME));
+    return () => cancelAnimationFrame(frame);
+  }, [midStep, drawn]);
+
   const onScroll = ({ currentTarget: list }: UIEvent<HTMLDivElement>) => {
-    if (drawn < found.length && list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_END) more();
+    if (!midStep && drawn < found.length && list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_END) more();
   };
 
   if (items.length === 0) {

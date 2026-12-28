@@ -107,10 +107,8 @@
 }
 
 @layer astryx-theme {
-  html[data-theme="light"]:where([data-astryx-theme="stackpos"], [data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"]),
-html[data-theme="light"]:where(:not([data-astryx-theme])):has(:where([data-astryx-theme="stackpos"], [data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"]):not(:where([data-astryx-theme] [data-astryx-theme]))) { color-scheme: light; }
-  html[data-theme="dark"]:where([data-astryx-theme="stackpos"], [data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"]),
-html[data-theme="dark"]:where(:not([data-astryx-theme])):has(:where([data-astryx-theme="stackpos"], [data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"]):not(:where([data-astryx-theme] [data-astryx-theme]))) { color-scheme: dark; }
+  html[data-theme="light"]:where([data-astryx-theme="stackpos"], [data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"]) { color-scheme: light; }
+  html[data-theme="dark"]:where([data-astryx-theme="stackpos"], [data-astryx-theme="stackpos-touch"], [data-astryx-theme="stackpos-display"]) { color-scheme: dark; }
 
 @scope (:where([data-astryx-theme="stackpos"])) to ([data-astryx-theme]) {
   :scope {

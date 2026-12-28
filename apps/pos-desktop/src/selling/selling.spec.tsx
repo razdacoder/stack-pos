@@ -244,7 +244,10 @@ describe('the cart', () => {
     const shown = () => within(screen.getByRole('list', { name: 'Products' })).getAllByRole('listitem').length;
     expect(shown()).toBe(60);
     fireEvent.scroll(screen.getByRole('list', { name: 'Products' }).parentElement!);
-    await answers();
+    // A few per frame, never all 60 at once: that held the scroll still on the real till.
+    expect(shown()).toBeGreaterThan(60);
+    expect(shown()).toBeLessThanOrEqual(72);
+    for (let frame = 0; frame < 30; frame++) await pass(16);
     expect(shown()).toBe(120);
     fireEvent.change(screen.getByLabelText(/Find a product/), { target: { value: 'sku-9999' } });
     await answers();

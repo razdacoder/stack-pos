@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@astryxdesign/cli@0.7.32': 884eddbc54bc91cd9ac29d5e4f307bb7550446911818b256435ec13d45fe9ef9
+
 importers:
 
   .:
@@ -708,7 +711,7 @@ importers:
     devDependencies:
       '@astryxdesign/cli':
         specifier: 0.7.32
-        version: 0.7.32(@astryxdesign/core@0.7.32(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 0.7.32(patch_hash=884eddbc54bc91cd9ac29d5e4f307bb7550446911818b256435ec13d45fe9ef9)(@astryxdesign/core@0.7.32(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@stackpos/config':
         specifier: workspace:*
         version: link:../config
@@ -4909,7 +4912,7 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@astryxdesign/cli@0.7.32(@astryxdesign/core@0.7.32(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@astryxdesign/cli@0.7.32(patch_hash=884eddbc54bc91cd9ac29d5e4f307bb7550446911818b256435ec13d45fe9ef9)(@astryxdesign/core@0.7.32(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/parser': 7.29.17
