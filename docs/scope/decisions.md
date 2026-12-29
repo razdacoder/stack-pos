@@ -92,16 +92,16 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 15. Shifts & cash reconciliation
 
-**Approved:** no
+**Approved:** yes
 
 - **D15.1** · needs you · Must a shift be open before a till can sell?
   - Suggested: Yes for any sale, with a per branch switch to turn the rule off.
   - Why: Without it cash cannot be matched to a person. Some small shops may find it a burden.
-  - Answer:
+  - Answer: Yes for any sale, with a per branch switch to turn the rule off.
 - **D15.2** · needs you · Does the cashier see the expected cash before counting?
   - Suggested: No, a blind count. The difference shows after they confirm, and to managers.
   - Why: Showing it first lets a cashier type the expected figure and pocket the rest.
-  - Answer:
+  - Answer: No, a blind count. The difference shows after they confirm, and to managers.
 - **D15.3** · safe default · One drawer, one shift?
   - Answer: One open shift per till, owned by the person who opened it. Others may sell in it, and each sale keeps its own cashier.
   - Why: The schema already allows one open shift per till, and small shops share a drawer.
