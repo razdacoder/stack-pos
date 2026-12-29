@@ -77,6 +77,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 - **43. Marketing site**: home, a page per vertical, pricing and contact (no self serve signup) · needs a decision
 - **44. Multiple languages**: UI beyond English · needs a decision
 
+**Decisions:** the open design questions for the remaining features, with answers, are in [decisions.md](decisions.md). `/autopilot` builds from them.
+
 ## Legend
 
 **The decision box.** Every feature carries exactly one, the sub task whose label ends with `(spec)`. Its wording varies (`Design it (spec)` normally, `Decide the stack (spec)` on Stack & architecture), so skills locate it by that `(spec)` suffix, never by an exact label. Every other box is an execution box and `/architect` never ticks one.

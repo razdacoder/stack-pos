@@ -11,6 +11,8 @@ Intake flow at the till: customer, items with tag codes, colour, brand and condi
 Move orders through received, processing, ready and collected; lists for due today, overdue and ready for pickup; collection found by tag, phone or order number.
 **Done when:** collection is blocked until the balance is paid unless a manager overrides; the overdue list is correct across timezones; the balance can be paid at collection.
 - [ ] Build it: `/develop laundry tracking & collection`
+- [ ] Verify it: `/check verify laundry tracking & collection`
+- [ ] Test it: `/test laundry tracking & collection`
 
 ### 28. Customer notifications · needs a decision
 A notification interface plus one SMS or WhatsApp provider, sending a ready for pickup notice to laundry customers.
