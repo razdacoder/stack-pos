@@ -61,16 +61,16 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 14. Staff, roles & permissions
 
-**Approved:** no
+**Approved:** yes
 
 - **D14.1** · needs you · How does a manager approve something at the till, such as a void, a refund or a big discount?
   - Suggested: The manager types their own PIN in a box on the cashier's screen. It works offline, covers that one action, and is written in the audit log.
   - Why: This is the main guard against theft at the till, so it should match how your shops work.
-  - Answer:
+  - Answer: The manager types their own PIN in a box on the cashier's screen. It works offline, covers that one action, and is written in the audit log.
 - **D14.2** · needs you · Can an owner create their own roles, or only use the built in ones?
   - Suggested: Built in roles only for the pilot (owner, manager, cashier and the module roles), with owners able to switch single permissions on or off for manager and cashier.
   - Why: Most shops need no more, and a full role builder is easy to misuse. It can be added later without a data change.
-  - Answer:
+  - Answer: Built in roles only for the pilot (owner, manager, cashier and the module roles), with owners able to switch single permissions on or off for manager and cashier.
 - **D14.3** · safe default · Who signs in where?
   - Answer: Owners and managers sign in to the dashboard with email and password, and to the till with a PIN. Cashiers and module roles use the till only.
   - Why: Fits what feature 10 built.
