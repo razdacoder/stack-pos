@@ -83,7 +83,12 @@ export type TillOrderSummary = z.infer<typeof tillOrderSummarySchema>;
 
 /** `list_orders`: newest first. */
 export const listOrdersArgsSchema = contract(
-  z.object({ openOnly: z.boolean().optional(), limit: safeCountSchema.optional() }),
+  z.object({
+    openOnly: z.boolean().optional(),
+    /** Only completed sales this till made as who it is now. */
+    ownSales: z.boolean().optional(),
+    limit: safeCountSchema.optional(),
+  }),
   { id: 'ListOrdersArgs', boundary: 'tauri' },
 );
 export const listOrdersResultSchema = contract(z.object({ orders: z.array(tillOrderSummarySchema) }), {

@@ -1,0 +1,130 @@
+{
+  "picture": {
+    "copyLabel": "COPY",
+    "blocks": [
+      {
+        "type": "logo",
+        "fallback": "Mama's"
+      },
+      {
+        "type": "text",
+        "text": "Test print",
+        "align": "center",
+        "size": "large",
+        "bold": true
+      },
+      {
+        "type": "pair",
+        "start": "Till",
+        "end": "Front (T01)",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "24 Dec 2026, 11:15",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "text",
+        "text": "The bars below must touch both sides of the paper. If one is missing, choose a narrower paper.",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "edges"
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "Signs and letters",
+        "end": "₦12,345.67",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "₦ ₵ Ṣọlá Ọlábísí Ɗanladi Ƙasim",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "barcode",
+        "value": "T01-000000"
+      }
+    ]
+  },
+  "text": {
+    "copyLabel": "COPY",
+    "blocks": [
+      {
+        "type": "logo",
+        "fallback": "Mama's"
+      },
+      {
+        "type": "text",
+        "text": "Test print",
+        "align": "center",
+        "size": "large",
+        "bold": true
+      },
+      {
+        "type": "pair",
+        "start": "Till",
+        "end": "Front (T01)",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "24 Dec 2026, 11:15",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "text",
+        "text": "The bars below must touch both sides of the paper. If one is missing, choose a narrower paper.",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "edges"
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "Signs and letters",
+        "end": "NGN 12,345.67",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "₦ ₵ Ṣọlá Ọlábísí Ɗanladi Ƙasim",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "barcode",
+        "value": "T01-000000"
+      }
+    ]
+  }
+}

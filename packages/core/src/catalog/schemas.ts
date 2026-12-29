@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { nameSchema } from '../setup/schemas.js';
 import { productIdSchema, taxRateIdSchema } from '../values/ids.js';
 import { nonNegativeMoneySchema } from '../values/money.js';
+import { rowVersionSchema } from '../values/row-version.js';
 
 export const MAX_PRODUCT_NAME_LENGTH = 120;
 export const MAX_SKU_LENGTH = 64;
@@ -55,15 +56,12 @@ const productFields = {
 export const productCreateSchema = z.object({ id: productIdSchema, ...productFields });
 export type ProductCreate = z.infer<typeof productCreateSchema>;
 
-/** A product's version: a Postgres transaction ID, as text. */
-const versionSchema = z.string().regex(/^[0-9]{1,20}$/);
-
 /** `PUT /api/v1/products/:id`: the whole form. */
-export const productUpdateSchema = z.object({ version: versionSchema, ...productFields });
+export const productUpdateSchema = z.object({ version: rowVersionSchema, ...productFields });
 export type ProductUpdate = z.infer<typeof productUpdateSchema>;
 
 /** `POST /api/v1/products/:id/archive`. */
-export const productArchiveSchema = z.object({ version: versionSchema });
+export const productArchiveSchema = z.object({ version: rowVersionSchema });
 export type ProductArchive = z.infer<typeof productArchiveSchema>;
 
 /** `GET /api/v1/products` query. */

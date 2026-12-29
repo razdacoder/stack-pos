@@ -25,6 +25,24 @@ import {
   tillStaffSchema,
 } from './orders.js';
 import {
+  findPrintersArgsSchema,
+  findPrintersResultSchema,
+  openDrawerArgsSchema,
+  openDrawerForSaleArgsSchema,
+  openDrawerForSaleResultSchema,
+  openDrawerResultSchema,
+  printerSettingsArgsSchema,
+  printerSettingsResultSchema,
+  printReceiptArgsSchema,
+  printReceiptResultSchema,
+  receiptFactsArgsSchema,
+  receiptFactsSchema,
+  savePrinterSettingsArgsSchema,
+  savePrinterSettingsResultSchema,
+  testPrintArgsSchema,
+  testPrintResultSchema,
+} from './printing.js';
+import {
   pairTillArgsSchema,
   resetStoreArgsSchema,
   setServerAddressArgsSchema,
@@ -52,6 +70,14 @@ export const tauriCommands = {
   log_in: { args: logInArgsSchema, result: tillStaffSchema },
   log_out: { args: logOutArgsSchema, result: logOutResultSchema },
   current_staff: { args: currentStaffArgsSchema, result: currentStaffResultSchema },
+  printer_settings: { args: printerSettingsArgsSchema, result: printerSettingsResultSchema },
+  save_printer_settings: { args: savePrinterSettingsArgsSchema, result: savePrinterSettingsResultSchema },
+  find_printers: { args: findPrintersArgsSchema, result: findPrintersResultSchema },
+  test_print: { args: testPrintArgsSchema, result: testPrintResultSchema },
+  receipt_facts: { args: receiptFactsArgsSchema, result: receiptFactsSchema },
+  print_receipt: { args: printReceiptArgsSchema, result: printReceiptResultSchema },
+  open_drawer_for_sale: { args: openDrawerForSaleArgsSchema, result: openDrawerForSaleResultSchema },
+  open_drawer: { args: openDrawerArgsSchema, result: openDrawerResultSchema },
 } as const satisfies Record<string, { args: z.ZodObject; result: z.ZodType }>;
 
 export type TauriCommandName = keyof typeof tauriCommands;

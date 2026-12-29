@@ -158,6 +158,25 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::DiscountId"
     },
+    "DrawerOpenedPayload": {
+      "properties": {
+        "occurredAt": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        }
+      },
+      "required": ["userId", "occurredAt"],
+      "type": "object",
+      "x-boundary": "sync"
+    },
+    "DrawerOpeningId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string",
+      "x-boundary": "value",
+      "x-rust": "crate::ids::DrawerOpeningId"
+    },
     "EntityId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "type": "string",
@@ -193,6 +212,40 @@
       "required": ["error"],
       "type": "object",
       "x-boundary": "common"
+    },
+    "FindPrintersArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "FindPrintersResult": {
+      "properties": {
+        "serialPorts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "system": {
+          "items": {
+            "properties": {
+              "isDefault": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name", "isDefault"],
+            "title": "InstalledPrinter",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["system", "serialPorts"],
+      "type": "object",
+      "x-boundary": "tauri"
     },
     "GetOrderArgs": {
       "properties": {
@@ -242,6 +295,9 @@
           "$ref": "#/definitions/SafeCount"
         },
         "openOnly": {
+          "type": "boolean"
+        },
+        "ownSales": {
           "type": "boolean"
         }
       },
@@ -357,6 +413,36 @@
       "type": "integer",
       "x-boundary": "value",
       "x-rust": "crate::NonNegativeMoney"
+    },
+    "OpenDrawerArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "OpenDrawerForSaleArgs": {
+      "properties": {
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        }
+      },
+      "required": ["orderId"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "OpenDrawerForSaleResult": {
+      "properties": {
+        "opened": {
+          "type": "boolean"
+        }
+      },
+      "required": ["opened"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "OpenDrawerResult": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
     },
     "OrderDiscountId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -1189,6 +1275,136 @@
       "required": ["taxRateId", "name", "rateBp", "inclusive", "amount"],
       "type": "object",
       "x-boundary": "common"
+    },
+    "PrintMode": {
+      "enum": ["picture", "text"],
+      "type": "string",
+      "x-boundary": "tauri"
+    },
+    "PrintOutcome": {
+      "enum": ["printed", "sent"],
+      "type": "string",
+      "x-boundary": "tauri"
+    },
+    "PrintReceiptArgs": {
+      "properties": {
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        },
+        "receipt": {
+          "$ref": "#/definitions/ReceiptDocument"
+        }
+      },
+      "required": ["orderId", "receipt"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "PrintReceiptResult": {
+      "properties": {
+        "copy": {
+          "type": "boolean"
+        },
+        "outcome": {
+          "$ref": "#/definitions/PrintOutcome"
+        }
+      },
+      "required": ["outcome", "copy"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "PrinterConnection": {
+      "oneOf": [
+        {
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "const": "system",
+              "type": "string"
+            }
+          },
+          "required": ["type", "name"],
+          "title": "SystemPrinter",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "host": {
+              "type": "string"
+            },
+            "port": {
+              "$ref": "#/definitions/SafeCount"
+            },
+            "type": {
+              "const": "network",
+              "type": "string"
+            }
+          },
+          "required": ["type", "host", "port"],
+          "title": "NetworkPrinter",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "baud": {
+              "$ref": "#/definitions/SafeCount"
+            },
+            "port": {
+              "type": "string"
+            },
+            "type": {
+              "const": "serial",
+              "type": "string"
+            }
+          },
+          "required": ["type", "port", "baud"],
+          "title": "SerialPrinter",
+          "type": "object"
+        }
+      ],
+      "x-boundary": "tauri"
+    },
+    "PrinterSettings": {
+      "properties": {
+        "autoPrint": {
+          "type": "boolean"
+        },
+        "connection": {
+          "$ref": "#/definitions/PrinterConnection"
+        },
+        "cutter": {
+          "type": "boolean"
+        },
+        "dots": {
+          "$ref": "#/definitions/SafeCount"
+        },
+        "drawer": {
+          "enum": ["none", "pin2", "pin5"],
+          "title": "DrawerPin",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/definitions/PrintMode"
+        }
+      },
+      "required": ["connection", "dots", "mode", "cutter", "drawer", "autoPrint"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "PrinterSettingsArgs": {
+      "properties": {},
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "PrinterSettingsResult": {
+      "properties": {
+        "settings": {
+          "$ref": "#/definitions/PrinterSettings"
+        }
+      },
+      "type": "object",
+      "x-boundary": "tauri"
     },
     "ProductId": {
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -2117,6 +2333,186 @@
       "x-boundary": "value",
       "x-rust": "crate::QuantityMilli"
     },
+    "ReceiptBlock": {
+      "oneOf": [
+        {
+          "properties": {
+            "fallback": {
+              "type": "string"
+            },
+            "type": {
+              "const": "logo",
+              "type": "string"
+            }
+          },
+          "required": ["type", "fallback"],
+          "title": "ReceiptLogo",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "align": {
+              "enum": ["start", "center"],
+              "title": "ReceiptAlign",
+              "type": "string"
+            },
+            "bold": {
+              "type": "boolean"
+            },
+            "size": {
+              "enum": ["normal", "large"],
+              "title": "ReceiptSize",
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "type": {
+              "const": "text",
+              "type": "string"
+            }
+          },
+          "required": ["type", "text", "align", "size", "bold"],
+          "title": "ReceiptText",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "bold": {
+              "type": "boolean"
+            },
+            "end": {
+              "type": "string"
+            },
+            "size": {
+              "enum": ["normal", "large"],
+              "title": "ReceiptSize",
+              "type": "string"
+            },
+            "start": {
+              "type": "string"
+            },
+            "type": {
+              "const": "pair",
+              "type": "string"
+            }
+          },
+          "required": ["type", "start", "end", "size", "bold"],
+          "title": "ReceiptPair",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "rule",
+              "type": "string"
+            }
+          },
+          "required": ["type"],
+          "title": "ReceiptRule",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "barcode",
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": ["type", "value"],
+          "title": "ReceiptBarcode",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "edges",
+              "type": "string"
+            }
+          },
+          "required": ["type"],
+          "title": "ReceiptEdges",
+          "type": "object"
+        }
+      ],
+      "x-boundary": "tauri"
+    },
+    "ReceiptDocument": {
+      "properties": {
+        "blocks": {
+          "items": {
+            "$ref": "#/definitions/ReceiptBlock"
+          },
+          "type": "array"
+        },
+        "copyLabel": {
+          "type": "string"
+        }
+      },
+      "required": ["blocks", "copyLabel"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "ReceiptFacts": {
+      "properties": {
+        "branch": {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "phoneNumber": {
+              "type": "string"
+            },
+            "receiptFooter": {
+              "type": "string"
+            }
+          },
+          "required": ["name"],
+          "title": "ReceiptBranch",
+          "type": "object"
+        },
+        "businessName": {
+          "type": "string"
+        },
+        "currency": {
+          "$ref": "#/definitions/Currency"
+        },
+        "hasLogo": {
+          "type": "boolean"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "order": {
+          "$ref": "#/definitions/TillOrder"
+        },
+        "sellerName": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": ["order", "businessName", "hasLogo", "currency", "locale", "timezone", "branch"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "ReceiptFactsArgs": {
+      "properties": {
+        "orderId": {
+          "$ref": "#/definitions/OrderId"
+        }
+      },
+      "required": ["orderId"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "RemovedOrderRows": {
       "properties": {
         "discounts": {
@@ -2159,6 +2555,26 @@
       "type": "integer",
       "x-boundary": "value",
       "x-rust": "crate::SafeCount"
+    },
+    "SavePrinterSettingsArgs": {
+      "properties": {
+        "settings": {
+          "$ref": "#/definitions/PrinterSettings"
+        }
+      },
+      "required": ["settings"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "SavePrinterSettingsResult": {
+      "properties": {
+        "settings": {
+          "$ref": "#/definitions/PrinterSettings"
+        }
+      },
+      "required": ["settings"],
+      "type": "object",
+      "x-boundary": "tauri"
     },
     "SellableItem": {
       "properties": {
@@ -2539,6 +2955,29 @@
       "x-boundary": "value",
       "x-rust": "crate::ids::TaxRateId"
     },
+    "TestPrintArgs": {
+      "properties": {
+        "receipt": {
+          "$ref": "#/definitions/ReceiptDocument"
+        },
+        "settings": {
+          "$ref": "#/definitions/PrinterSettings"
+        }
+      },
+      "required": ["receipt"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
+    "TestPrintResult": {
+      "properties": {
+        "outcome": {
+          "$ref": "#/definitions/PrintOutcome"
+        }
+      },
+      "required": ["outcome"],
+      "type": "object",
+      "x-boundary": "tauri"
+    },
     "TillBranding": {
       "properties": {
         "accent": {
@@ -2610,7 +3049,7 @@
     "TillEventType": {
       "anyOf": [
         {
-          "enum": ["order.saved", "order.edited", "order.moved", "payment.recorded"],
+          "enum": ["order.saved", "order.edited", "order.moved", "payment.recorded", "drawer.opened"],
           "type": "string"
         },
         {
@@ -2863,18 +3302,26 @@
     "branding_state",
     "commit_order",
     "current_staff",
+    "find_printers",
     "get_order",
     "list_orders",
     "list_staff",
     "log_in",
     "log_out",
     "module_state",
+    "open_drawer",
+    "open_drawer_for_sale",
     "pair_till",
+    "print_receipt",
+    "printer_settings",
+    "receipt_facts",
     "reset_store",
+    "save_printer_settings",
     "sellable_items",
     "set_server_address",
     "sync_now",
     "sync_status",
-    "take_over_order"
+    "take_over_order",
+    "test_print"
   ]
 }

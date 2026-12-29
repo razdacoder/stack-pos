@@ -125,6 +125,10 @@ export type OrderItemTaxId = z.infer<typeof orderItemTaxIdSchema>;
 export const orderDiscountIdSchema = defineId('OrderDiscount');
 export type OrderDiscountId = z.infer<typeof orderDiscountIdSchema>;
 
+/** One opening of a cash drawer without a sale. */
+export const drawerOpeningIdSchema = defineId('DrawerOpening');
+export type DrawerOpeningId = z.infer<typeof drawerOpeningIdSchema>;
+
 /** The thing a till event is about, whatever kind it is (its `entity` says which). */
 export const entityIdSchema = defineId('Entity');
 export type EntityId = z.infer<typeof entityIdSchema>;

@@ -10,19 +10,27 @@ pub const TAURI_COMMANDS: &[&str] = &[
     "branding_state",
     "commit_order",
     "current_staff",
+    "find_printers",
     "get_order",
     "list_orders",
     "list_staff",
     "log_in",
     "log_out",
     "module_state",
+    "open_drawer",
+    "open_drawer_for_sale",
     "pair_till",
+    "print_receipt",
+    "printer_settings",
+    "receipt_facts",
     "reset_store",
+    "save_printer_settings",
     "sellable_items",
     "set_server_address",
     "sync_now",
     "sync_status",
     "take_over_order",
+    "test_print",
 ];
 /// Contracts on the `value` boundary.
 pub mod value {
@@ -41,6 +49,7 @@ pub mod value {
     pub use crate::ids::CategoryId;
     pub use crate::ids::CustomerId;
     pub use crate::ids::DiscountId;
+    pub use crate::ids::DrawerOpeningId;
     pub use crate::ids::EntityId;
     pub use crate::ids::JobId;
     pub use crate::ids::ModifierGroupId;
@@ -77,6 +86,7 @@ pub mod common {
 }
 /// Contracts on the `sync` boundary.
 pub mod sync {
+    pub use crate::DrawerOpenedPayload;
     pub use crate::OrderDiscountRow;
     pub use crate::OrderEditedPayload;
     pub use crate::OrderItemModifierRow;
@@ -145,6 +155,8 @@ pub mod tauri {
     pub use crate::CommitOrderResult;
     pub use crate::CurrentStaffArgs;
     pub use crate::CurrentStaffResult;
+    pub use crate::FindPrintersArgs;
+    pub use crate::FindPrintersResult;
     pub use crate::GetOrderArgs;
     pub use crate::ListOrdersArgs;
     pub use crate::ListOrdersResult;
@@ -155,12 +167,30 @@ pub mod tauri {
     pub use crate::LogOutResult;
     pub use crate::ModuleState;
     pub use crate::ModuleStateArgs;
+    pub use crate::OpenDrawerArgs;
+    pub use crate::OpenDrawerForSaleArgs;
+    pub use crate::OpenDrawerForSaleResult;
+    pub use crate::OpenDrawerResult;
     pub use crate::OrderStep;
     pub use crate::PairTillArgs;
     pub use crate::PinLockedDetails;
     pub use crate::PinWrongDetails;
+    pub use crate::PrintMode;
+    pub use crate::PrintOutcome;
+    pub use crate::PrintReceiptArgs;
+    pub use crate::PrintReceiptResult;
+    pub use crate::PrinterConnection;
+    pub use crate::PrinterSettings;
+    pub use crate::PrinterSettingsArgs;
+    pub use crate::PrinterSettingsResult;
+    pub use crate::ReceiptBlock;
+    pub use crate::ReceiptDocument;
+    pub use crate::ReceiptFacts;
+    pub use crate::ReceiptFactsArgs;
     pub use crate::RemovedOrderRows;
     pub use crate::ResetStoreArgs;
+    pub use crate::SavePrinterSettingsArgs;
+    pub use crate::SavePrinterSettingsResult;
     pub use crate::SellableItem;
     pub use crate::SellableItemsArgs;
     pub use crate::SellableItemsResult;
@@ -169,6 +199,8 @@ pub mod tauri {
     pub use crate::SyncStatus;
     pub use crate::SyncStatusArgs;
     pub use crate::TakeOverOrderArgs;
+    pub use crate::TestPrintArgs;
+    pub use crate::TestPrintResult;
     pub use crate::TillBranding;
     pub use crate::TillBrandingLogo;
     pub use crate::TillIdentity;
@@ -285,6 +317,56 @@ pub struct CurrentStaffResult {
     )]
     pub staff: ::std::option::Option<TillStaff>,
 }
+#[doc = "`DrawerOpenedPayload`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct DrawerOpenedPayload {
+    #[serde(rename = "occurredAt")]
+    pub occurred_at: crate::Timestamp,
+    #[serde(rename = "userId")]
+    pub user_id: crate::ids::UserId,
+}
+#[doc = "`DrawerPin`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum DrawerPin {
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "pin2")]
+    Pin2,
+    #[serde(rename = "pin5")]
+    Pin5,
+}
+impl ::std::convert::TryFrom<&str> for DrawerPin {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for DrawerPin {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for DrawerPin {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::None => f.write_str("none"),
+            Self::Pin2 => f.write_str("pin2"),
+            Self::Pin5 => f.write_str("pin5"),
+        }
+    }
+}
+impl ::std::str::FromStr for DrawerPin {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "none" => Ok(Self::None),
+            "pin2" => Ok(Self::Pin2),
+            "pin5" => Ok(Self::Pin5),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
 #[doc = "`ErrorBody`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct ErrorBody {
@@ -302,11 +384,45 @@ pub struct ErrorBody {
 pub struct ErrorResponse {
     pub error: ErrorBody,
 }
+#[doc = "`FindPrintersArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct FindPrintersArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for FindPrintersArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<FindPrintersArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: FindPrintersArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for FindPrintersArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`FindPrintersResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct FindPrintersResult {
+    #[serde(rename = "serialPorts")]
+    pub serial_ports: ::std::vec::Vec<::std::string::String>,
+    pub system: ::std::vec::Vec<InstalledPrinter>,
+}
 #[doc = "`GetOrderArgs`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct GetOrderArgs {
     #[serde(rename = "orderId")]
     pub order_id: crate::ids::OrderId,
+}
+#[doc = "`InstalledPrinter`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct InstalledPrinter {
+    #[serde(rename = "isDefault")]
+    pub is_default: bool,
+    pub name: ::std::string::String,
 }
 #[doc = "`JobHeader`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -333,6 +449,13 @@ pub struct ListOrdersArgs {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub open_only: ::std::option::Option<bool>,
+    #[serde(
+        rename = "ownSales",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub own_sales: ::std::option::Option<bool>,
 }
 #[doc = "`ListOrdersResult`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -446,6 +569,57 @@ impl ::std::convert::From<ModuleStateArgs> for ::serde_json::Map<::std::string::
     }
 }
 impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for ModuleStateArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`OpenDrawerArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct OpenDrawerArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for OpenDrawerArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<OpenDrawerArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: OpenDrawerArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for OpenDrawerArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`OpenDrawerForSaleArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct OpenDrawerForSaleArgs {
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+}
+#[doc = "`OpenDrawerForSaleResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct OpenDrawerForSaleResult {
+    pub opened: bool,
+}
+#[doc = "`OpenDrawerResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct OpenDrawerResult(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for OpenDrawerResult {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<OpenDrawerResult> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: OpenDrawerResult) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for OpenDrawerResult {
     fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
         Self(value)
     }
@@ -1300,6 +1474,156 @@ pub struct PricedTax {
     #[serde(rename = "taxRateId")]
     pub tax_rate_id: crate::ids::TaxRateId,
 }
+#[doc = "`PrintMode`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum PrintMode {
+    #[serde(rename = "picture")]
+    Picture,
+    #[serde(rename = "text")]
+    Text,
+}
+impl ::std::convert::TryFrom<&str> for PrintMode {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PrintMode {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for PrintMode {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Picture => f.write_str("picture"),
+            Self::Text => f.write_str("text"),
+        }
+    }
+}
+impl ::std::str::FromStr for PrintMode {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "picture" => Ok(Self::Picture),
+            "text" => Ok(Self::Text),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`PrintOutcome`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum PrintOutcome {
+    #[serde(rename = "printed")]
+    Printed,
+    #[serde(rename = "sent")]
+    Sent,
+}
+impl ::std::convert::TryFrom<&str> for PrintOutcome {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PrintOutcome {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for PrintOutcome {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Printed => f.write_str("printed"),
+            Self::Sent => f.write_str("sent"),
+        }
+    }
+}
+impl ::std::str::FromStr for PrintOutcome {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "printed" => Ok(Self::Printed),
+            "sent" => Ok(Self::Sent),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`PrintReceiptArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PrintReceiptArgs {
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+    pub receipt: ReceiptDocument,
+}
+#[doc = "`PrintReceiptResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct PrintReceiptResult {
+    pub copy: bool,
+    pub outcome: PrintOutcome,
+}
+#[doc = "`PrinterConnection`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+#[serde(tag = "type")]
+pub enum PrinterConnection {
+    #[doc = "SystemPrinter"]
+    #[serde(rename = "system")]
+    System { name: ::std::string::String },
+    #[doc = "NetworkPrinter"]
+    #[serde(rename = "network")]
+    Network {
+        host: ::std::string::String,
+        port: crate::SafeCount,
+    },
+    #[doc = "SerialPrinter"]
+    #[serde(rename = "serial")]
+    Serial {
+        baud: crate::SafeCount,
+        port: ::std::string::String,
+    },
+}
+#[doc = "`PrinterSettings`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct PrinterSettings {
+    #[serde(rename = "autoPrint")]
+    pub auto_print: bool,
+    pub connection: PrinterConnection,
+    pub cutter: bool,
+    pub dots: crate::SafeCount,
+    pub drawer: DrawerPin,
+    pub mode: PrintMode,
+}
+#[doc = "`PrinterSettingsArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[serde(transparent)]
+pub struct PrinterSettingsArgs(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for PrinterSettingsArgs {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ::std::convert::From<PrinterSettingsArgs> for ::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn from(value: PrinterSettingsArgs) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>> for PrinterSettingsArgs {
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
+    }
+}
+#[doc = "`PrinterSettingsResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, PartialEq)]
+pub struct PrinterSettingsResult {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub settings: ::std::option::Option<PrinterSettings>,
+}
 #[doc = "`PulledBranch`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct PulledBranch {
@@ -2142,6 +2466,173 @@ pub struct PushResult {
     pub event_id: crate::ids::SyncEventId,
     pub outcome: crate::open::PushOutcome,
 }
+#[doc = "`ReceiptAlign`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum ReceiptAlign {
+    #[serde(rename = "start")]
+    Start,
+    #[serde(rename = "center")]
+    Center,
+}
+impl ::std::convert::TryFrom<&str> for ReceiptAlign {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ReceiptAlign {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for ReceiptAlign {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Start => f.write_str("start"),
+            Self::Center => f.write_str("center"),
+        }
+    }
+}
+impl ::std::str::FromStr for ReceiptAlign {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "start" => Ok(Self::Start),
+            "center" => Ok(Self::Center),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+#[doc = "`ReceiptBlock`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(tag = "type")]
+pub enum ReceiptBlock {
+    #[doc = "ReceiptLogo"]
+    #[serde(rename = "logo")]
+    Logo { fallback: ::std::string::String },
+    #[doc = "ReceiptText"]
+    #[serde(rename = "text")]
+    Text {
+        align: ReceiptAlign,
+        bold: bool,
+        size: ReceiptSize,
+        text: ::std::string::String,
+    },
+    #[doc = "ReceiptPair"]
+    #[serde(rename = "pair")]
+    Pair {
+        bold: bool,
+        end: ::std::string::String,
+        size: ReceiptSize,
+        start: ::std::string::String,
+    },
+    #[doc = "ReceiptRule"]
+    #[serde(rename = "rule")]
+    Rule,
+    #[doc = "ReceiptBarcode"]
+    #[serde(rename = "barcode")]
+    Barcode { value: ::std::string::String },
+    #[doc = "ReceiptEdges"]
+    #[serde(rename = "edges")]
+    Edges,
+}
+#[doc = "`ReceiptBranch`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct ReceiptBranch {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub address: ::std::option::Option<::std::string::String>,
+    pub name: ::std::string::String,
+    #[serde(
+        rename = "phoneNumber",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub phone_number: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "receiptFooter",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub receipt_footer: ::std::option::Option<::std::string::String>,
+}
+#[doc = "`ReceiptDocument`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct ReceiptDocument {
+    pub blocks: ::std::vec::Vec<ReceiptBlock>,
+    #[serde(rename = "copyLabel")]
+    pub copy_label: ::std::string::String,
+}
+#[doc = "`ReceiptFacts`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct ReceiptFacts {
+    pub branch: ReceiptBranch,
+    #[serde(rename = "businessName")]
+    pub business_name: ::std::string::String,
+    pub currency: crate::Currency,
+    #[serde(rename = "hasLogo")]
+    pub has_logo: bool,
+    pub locale: ::std::string::String,
+    pub order: TillOrder,
+    #[serde(
+        rename = "sellerName",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub seller_name: ::std::option::Option<::std::string::String>,
+    pub timezone: ::std::string::String,
+}
+#[doc = "`ReceiptFactsArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct ReceiptFactsArgs {
+    #[serde(rename = "orderId")]
+    pub order_id: crate::ids::OrderId,
+}
+#[doc = "`ReceiptSize`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum ReceiptSize {
+    #[serde(rename = "normal")]
+    Normal,
+    #[serde(rename = "large")]
+    Large,
+}
+impl ::std::convert::TryFrom<&str> for ReceiptSize {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ReceiptSize {
+    type Error = self::error::ConversionError;
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::fmt::Display for ReceiptSize {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Normal => f.write_str("normal"),
+            Self::Large => f.write_str("large"),
+        }
+    }
+}
+impl ::std::str::FromStr for ReceiptSize {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "normal" => Ok(Self::Normal),
+            "large" => Ok(Self::Large),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
 #[doc = "`RemovedOrderRows`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 pub struct RemovedOrderRows {
@@ -2168,6 +2659,16 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
     fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
         Self(value)
     }
+}
+#[doc = "`SavePrinterSettingsArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SavePrinterSettingsArgs {
+    pub settings: PrinterSettings,
+}
+#[doc = "`SavePrinterSettingsResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct SavePrinterSettingsResult {
+    pub settings: PrinterSettings,
 }
 #[doc = "`SellableItem`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -2467,6 +2968,22 @@ pub struct TakeOverRequest {
     pub envelope: SyncEnvelope,
     #[serde(rename = "userId")]
     pub user_id: crate::ids::UserId,
+}
+#[doc = "`TestPrintArgs`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+pub struct TestPrintArgs {
+    pub receipt: ReceiptDocument,
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub settings: ::std::option::Option<PrinterSettings>,
+}
+#[doc = "`TestPrintResult`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct TestPrintResult {
+    pub outcome: PrintOutcome,
 }
 #[doc = "`TillBranding`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
