@@ -8,20 +8,20 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 12. Deployment bundle & installer
 
-**Approved:** no
+**Approved:** yes
 
 - **D12.1** · needs you · Which server can autopilot use to prove a clean install, with a domain pointing at it?
   - Suggested: Prove it in CI and in a local virtual machine first, with Caddy's own test certificate. You run it once on a real Ubuntu 24.04 VPS with a real domain before the first pilot.
   - Why: The done line asks for a clean VPS with HTTPS. That needs a server and a domain only you can provide.
-  - Answer:
+  - Answer: Prove it in CI and in a local virtual machine first, with Caddy's own test certificate. You run it once on a real Ubuntu 24.04 VPS with a real domain before the first pilot.
 - **D12.2** · needs you · Will you pay for a Windows code signing certificate now?
   - Suggested: Not yet. Build the CI step so it signs when the secret is there, and ship unsigned installers for tests until the first pilot.
   - Why: It costs money each year and needs identity checks. Without it Windows warns people when they install the till.
-  - Answer:
+  - Answer: Not yet. Build the CI step so it signs when the secret is there, and ship unsigned installers for tests until the first pilot.
 - **D12.3** · needs you · Are the container images private, and how does a customer's server get them?
   - Suggested: Private images on GHCR, with one read only pull token per deployment that you can revoke.
   - Why: Public images are simpler to install but give the product away.
-  - Answer:
+  - Answer: Private images on GHCR, with one read only pull token per deployment that you can revoke.
 - **D12.4** · safe default · Which systems does the install script support?
   - Answer: Ubuntu 24.04 LTS on amd64 and arm64, at least 2 CPUs and 4 GB of memory. The script installs Docker when it is missing, checks the machine first and says plainly what is wrong.
   - Why: One system tested well beats several half tested.
