@@ -37,12 +37,12 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 13. Error reporting & health
 
-**Approved:** no
+**Approved:** yes
 
 - **D13.1** · needs you · Where do error and crash reports go?
   - Suggested: Store them in the deployment's own database and show them on the status page. Add an optional setting for a Sentry compatible address, off by default, that you can switch on per deployment.
   - Why: Works with no internet and no extra company handling data. The setting lets you watch pilots from one place later.
-  - Answer:
+  - Answer: Store them in the deployment's own database and show them on the status page. Add an optional setting for a Sentry compatible address, off by default, that you can switch on per deployment.
 - **D13.2** · safe default · How is personal data kept out?
   - Answer: Reports carry only allowed fields: error type, stack, route pattern, IDs, version and till code. Never request bodies, names, phones, emails or notes. A test sends an error stuffed with personal data and checks that none comes out.
   - Why: A list of what may go in is safer than a list of what must stay out.
