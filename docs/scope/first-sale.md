@@ -61,7 +61,7 @@ spec [0009](../specs/0009-first-sale-thread/index.md) · code in `packages/core/
 - [x] Verify it: `/check verify first sale thread`
 - [x] Test it: `/test first sale thread`
 
-### 11. Receipt printing & cash drawer · in-progress
+### 11. Receipt printing & cash drawer · done
 Thermal receipts (80mm and 58mm) and cash drawer kick from the till, plus a test print screen.
 **Done when:** the first sale prints a correct receipt with branch footer and opens the drawer on a supported printer; a test print works from settings; printing failure never blocks a sale.
 spec [0010](../specs/0010-receipt-printing-cash-drawer/index.md) · code in `packages/core/src/{receipts,branches}`, `packages/core/src/contracts/tauri/printing.ts`, `crates/printing`, `apps/pos-desktop/src/printing`, `apps/pos-desktop/src-tauri/src/{printing,store/printing.rs}`, `apps/api/src/branches`, `apps/api/src/sync/drawer-applier.ts`, `apps/dashboard/src/branches`, `packages/db/drizzle/20261229084000_printing_permissions`

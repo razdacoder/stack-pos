@@ -11,7 +11,7 @@ Use Node 26 and the local Postgres 18. You need a paired till, one person with e
 - [x] `pnpm --filter pos-desktop test` and `pnpm --filter pos-desktop test:browser` → the finished sale, Printer and Receipts screens pass → AC-1, AC-7, AC-10 to AC-13
 - [x] `pnpm --filter api test:integration` → drawer records, branch edits and the role migration pass → AC-15 to AC-18
 - [x] `pnpm --filter dashboard test:e2e` → two people edit one branch, and the second sees both versions → AC-17
-- [ ] Push the branch → the "Receipts drawn on Windows" job and the till job pass in CI → AC-4, AC-19. Task 1 of the build plan stays open until this passes
+- [x] Push the branch → the "Receipts drawn on Windows" job and the till job pass in CI → AC-4, AC-19. Task 1 of the build plan stays open until this passes
 
 ## UI / manual
 
