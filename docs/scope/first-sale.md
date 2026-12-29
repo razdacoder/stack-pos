@@ -72,5 +72,5 @@ spec [0010](../specs/0010-receipt-printing-cash-drawer/index.md) · code in `pac
   - [x] Every printer: installed and serial printers, text mode, printer state and clear problem messages (AC-5 to AC-7, AC-10, AC-11, AC-14)
   - [x] Copies and the drawer: COPY mark, last 50 sales, new permissions, drawer button with its audit record (AC-12, AC-13, AC-15 to AC-18)
   - [x] Branch details: edit name, address, phone and footer in the dashboard (AC-17)
-- [ ] Verify it: `/check verify receipt printing & cash drawer`
+- [x] Verify it: `/check verify receipt printing & cash drawer`
 - [ ] Test it: `/test receipt printing & cash drawer`
