@@ -545,6 +545,64 @@ export type BranchesControllerListV1Responses = {
 
 export type BranchesControllerListV1Response = BranchesControllerListV1Responses[keyof BranchesControllerListV1Responses];
 
+export type BranchesControllerDetailsV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/branches/details';
+};
+
+export type BranchesControllerDetailsV1Responses = {
+    /**
+     * Live branches with their details.
+     */
+    200: {
+        branches: Array<{
+            id: string;
+            code: string;
+            name: string;
+            address: string | null;
+            phoneNumber: string | null;
+            receiptFooter: string | null;
+            version: string;
+        }>;
+    };
+};
+
+export type BranchesControllerDetailsV1Response = BranchesControllerDetailsV1Responses[keyof BranchesControllerDetailsV1Responses];
+
+export type BranchesControllerUpdateV1Data = {
+    body: {
+        version: string;
+        name: string;
+        address?: string;
+        phoneNumber?: string;
+        receiptFooter?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/branches/{id}';
+};
+
+export type BranchesControllerUpdateV1Responses = {
+    /**
+     * The branch after the change.
+     */
+    200: {
+        id: string;
+        code: string;
+        name: string;
+        address: string | null;
+        phoneNumber: string | null;
+        receiptFooter: string | null;
+        version: string;
+    };
+};
+
+export type BranchesControllerUpdateV1Response = BranchesControllerUpdateV1Responses[keyof BranchesControllerUpdateV1Responses];
+
 export type ProductsControllerListV1Data = {
     body?: never;
     path?: never;
@@ -1146,7 +1204,7 @@ export type SyncControllerPushV1Data = {
             seq: number;
             entity: string;
             entityId: string;
-            type: 'order.saved' | 'order.edited' | 'order.moved' | 'payment.recorded' | string;
+            type: 'order.saved' | 'order.edited' | 'order.moved' | 'payment.recorded' | 'drawer.opened' | string;
             payload: unknown;
         }>;
     };

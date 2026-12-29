@@ -464,6 +464,58 @@ describe('sync push', () => {
     expect([huge.statusCode, errorOf(huge).code]).toEqual([413, 'payload_too_large']);
   });
 
+  describe('the drawer opened without a sale (spec 0010, AC-15 and AC-16)', () => {
+    const rowsOf = (openingId: string) =>
+      t.db
+        .select()
+        .from(schema.auditLog)
+        .where(sql`${schema.auditLog.changes} ->> 'openingId' = ${openingId}`);
+
+    it('leaves exactly one audit row, however often and however late it comes', async () => {
+      const opener = await staff('opener', ['drawer.open']);
+      const event = till.drawerOpened(opener, new Date('2026-12-01T09:30:00.000Z'));
+      const pushed = await till.push([event]);
+      expect(pushed.results.map((r) => r.outcome)).toEqual(['applied']);
+      expect(pushed.orders).toEqual([]);
+      expect(await till.outcomes([event])).toEqual(['applied']);
+      await t.pool.query('DELETE FROM sync_receipts WHERE event_id = $1', [event.id]);
+      const twice = await Promise.all([till.outcomes([event]), till.outcomes([event])]);
+      expect(twice).toEqual([['applied'], ['applied']]);
+      const rows = await rowsOf(event.entityId);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        action: 'drawer.opened',
+        actorUserId: opener,
+        entity: 'till',
+        entityId: till.id,
+        tillId: till.id,
+        changes: { openingId: event.entityId },
+        occurredAt: new Date('2026-12-01T09:30:00.000Z'),
+        ip: null,
+        requestId: null,
+      });
+      expect(await reasonsOf(event.entityId)).toEqual([]);
+    });
+
+    it('keeps the row of someone who may not, and tells a manager', async () => {
+      const event = till.drawerOpened(cashier);
+      expect(await till.outcomes([event])).toEqual(['conflict']);
+      expect(await rowsOf(event.entityId)).toHaveLength(1);
+      expect(await reasonsOf(event.entityId)).toEqual(['permission_missing']);
+    });
+
+    it('parks one of a person the server does not know, without counting it as a sale', async () => {
+      const lonely = await FakeTill.pair(app, shop.branchId, cashier);
+      const event = lonely.drawerOpened(newId(userIdSchema));
+      expect(await lonely.outcomes([event])).toEqual(['parked']);
+      expect(await rowsOf(event.entityId)).toEqual([]);
+      const res = await asOwner(app, { method: 'GET', url: '/api/v1/tills' });
+      const row = tillsResponseSchema.parse(res.json()).tills.find(({ id }) => id === lonely.id);
+      expect(row?.parkedCount).toBe(0);
+      expect(await retry(lonely.id)).toEqual({ applied: 0, stillParked: 1 });
+    });
+  });
+
   it('keeps receipts of open and recent orders, and drops old ones', async () => {
     const [closed, open] = [till.sale(), till.rows([{ unitPrice: nonNegativeMoney(10) }])];
     const saved = till.saved(open);

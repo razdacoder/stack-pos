@@ -176,7 +176,8 @@ export class TillsService {
     const parked = db
       .select({ tillId: syncParkedEvents.tillId, n: count().as('n') })
       .from(syncParkedEvents)
-      .where(isNull(syncParkedEvents.resolvedAt))
+      // The page says "sales", so a waiting drawer record is not counted (spec 0010, AC-16).
+      .where(and(isNull(syncParkedEvents.resolvedAt), eq(syncParkedEvents.entity, 'order')))
       .groupBy(syncParkedEvents.tillId)
       .as('parked');
     const rows = await db

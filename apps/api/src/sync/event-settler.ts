@@ -10,6 +10,7 @@ import { UnitOfWork, type TransactionEvents } from '../module-system/unit-of-wor
 import { OrderWorkflow } from '../orders/order-workflow.service.js';
 import type { ApplyContext, ApplyOutcome, SourceTill, SyncApplier } from './applier.js';
 import { resolveConflicts, writeConflictOnce } from './conflicts.js';
+import { DrawerApplier } from './drawer-applier.js';
 import { classifyFailure, EventRejected, type ParkReason } from './failures.js';
 import { lockEntity } from './lock-entity.js';
 import { OrderAppliers } from './order-appliers.js';
@@ -60,9 +61,10 @@ export class EventSettler {
     private readonly workflow: OrderWorkflow,
     private readonly prices: PriceRecheck,
     orders: OrderAppliers,
+    drawer: DrawerApplier,
   ) {
     const appliers = new Map<string, { applier: SyncApplier; module: string | undefined }>();
-    for (const applier of orders.all) appliers.set(applier.type, { applier, module: undefined });
+    for (const applier of [...orders.all, drawer.applier]) appliers.set(applier.type, { applier, module: undefined });
     for (const { definition, syncAppliers = [] } of boot.registry) {
       for (const applier of syncAppliers) {
         if (!applier.type.startsWith(`${definition.key}.`) || appliers.has(applier.type)) {
