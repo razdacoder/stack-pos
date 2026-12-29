@@ -13,14 +13,17 @@ import {
   Step,
   Stepper,
   Text,
+  TextArea,
   VStack,
 } from '../index.js';
 
-// Spec 0009: what the setup wizard, the staff form, the order page and the till's login add to the kit.
+// Spec 0009: what the setup wizard, the staff form, the order page and the till's login add to the kit. Spec 0010 adds
+// the text area of the branch form.
 
 function Gallery() {
   const [tax, setTax] = useState('included');
   const [branches, setBranches] = useState(['yaba']);
+  const [note, setNote] = useState('Thank you');
   const [person, setPerson] = useState('nobody');
   return (
     <VStack gap={5}>
@@ -38,6 +41,7 @@ function Gallery() {
         <CheckboxListItem value="yaba" label="Yaba" />
         <CheckboxListItem value="ikeja" label="Ikeja" />
       </CheckboxList>
+      <TextArea label="Receipt footer" description="9 of 300 characters" value={note} onChange={setNote} rows={3} />
       <MetadataList>
         <MetadataListItem label="Cashier">Musa</MetadataListItem>
         <MetadataListItem label="Branch">Yaba</MetadataListItem>

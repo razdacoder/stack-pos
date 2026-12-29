@@ -24,6 +24,7 @@ const CORE_SECTIONS: readonly { readonly title: string; readonly links: readonly
   {
     title: 'Business',
     links: [
+      { to: '/settings/branches', label: 'Branches', permission: corePermissions.branchesManage },
       { to: '/settings/tills', label: 'Tills', permission: corePermissions.tillsManage },
       { to: '/settings/modules', label: 'Modules', permission: corePermissions.modulesManage },
       { to: '/settings/branding', label: 'Branding & region', permission: corePermissions.brandingManage },

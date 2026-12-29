@@ -18,6 +18,7 @@ import { Route as AppProductsRouteImport } from './routes/_app/products'
 import { Route as AppStaffRouteImport } from './routes/_app/staff'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
 import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders/$orderId'
+import { Route as AppSettingsBranchesRouteImport } from './routes/_app/settings/branches'
 import { Route as AppSettingsBrandingRouteImport } from './routes/_app/settings/branding'
 import { Route as AppSettingsModulesRouteImport } from './routes/_app/settings/modules'
 import { Route as AppSettingsStatusRouteImport } from './routes/_app/settings/status'
@@ -69,6 +70,11 @@ const AppOrdersOrderIdRoute = AppOrdersOrderIdRouteImport.update({
   path: '/orders/$orderId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsBranchesRoute = AppSettingsBranchesRouteImport.update({
+  id: '/settings/branches',
+  path: '/settings/branches',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsBrandingRoute = AppSettingsBrandingRouteImport.update({
   id: '/settings/branding',
   path: '/settings/branding',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof AppProductsRoute
   '/staff': typeof AppStaffRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
+  '/settings/branches': typeof AppSettingsBranchesRoute
   '/settings/branding': typeof AppSettingsBrandingRoute
   '/settings/modules': typeof AppSettingsModulesRoute
   '/settings/status': typeof AppSettingsStatusRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/products': typeof AppProductsRoute
   '/staff': typeof AppStaffRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
+  '/settings/branches': typeof AppSettingsBranchesRoute
   '/settings/branding': typeof AppSettingsBrandingRoute
   '/settings/modules': typeof AppSettingsModulesRoute
   '/settings/status': typeof AppSettingsStatusRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/_app/staff': typeof AppStaffRoute
   '/_app/': typeof AppIndexRoute
   '/_app/orders/$orderId': typeof AppOrdersOrderIdRoute
+  '/_app/settings/branches': typeof AppSettingsBranchesRoute
   '/_app/settings/branding': typeof AppSettingsBrandingRoute
   '/_app/settings/modules': typeof AppSettingsModulesRoute
   '/_app/settings/status': typeof AppSettingsStatusRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/staff'
     | '/orders/$orderId'
+    | '/settings/branches'
     | '/settings/branding'
     | '/settings/modules'
     | '/settings/status'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/staff'
     | '/orders/$orderId'
+    | '/settings/branches'
     | '/settings/branding'
     | '/settings/modules'
     | '/settings/status'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/_app/staff'
     | '/_app/'
     | '/_app/orders/$orderId'
+    | '/_app/settings/branches'
     | '/_app/settings/branding'
     | '/_app/settings/modules'
     | '/_app/settings/status'
@@ -281,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersOrderIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/branches': {
+      id: '/_app/settings/branches'
+      path: '/settings/branches'
+      fullPath: '/settings/branches'
+      preLoaderRoute: typeof AppSettingsBranchesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/branding': {
       id: '/_app/settings/branding'
       path: '/settings/branding'
@@ -355,6 +374,7 @@ interface AppRouteChildren {
   AppStaffRoute: typeof AppStaffRoute
   AppIndexRoute: typeof AppIndexRoute
   AppOrdersOrderIdRoute: typeof AppOrdersOrderIdRoute
+  AppSettingsBranchesRoute: typeof AppSettingsBranchesRoute
   AppSettingsBrandingRoute: typeof AppSettingsBrandingRoute
   AppSettingsModulesRoute: typeof AppSettingsModulesRoute
   AppSettingsStatusRoute: typeof AppSettingsStatusRoute
@@ -368,6 +388,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStaffRoute: AppStaffRoute,
   AppIndexRoute: AppIndexRoute,
   AppOrdersOrderIdRoute: AppOrdersOrderIdRoute,
+  AppSettingsBranchesRoute: AppSettingsBranchesRoute,
   AppSettingsBrandingRoute: AppSettingsBrandingRoute,
   AppSettingsModulesRoute: AppSettingsModulesRoute,
   AppSettingsStatusRoute: AppSettingsStatusRoute,
