@@ -1,0 +1,20 @@
+                      COPY
+                     Mama's
+                      Main
+------------------------------------------------
+Order                                 T01-000127
+24 Dec 2026, 11:15
+Cashier                                      Ada
+------------------------------------------------
+Extra long grain parboiled rice from the
+northern fields, washed, sorted twice and packed
+by hand in a woven bag of 50 kg
+1 x NGN 215.00                        NGN 215.00
+Product 2
+1 x NGN 9.99                            NGN 9.99
+------------------------------------------------
+TOTAL                                 NGN 224.99
+Cash                                  NGN 224.99
+Includes VAT 7.5%                      NGN 15.70
+[barcode T01-000127]
+

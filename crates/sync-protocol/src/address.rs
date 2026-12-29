@@ -70,6 +70,26 @@ fn is_local(url: &Url) -> bool {
     }
 }
 
+/// Is this address on the shop's own network, or this computer?
+pub fn is_local_ip(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(ip) => is_private_v4(ip),
+        IpAddr::V6(ip) => is_private_v6(ip),
+    }
+}
+
+/// The host someone typed for a device on the shop's own network, such as a printer, as something to connect to.
+/// `None` for anything else: a public address or name, or more than a host.
+pub fn local_host(typed: &str) -> Option<String> {
+    let typed = typed.trim();
+    if let Ok(ip) = typed.trim_start_matches('[').trim_end_matches(']').parse::<IpAddr>() {
+        return is_local_ip(ip).then(|| ip.to_string());
+    }
+    let url = parse(&format!("http://{typed}")).ok()?;
+    let only_name = !typed.contains([':', '/', '?', '#', '@', '\\']) && is_local(&url);
+    url.host_str().filter(|_| only_name).map(str::to_owned)
+}
+
 const fn is_private_v4(ip: Ipv4Addr) -> bool {
     ip.is_private() || ip.is_loopback() || ip.is_link_local()
 }
@@ -120,6 +140,33 @@ mod tests {
             "http://0x8.8.8.8",
         ] {
             assert_eq!(tried(public), Err(AddressError::NeedsHttps), "{public}");
+        }
+    }
+
+    #[test]
+    fn a_device_is_only_found_on_the_local_network() {
+        for (typed, host) in [
+            (" 192.168.1.50 ", "192.168.1.50"),
+            ("printer", "printer"),
+            ("Back-2.local", "back-2.local"),
+            ("fd00::1", "fd00::1"),
+            ("[::1]", "::1"),
+        ] {
+            assert_eq!(local_host(typed).as_deref(), Some(host), "{typed}");
+        }
+        for refused in [
+            "",
+            "8.8.8.8",
+            "0x8.8.8.8",
+            "printer.example.com",
+            "2001:db8::1",
+            "192.168.1.50:80",
+            "192.168.1.50:9100",
+            "http://192.168.1.50",
+            "192.168.1.50/x",
+            "a b",
+        ] {
+            assert_eq!(local_host(refused), None, "{refused}");
         }
     }
 

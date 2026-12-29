@@ -4,6 +4,7 @@ members = [
     "crates/worker",
     "crates/pos-types",
     "crates/pos-types-codegen",
+    "crates/printing",
     "crates/sync-protocol",
     "apps/pos-desktop/src-tauri",
 ]

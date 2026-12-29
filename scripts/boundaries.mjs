@@ -31,6 +31,7 @@ export const CORE_AREAS = [
   { root: 'crates/pos-types/src', exclude: ['generated.rs', 'open.rs'] },
   { root: 'crates/worker/src', exclude: [] },
   { root: 'crates/sync-protocol/src', exclude: [] },
+  { root: 'crates/printing/src', exclude: [] },
 ];
 
 export const SCANNED_EXTENSIONS = ['.ts', '.tsx', '.mts', '.mjs', '.js', '.rs'];

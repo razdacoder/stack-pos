@@ -1,0 +1,2 @@
+# The approved receipts are compared byte by byte, also on Windows.
+crates/printing/tests/approved/*.txt text eol=lf
