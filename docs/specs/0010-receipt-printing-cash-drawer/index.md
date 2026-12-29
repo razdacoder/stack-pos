@@ -341,7 +341,7 @@ No new environment variables. Development and CI on Linux may need `libcups2-dev
 Milestone 1 is the thin thread: a real sale through a real connection to paper bytes. Each later milestone thickens one part.
 
 **Milestone 1. One sale prints**
-1. [ ] Prove the libraries in a throwaway test: `cosmic-text` draws `₦ Ṣọlá Ɗanladi` from the bundled font alone with the same dots on Linux and Windows, `printers` lists and sends raw data, `serialport` builds without `libudev`. If one fails, take its runner up from [rationale.md](rationale.md) before going on, satisfies **AC-4**, **AC-6**
+1. [x] Prove the libraries in a throwaway test: `cosmic-text` draws `₦ Ṣọlá Ɗanladi` from the bundled font alone with the same dots on Linux and Windows, `printers` lists and sends raw data, `serialport` builds without `libudev`. If one fails, take its runner up from [rationale.md](rationale.md) before going on, satisfies **AC-4**, **AC-6**
 2. [x] Contracts in `printing.ts`, `ReceiptFacts`, the `receipt` and `drawer` screen props; `pnpm types:gen`, satisfies **AC-1**, **AC-2**
 3. [x] Core `buildReceipt` with all text parts of AC-2, checked against the pricing corpus, satisfies **AC-2**, **AC-3**
 4. [x] `crates/printing`: `text`, `pair` and `rule` blocks to a picture, `ESC @`, `GS v 0`, the picture safety rule, cut and pulse bytes; join the Cargo workspace and `CORE_AREAS` in `scripts/boundaries.mjs`, satisfies **AC-2**, **AC-4**, **AC-14**
