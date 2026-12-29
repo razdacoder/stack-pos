@@ -178,10 +178,32 @@ jobs:
           CI: true
         run: pnpm --filter dashboard test:e2e
 
+  printing-windows:
+    # Spec 0010, AC-4: the approved receipts are drawn on Linux. A till on Windows must draw the very same dots.
+    name: Receipts drawn on Windows
+    runs-on: windows-2025
+    timeout-minutes: 20
+
+    env:
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Receipts match the approved ones
+        run: cargo test -p printing
+
   till:
     # Spec 0008, AC-27 and AC-28: the till's Rust core against a real API and Postgres (with random network
     # failures), a big shop on a slow line, and the first sale from an empty database to the dashboard with both real
-    # apps (spec 0009, AC-24). Kept out of the main job.
+    # apps (spec 0009, AC-24), printed on a fake network printer (spec 0010, AC-19). Kept out of the main job.
     name: Till (real API, full app, size)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
