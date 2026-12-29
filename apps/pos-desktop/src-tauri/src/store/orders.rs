@@ -65,7 +65,14 @@ impl Store {
                 return Err(StoreError::rule("order_too_large", "This order is too big to save"));
             }
             let kind = step.type_.as_str().to_owned();
-            outbox::record(&tx, &till.till_id.to_string(), &order_id, &kind, &payload)?;
+            outbox::record(
+                &tx,
+                &till.till_id.to_string(),
+                outbox::ORDER,
+                &order_id,
+                &kind,
+                &payload,
+            )?;
         }
         let (till_code, order_seq, revision, status) = tx
             .prepare_cached("SELECT till_code, order_seq, revision, status FROM orders WHERE id = ?1")?
@@ -83,7 +90,7 @@ impl Store {
         })
     }
 
-    /// Orders of this branch, newest first.
+    /// Orders of this branch, newest first. With `own_sales`, only the sales this till completed itself.
     pub fn list_orders(&self, args: &ListOrdersArgs) -> Result<ListOrdersResult, StoreError> {
         let till = self.paired()?;
         let open = if args.open_only == Some(true) {
@@ -91,12 +98,17 @@ impl Store {
         } else {
             ""
         };
+        let own = if args.own_sales == Some(true) {
+            "AND t.till_id = ?3 AND t.kind = 'sale' AND t.completed_at IS NOT NULL AND t.voided_at IS NULL"
+        } else {
+            "AND ?3 IS NOT NULL"
+        };
         let limit = args.limit.map_or(DEFAULT_LIST, |n| n.get().min(MAX_LIST));
         let rows = read_rows(
             &self.conn,
             "orders",
-            &format!("WHERE t.branch_id = ?1 {open} ORDER BY t.occurred_at DESC, t.id DESC LIMIT ?2"),
-            params![till.branch_id.to_string(), limit],
+            &format!("WHERE t.branch_id = ?1 {open} {own} ORDER BY t.occurred_at DESC, t.id DESC LIMIT ?2"),
+            params![till.branch_id.to_string(), limit, till.till_id.to_string()],
         )?;
         let orders = rows
             .into_iter()
@@ -207,7 +219,10 @@ fn apply_step(
         TillEventType::OrderEdited => edit(conn, till, seller, order, step),
         TillEventType::OrderMoved => move_order(conn, till, seller, order, step),
         TillEventType::PaymentRecorded => pay(conn, till, seller, order, step),
-        TillEventType::Other(_) => Err(invalid("The till does not know this kind of change")),
+        // An opened drawer is no change to an order; Rust records it itself.
+        TillEventType::DrawerOpened | TillEventType::Other(_) => {
+            Err(invalid("The till does not know this kind of change"))
+        }
     }
 }
 

@@ -17,6 +17,18 @@ const MESSAGES: Readonly<Record<string, string>> = {
   store_failed: "The till's saved data had a problem. Try again.",
   upgrade_required: 'This app is too old for the server. Update Stackpos Till, then try again.',
   server_behind: 'The server is older than this app. Ask for the server to be updated.',
+  not_logged_in: 'Log in first.',
+  permission_missing: 'You are not allowed to do this. Ask a manager.',
+  order_missing: 'This till does not have that sale any more.',
+  no_printer: 'No printer is set up at this till.',
+  no_drawer: 'No cash drawer is set up at this till.',
+  printers_unavailable: "This computer can't list its printers right now. Try again.",
+  printer_address_invalid: "The printer has to be on the shop's own network. Its address looks like 192.168.1.50.",
+  printer_unreachable: "The till can't reach the printer. Check that it is on and connected.",
+  printer_no_paper: 'The printer is out of paper.',
+  printer_cover_open: "The printer's cover is open.",
+  printer_error: 'The printer reported an error. Switch it off and on, then try again.',
+  printer_busy: 'Too many prints are waiting. Give the printer a moment.',
   too_many_requests: 'Too many tries. Wait a minute, then try again.',
 };
 

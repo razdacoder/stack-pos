@@ -3,6 +3,8 @@ import {
   tillStaffSchema,
   type CommandError,
   type CommitOrderArgs,
+  type PrinterSettings,
+  type ReceiptDocument,
   type SellableItem,
   type TillModuleState,
   type TillStaff,
@@ -12,8 +14,17 @@ import { TILL } from '../sync-status/status.fixture.js';
 
 const id = (tail: number) => `019b5000-0000-7000-8000-${String(tail).padStart(12, '0')}`;
 
+const PERMISSIONS: Readonly<Record<string, readonly string[]>> = {
+  owner: ['orders.process', 'tills.manage', 'drawer.open'],
+};
+
 export function person(tail: number, name: string, roleKey = 'cashier'): TillStaff {
-  return tillStaffSchema.parse({ userId: id(tail), name, roleKey, permissions: ['orders.process'] });
+  return tillStaffSchema.parse({
+    userId: id(tail),
+    name,
+    roleKey,
+    permissions: PERMISSIONS[roleKey] ?? ['orders.process'],
+  });
 }
 
 export function item(tail: number, change: Record<string, unknown> = {}): SellableItem {
@@ -63,6 +74,14 @@ export class FakeCore {
   commit: 'works' | 'lose_answer' | 'fail' = 'works';
   /** While false, `get_order` fails without saying whether the order is there. */
   answersAboutOrders = true;
+  printer: PrinterSettings | null = null;
+  /** The error code every print and drawer command fails with, while set. */
+  printerTrouble: string | null = null;
+  /** What the printer can say after a good print. */
+  outcome: 'printed' | 'sent' = 'printed';
+  /** Everything the printer did, in order: `drawer`, or the first words of a receipt. */
+  readonly printed: string[] = [];
+  private readonly prints = new Map<string, { drawer?: true; receipt?: true }>();
   private readonly listeners = new Map<string, Set<() => void>>();
 
   listen = (event: string, onEvent: () => void) => {
@@ -94,10 +113,73 @@ export class FakeCore {
         return this.save(args as unknown as CommitOrderArgs);
       case 'get_order':
         return this.order(args['orderId'] as string);
+      case 'list_orders':
+        return { orders: [...this.orders.keys()].reverse().map((orderId) => this.order(orderId).summary) };
+      case 'printer_settings':
+        return this.printer ? { settings: this.printer } : {};
+      case 'save_printer_settings':
+        this.printer = args['settings'] as PrinterSettings;
+        return { settings: this.printer };
+      case 'find_printers':
+        return {
+          system: [
+            { name: 'Office', isDefault: false },
+            { name: 'Till_Printer', isDefault: true },
+          ],
+          serialPorts: ['/dev/ttyUSB0'],
+        };
+      case 'test_print':
+        this.work('test');
+        return { outcome: this.outcome };
+      case 'receipt_facts':
+        return this.facts(args['orderId'] as string);
+      case 'print_receipt':
+        return this.print(args as { orderId: string; receipt: ReceiptDocument });
+      case 'open_drawer_for_sale':
+        return this.openForSale(args['orderId'] as string);
+      case 'open_drawer':
+        this.work('drawer');
+        return {};
       default:
         throw refusal('internal_error');
     }
   };
+
+  private work(what: string) {
+    if (!this.printer) throw refusal('no_printer');
+    if (this.printerTrouble) throw refusal(this.printerTrouble);
+    this.printed.push(what);
+  }
+
+  private print({ orderId, receipt }: { orderId: string; receipt: ReceiptDocument }) {
+    const marks = this.prints.get(orderId) ?? {};
+    const copy = marks.receipt === true;
+    const total = receipt.blocks.find((block) => block.type === 'pair' && block.start === 'TOTAL');
+    this.work(`${copy ? 'copy' : 'receipt'} ${total?.type === 'pair' ? total.end : ''}`);
+    this.prints.set(orderId, { ...marks, receipt: true });
+    return { outcome: this.outcome, copy };
+  }
+
+  private openForSale(orderId: string) {
+    const marks = this.prints.get(orderId) ?? {};
+    if (marks.drawer || !this.printer || this.printer.drawer === 'none') return { opened: false };
+    this.work('drawer');
+    this.prints.set(orderId, { ...marks, drawer: true });
+    return { opened: true };
+  }
+
+  private facts(orderId: string) {
+    return {
+      order: this.order(orderId),
+      sellerName: this.loggedIn?.name,
+      businessName: 'Corner shop',
+      hasLogo: false,
+      currency: { code: 'NGN', minorUnitDigits: 2 },
+      locale: 'en-NG',
+      timezone: 'Africa/Lagos',
+      branch: { name: 'Main' },
+    };
+  }
 
   private logIn({ userId, pin }: { userId: string; pin: string }) {
     const found = this.staff.find((one) => one.userId === userId);
@@ -133,7 +215,7 @@ export class FakeCore {
       summary: {
         orderId,
         tillCode: TILL.code,
-        orderSeq: this.orders.size,
+        orderSeq: [...this.orders.keys()].indexOf(orderId) + 1,
         kind: 'sale',
         module: SELLING_MODULE,
         status: 'completed',

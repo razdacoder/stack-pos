@@ -1,6 +1,7 @@
 import type { SyncStatus } from '@stackpos/core';
 import { Banner, BrandMark, Button, HStack, StatusChip, Text, useBranding, VStack } from '@stackpos/ui';
 import { useState } from 'react';
+import { PrinterButtons } from '../printing/PrinterButtons.js';
 import { SyncDetails } from './SyncDetails.js';
 import { syncView } from './sync-view.js';
 import { useNow } from './use-now.js';
@@ -14,8 +15,8 @@ interface StatusBarProps {
 }
 
 /**
- * Always on screen: which till this is, whether it is online, how many sales wait (spec 0008, AC-25), and who is
- * logged in, with the button that locks the till.
+ * Always on screen: which till this is, whether it is online, how many sales wait (spec 0008, AC-25), the printer, and
+ * who is logged in, with the button that locks the till.
  */
 export function StatusBar({ status, onPairAgain, person, onLock }: StatusBarProps) {
   const { locale } = useBranding();
@@ -37,6 +38,7 @@ export function StatusBar({ status, onPairAgain, person, onLock }: StatusBarProp
             <StatusChip {...view.connection} />
             <StatusChip {...view.unsent} />
           </output>
+          {person && status.till && <PrinterButtons till={status.till} />}
           <Button label="Sync details" onClick={() => setOpen(true)} />
           {person && onLock && (
             <>

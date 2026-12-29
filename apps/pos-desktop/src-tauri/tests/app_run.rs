@@ -1,10 +1,11 @@
 //! The first sale from an empty database to the order in the dashboard, with both real apps (spec 0008, AC-28; spec
-//! 0009, AC-24). This test leads: it drives the till through `tauri-driver` and cuts its network, and runs the
+//! 0009, AC-24), with its receipt and drawer on a fake network printer (spec 0010, AC-19). This test leads: it drives the till through `tauri-driver` and cuts its network, and runs the
 //! dashboard's two parts in Playwright (`apps/dashboard/e2e/full`). Linux only, in its own CI job.
 //!
 //! Run with `pnpm test:till-app`, which first builds the API, the dashboard and a test build of the app. It needs
 //! Playwright's Chromium, `tauri-driver` and `WebKitWebDriver`; `TAURI_DRIVER` and `WEBKIT_WEB_DRIVER` name the last
-//! two when they are not on the PATH.
+//! two when they are not on the PATH. After a wanted change of the receipt, run it with `APPROVE=1` and look at
+//! `tests/approved/first_sale.png` before you commit it.
 #![cfg(target_os = "linux")]
 #![allow(clippy::unwrap_used)]
 
@@ -15,14 +16,19 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::{Duration, Instant};
 
+use image::{GrayImage, Luma};
+use printing::read_back::Seen;
 use serde_json::{Value, json};
-use support::{Network, Server, Trouble};
+use support::{FakePrinter, Mood, Network, Server, Trouble};
 use tokio::process::{Child, Command};
 
 const PATIENCE: Duration = Duration::from_secs(30);
 const SETUP_CODE: &str = "full-run-setup-code";
 const CASHIER: &str = "Bisi";
 const CASHIER_PIN: &str = "260713";
+/// The owner `apps/dashboard/e2e/full/people.ts` sets up.
+const OWNER: &str = "Ada Obi";
+const OWNER_PIN: &str = "482915";
 
 /// The copy `pnpm build:till-app-test` makes: `cargo test` replaces the one in `target/debug` with a plain build.
 fn app() -> PathBuf {
@@ -271,6 +277,18 @@ impl Driver {
         }
     }
 
+    /// Types over what a field holds.
+    async fn replace(&self, label: &str, text: &str) {
+        let element = self
+            .find(&format!("//input[@id=//label[contains(., \"{label}\")]/@for]"))
+            .await;
+        // End, then Backspace for each letter, as a person would. No field here holds more than this.
+        let keys = format!("\u{e010}{}{text}", "\u{e003}".repeat(12));
+        self.in_session(&format!("/element/{element}/value"), json!({ "text": keys }))
+            .await
+            .unwrap();
+    }
+
     async fn type_into(&self, label: &str, text: &str) {
         let element = self
             .find(&format!("//input[@id=//label[contains(., \"{label}\")]/@for]"))
@@ -296,6 +314,55 @@ fn is_our_app(process: &Path, folder: &Path) -> bool {
             .is_ok_and(|environ| environ.split(|byte| *byte == 0).any(|entry| entry == wanted.as_bytes()))
 }
 
+/// What came out of the printer, as one picture.
+fn receipt(printer: &FakePrinter) -> GrayImage {
+    let done = printer.done();
+    let parts: Vec<_> = done
+        .iter()
+        .filter_map(|seen| {
+            if let Seen::Picture(part) = seen {
+                Some(part)
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert!(parts.iter().all(|part| part.live_commands == 0));
+    let dots: Vec<u8> = parts
+        .iter()
+        .flat_map(|part| (0..part.rows).flat_map(move |y| (0..part.dots).map(move |x| part.is_black(x, y))))
+        .map(|black| if black { 0 } else { 255 })
+        .collect();
+    let width = parts[0].dots;
+    GrayImage::from_raw(width as u32, (dots.len() / width) as u32, dots).unwrap()
+}
+
+/// Compares with the approved receipt. Only the line with the date and time may differ, since that is today's.
+fn check_receipt(printed: &GrayImage) {
+    /// Where that line is, in rows of dots.
+    const DATE_LINE: std::ops::Range<u32> = 134..168;
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/approved/first_sale.png");
+    if std::env::var_os("APPROVE").is_some() {
+        printed.save(&path).unwrap();
+        return;
+    }
+    let approved = image::open(&path).unwrap().into_luma8();
+    assert_eq!(
+        printed.dimensions(),
+        approved.dimensions(),
+        "the receipt's size changed"
+    );
+    let same = |x, y| printed.get_pixel(x, y) == approved.get_pixel(x, y);
+    let other = (0..printed.height())
+        .filter(|y| !DATE_LINE.contains(y) && (0..printed.width()).any(|x| !same(x, *y)))
+        .collect::<Vec<_>>();
+    assert!(other.is_empty(), "these rows of the receipt differ: {other:?}");
+    let has_date = DATE_LINE
+        .into_iter()
+        .any(|y| (0..printed.width()).any(|x| *printed.get_pixel(x, y) == Luma([0])));
+    assert!(has_date, "the date and time are missing");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "drives the built app: pnpm test:till-app"]
 async fn the_first_sale_from_an_empty_database_to_the_dashboard() {
@@ -314,8 +381,19 @@ async fn the_first_sale_from_an_empty_database_to_the_dashboard() {
     driver.see("Who is selling?").await;
     driver.see("All sales sent").await;
 
-    // Everything from the PIN to the change works without the server.
+    // Everything from here to the change works without the server, also setting up the printer.
     network.set(Trouble::Cut).await;
+    let printer = FakePrinter::start(Mood::Fine);
+    driver.press_card(OWNER).await;
+    driver.enter(OWNER_PIN).await;
+    driver.press("Printer: Not set up").await;
+    driver.type_into("Address", "127.0.0.1").await;
+    driver.replace("Port", &printer.port.to_string()).await;
+    driver.press("Save").await;
+    // The dialog closes, and the button stops saying "Not set up".
+    driver.find("//button[normalize-space(.)=\"Printer\"]").await;
+    driver.press("Lock").await;
+
     driver.press_card(CASHIER).await;
     driver.enter(CASHIER_PIN).await;
     driver.press_card("Palm oil 1L").await;
@@ -324,6 +402,9 @@ async fn the_first_sale_from_an_empty_database_to_the_dashboard() {
     driver.press("Take payment").await;
     driver.see("Give change").await;
     driver.see("500.00").await;
+    driver.see("Receipt printed").await;
+    assert_eq!(printer.words(), ["pulse", "picture", "cut"]);
+    check_receipt(&receipt(&printer));
     driver.see("1 sale not sent").await;
     driver.see("Offline").await;
     assert_eq!(server.count("SELECT count(*) FROM orders").await, 0);
@@ -342,6 +423,8 @@ async fn the_first_sale_from_an_empty_database_to_the_dashboard() {
     assert_eq!(server.count(done).await, 1);
     assert_eq!(server.count("SELECT count(*) FROM orders").await, 1);
     assert_eq!(server.count("SELECT count(*) FROM payments").await, 1);
+    // Nothing prints or opens again by itself, not even after the power cut.
+    assert_eq!(printer.words(), ["pulse", "picture", "cut"]);
     driver.close().await;
 
     dashboard.run("after-sale").await;

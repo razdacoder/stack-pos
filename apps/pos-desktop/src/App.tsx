@@ -6,6 +6,7 @@ import { KeychainScreen } from './pairing/KeychainScreen.js';
 import { LockedScreen } from './pairing/LockedScreen.js';
 import { LostDataScreen } from './pairing/LostDataScreen.js';
 import { PairingScreen } from './pairing/PairingScreen.js';
+import { ReceiptPrinterProvider } from './printing/ReceiptPrinterProvider.js';
 import { SaleProvider } from './selling/SaleProvider.js';
 import { SellingScreen } from './selling/SellingScreen.js';
 import { SyncStatusProvider, useSyncStatus, type SyncSource } from './sync-status/SyncStatusProvider.js';
@@ -57,9 +58,11 @@ export function App({ source }: { source?: SyncSource }) {
     <SyncStatusProvider {...(source ? { source } : {})}>
       <ModuleHostProvider>
         <TillStaffProvider>
-          <SaleProvider>
-            <TillScreens />
-          </SaleProvider>
+          <ReceiptPrinterProvider>
+            <SaleProvider>
+              <TillScreens />
+            </SaleProvider>
+          </ReceiptPrinterProvider>
         </TillStaffProvider>
       </ModuleHostProvider>
     </SyncStatusProvider>

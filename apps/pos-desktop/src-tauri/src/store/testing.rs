@@ -25,6 +25,17 @@ pub fn empty_store() -> Store {
     Store::from_connection(migrations::in_memory()).unwrap()
 }
 
+impl Store {
+    /// The role with this key.
+    pub fn role_id(&self, key: &str) -> RoleId {
+        let id: String = self
+            .conn
+            .query_row("SELECT id FROM roles WHERE key = ?1", [key], |row| row.get(0))
+            .unwrap();
+        id.parse().unwrap()
+    }
+}
+
 /// A paired store that saved its first download.
 pub struct Shop {
     pub store: Store,

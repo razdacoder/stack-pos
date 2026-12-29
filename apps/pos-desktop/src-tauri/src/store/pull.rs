@@ -294,9 +294,17 @@ fn prune(conn: &Connection) -> Result<(), StoreError> {
         .collect::<Result<Vec<_>, _>>()?;
     for order in expired {
         delete_order(conn, &order)?;
-        conn.prepare_cached("DELETE FROM outbox WHERE entity_id = ?1")?
-            .execute([order])?;
+        for table in ["outbox WHERE entity_id", "order_prints WHERE order_id"] {
+            conn.prepare_cached(&format!("DELETE FROM {table} = ?1"))?
+                .execute([&order])?;
+        }
     }
+    // What was printed outlives the order's rows, which every sync writes again, until nothing can bring it back.
+    conn.prepare_cached(&format!(
+        "DELETE FROM order_prints WHERE max(coalesce(drawer_opened_at, ''), coalesce(first_printed_at, '')) < {long_ago}
+            AND NOT EXISTS (SELECT 1 FROM orders WHERE orders.id = order_prints.order_id)"
+    ))?
+    .execute([])?;
     // Events whose order is not here any more, such as one the server moved to another branch.
     conn.prepare_cached(&format!(
         "DELETE FROM outbox WHERE seq IN (

@@ -10,6 +10,7 @@ mod commands;
 mod login;
 mod logs;
 mod modules;
+pub mod printing;
 pub mod store;
 pub mod sync;
 pub mod till;
@@ -51,6 +52,14 @@ commands!(
     log_in,
     log_out,
     current_staff,
+    printer_settings,
+    save_printer_settings,
+    find_printers,
+    test_print,
+    receipt_facts,
+    print_receipt,
+    open_drawer_for_sale,
+    open_drawer,
 );
 
 /// Opens the till's data, then starts syncing. A second copy of the app stops here.

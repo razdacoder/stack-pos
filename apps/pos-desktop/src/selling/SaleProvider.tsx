@@ -24,6 +24,7 @@ import { CATALOG_CHANGED, useLiveCommand } from '../lib/use-live-command.js';
 import { useTillStaff } from '../login/TillStaffProvider.js';
 import { useAppliedModules, useModuleHost } from '../module-host/ModuleHostProvider.js';
 import { tillModules } from '../modules/registry.js';
+import { useReceiptPrinter } from '../printing/ReceiptPrinterProvider.js';
 import { useSyncStatus } from '../sync-status/SyncStatusProvider.js';
 
 /** How often to ask what became of a sale whose saving got no clear answer. */
@@ -72,6 +73,7 @@ export function SaleProvider({ children }: { children: ReactNode }) {
   const { person, lock } = useTillStaff();
   const host = useModuleHost();
   const applied = useAppliedModules();
+  const { afterSale, forgetSale, receipt, drawer } = useReceiptPrinter();
   const ready = status?.state === 'active' && status.ready;
   const items = useLiveCommand(sellableItems, CATALOG_CHANGED, ready);
 
@@ -117,6 +119,8 @@ export function SaleProvider({ children }: { children: ReactNode }) {
       busy.current = false;
       setSaleState('free');
       if (sold) {
+        // Only now, with the sale saved for sure: nothing about paper can hold it up (spec 0010, AC-9).
+        if (ids.current) afterSale(ids.current.orderId);
         clear();
         setFinished(sold);
         return;
@@ -126,7 +130,7 @@ export function SaleProvider({ children }: { children: ReactNode }) {
       if (code === 'not_logged_in' || code === 'seller_mismatch') lock();
       else setSaleError(commandMessage(failure.current));
     },
-    [clear, lock],
+    [clear, lock, afterSale],
   );
 
   /** Asks the till core whether the sale is there. Settles it, or leaves it `checking`. */
@@ -197,10 +201,15 @@ export function SaleProvider({ children }: { children: ReactNode }) {
             ...(saleError === undefined ? {} : { saleError }),
             sell: (tendered) => void sell(tendered),
             ...(finished ? { finished } : {}),
-            onNewSale: () => setFinished(undefined),
+            ...(finished && receipt ? { receipt } : {}),
+            ...(finished && drawer ? { drawer } : {}),
+            onNewSale: () => {
+              forgetSale();
+              setFinished(undefined);
+            },
           }
         : null,
-    [sellable, cart, priced, changeCart, person, saleState, saleError, sell, finished],
+    [sellable, cart, priced, changeCart, person, saleState, saleError, sell, finished, receipt, drawer, forgetSale],
   );
   const value = useMemo<SaleValue>(
     () => ({

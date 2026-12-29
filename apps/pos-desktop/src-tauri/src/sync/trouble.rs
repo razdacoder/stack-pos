@@ -2,7 +2,6 @@
 
 use std::time::Duration;
 
-use pos_types::SafeCount;
 use sync_protocol::{Backoff, CallError, codes};
 
 use super::connect::SyncError;
@@ -90,9 +89,7 @@ impl Till {
     /// Wipes a switched off till that has nothing left to send. Returns true when it did.
     pub(super) async fn wipe_when_done(&self) -> Result<bool, StoreError> {
         let done = self
-            .with_store(|store| {
-                Ok(store.identity()?.is_some_and(|till| till.revoked) && store.unsent()?.sales == SafeCount::ZERO)
-            })
+            .with_store(|store| Ok(store.identity()?.is_some_and(|till| till.revoked) && !store.unsent()?.any))
             .await?;
         if done {
             self.wipe().await?;

@@ -4,7 +4,7 @@ use std::fs::{self, File, TryLockError};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, mpsc};
+use std::sync::{Arc, PoisonError, mpsc};
 use std::thread;
 
 use pos_types::open::{SyncBlock, TillState};
@@ -12,6 +12,7 @@ use pos_types::tauri::{SyncStatus, TillIdentity};
 use pos_types::{ErrorBody, SafeCount, Timestamp};
 use tokio::sync::{Mutex, Notify, oneshot};
 
+use crate::printing::{Installed, Printer, SystemPrinters, Waits};
 use crate::store::secrets::{DB_KEY, DEVICE_TOKEN, KeychainUnavailable, Secrets};
 use crate::store::{
     OpenError, STORE_FILE, Store, StoreError, TillNote, error_body, read_note, remove_note, write_note,
@@ -68,14 +69,52 @@ impl Slot {
 
 type Job = Box<dyn FnOnce(&mut Slot) + Send>;
 
+/// The way to the store's thread. Copies of it hold nothing open: once the till closes, they all lead nowhere.
+#[derive(Clone)]
+pub struct StoreLink {
+    /// Empty only once the till closes.
+    jobs: Arc<std::sync::Mutex<Option<mpsc::Sender<Job>>>>,
+}
+
+fn store_gone() -> StoreError {
+    StoreError::Corrupt("the store thread stopped".to_owned())
+}
+
+impl StoreLink {
+    fn send(&self, job: Job) -> Result<(), StoreError> {
+        let jobs = self.jobs.lock().unwrap_or_else(PoisonError::into_inner);
+        jobs.as_ref()
+            .ok_or_else(store_gone)?
+            .send(job)
+            .map_err(|_| store_gone())
+    }
+
+    fn close(&self) {
+        *self.jobs.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+
+    /// Runs `job` on the open store and waits for it. Only for a thread that may stand still.
+    pub fn wait_for<R: Send + 'static>(
+        &self,
+        job: impl FnOnce(&mut Store) -> Result<R, StoreError> + Send + 'static,
+    ) -> Result<R, StoreError> {
+        let (answer, result) = mpsc::channel();
+        self.send(Box::new(move |slot| {
+            let _ = answer.send(slot.store().and_then(job));
+        }))?;
+        result.recv().map_err(|_| store_gone())?
+    }
+}
+
 /// The running till, shared by the commands and the sync loop.
 pub struct Till {
     folder: PathBuf,
     secrets: Arc<dyn Secrets>,
     app_version: String,
-    /// Empty only while the till closes.
-    jobs: Option<mpsc::Sender<Job>>,
+    store: StoreLink,
     store_thread: Option<thread::JoinHandle<()>>,
+    pub(crate) printer: Printer,
+    pub(crate) system_printers: Arc<dyn SystemPrinters>,
     online: AtomicBool,
     signal: Box<dyn Fn(Signal) + Send + Sync>,
     /// There is something to send.
@@ -127,6 +166,18 @@ impl Till {
         app_version: &str,
         signal: impl Fn(Signal) + Send + Sync + 'static,
     ) -> Result<Till, StartError> {
+        Till::start_with(folder, secrets, app_version, signal, Arc::new(Installed), Waits::REAL)
+    }
+
+    /// The same, with the system's printers and the patience a test wants.
+    pub fn start_with(
+        folder: PathBuf,
+        secrets: Arc<dyn Secrets>,
+        app_version: &str,
+        signal: impl Fn(Signal) + Send + Sync + 'static,
+        system_printers: Arc<dyn SystemPrinters>,
+        waits: Waits,
+    ) -> Result<Till, StartError> {
         fs::create_dir_all(&folder)?;
         let lock = File::create(folder.join("till.lock"))?;
         lock.try_lock().map_err(|error| match error {
@@ -144,12 +195,18 @@ impl Till {
                 note_unsent(&place, &mut slot, &mut noted);
             }
         })?;
+        let store = StoreLink {
+            jobs: Arc::new(std::sync::Mutex::new(Some(jobs))),
+        };
+        let printer = Printer::start(store.clone(), Arc::clone(&system_printers), waits)?;
         Ok(Till {
             folder,
             secrets,
             app_version: app_version.to_owned(),
-            jobs: Some(jobs),
+            store,
             store_thread: Some(store_thread),
+            printer,
+            system_printers,
             online: AtomicBool::new(false),
             signal: Box::new(signal),
             push_wake: Notify::new(),
@@ -173,16 +230,11 @@ impl Till {
         job: impl FnOnce(&mut Slot) -> Result<R, StoreError> + Send + 'static,
     ) -> Result<R, StoreError> {
         let (answer, result) = oneshot::channel();
-        let gone = || StoreError::Corrupt("the store thread stopped".to_owned());
-        self.jobs
-            .as_ref()
-            .ok_or_else(gone)?
-            .send(Box::new(move |slot| {
-                // Nobody listening means the caller gave up; the work is done either way.
-                let _ = answer.send(job(slot));
-            }))
-            .map_err(|_| gone())?;
-        result.await.map_err(|_| gone())?
+        self.store.send(Box::new(move |slot| {
+            // Nobody listening means the caller gave up; the work is done either way.
+            let _ = answer.send(job(slot));
+        }))?;
+        result.await.map_err(|_| store_gone())?
     }
 
     /// Runs `job` on the open store.
@@ -299,7 +351,7 @@ impl Till {
 impl Drop for Till {
     /// Closes the store before the lock goes, so the next copy never opens a file this one still writes.
     fn drop(&mut self) {
-        self.jobs = None;
+        self.store.close();
         if let Some(thread) = self.store_thread.take() {
             let _ = thread.join();
         }
@@ -324,7 +376,7 @@ fn sidecars(folder: &Path, file: &str) -> [PathBuf; 3] {
 fn wipe_slot(slot: &mut Slot, folder: &Path, secrets: &dyn Secrets) -> Result<(), StoreError> {
     let store = slot.store()?;
     // Checked here, on the store thread, so nothing can be added in between.
-    if store.unsent()?.sales > SafeCount::ZERO || !store.identity()?.is_some_and(|till| till.revoked) {
+    if store.unsent()?.any || !store.identity()?.is_some_and(|till| till.revoked) {
         return Err(StoreError::rule("not_wipeable", "The till still has sales to send"));
     }
     // Closes the file first: Windows won't delete an open one.
@@ -387,7 +439,7 @@ fn check_identity(store: &mut Store, secrets: &dyn Secrets) -> Result<Opened, St
     }
     if till.revoked {
         store.shrink()?;
-        if store.unsent()?.sales == SafeCount::ZERO {
+        if !store.unsent()?.any {
             return Ok(Opened::Finished);
         }
     }
