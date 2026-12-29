@@ -1,7 +1,7 @@
 # 0010. Receipt printing and cash drawer
 
 **Date**: 2026-12-28
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -342,30 +342,30 @@ Milestone 1 is the thin thread: a real sale through a real connection to paper b
 
 **Milestone 1. One sale prints**
 1. [ ] Prove the libraries in a throwaway test: `cosmic-text` draws `₦ Ṣọlá Ɗanladi` from the bundled font alone with the same dots on Linux and Windows, `printers` lists and sends raw data, `serialport` builds without `libudev`. If one fails, take its runner up from [rationale.md](rationale.md) before going on, satisfies **AC-4**, **AC-6**
-2. [ ] Contracts in `printing.ts`, `ReceiptFacts`, the `receipt` and `drawer` screen props; `pnpm types:gen`, satisfies **AC-1**, **AC-2**
-3. [ ] Core `buildReceipt` with all text parts of AC-2, checked against the pricing corpus, satisfies **AC-2**, **AC-3**
-4. [ ] `crates/printing`: `text`, `pair` and `rule` blocks to a picture, `ESC @`, `GS v 0`, the picture safety rule, cut and pulse bytes; join the Cargo workspace and `CORE_AREAS` in `scripts/boundaries.mjs`, satisfies **AC-2**, **AC-4**, **AC-14**
-5. [ ] Till migration `0003`, the settings and marks store, the printer thread, the network connection with its timeouts, satisfies **AC-6**, **AC-9**
-6. [ ] Commands `printer_settings`, `save_printer_settings`, `receipt_facts`, `print_receipt`, `open_drawer_for_sale`, with the fresh sale rule, satisfies **AC-1**, **AC-7**, **AC-14**
-7. [ ] `ReceiptPrinterProvider`, the flow after a sale, the receipt's state, the drawer message and their Try again on the finished sale, and a Printer dialog for network printers, satisfies **AC-1**, **AC-9**, **AC-10**, **AC-14**
-8. [ ] The fake printer (a TCP listener that reads the bytes back into pulses, pictures and cuts) and the CI run, satisfies **AC-19**
+2. [x] Contracts in `printing.ts`, `ReceiptFacts`, the `receipt` and `drawer` screen props; `pnpm types:gen`, satisfies **AC-1**, **AC-2**
+3. [x] Core `buildReceipt` with all text parts of AC-2, checked against the pricing corpus, satisfies **AC-2**, **AC-3**
+4. [x] `crates/printing`: `text`, `pair` and `rule` blocks to a picture, `ESC @`, `GS v 0`, the picture safety rule, cut and pulse bytes; join the Cargo workspace and `CORE_AREAS` in `scripts/boundaries.mjs`, satisfies **AC-2**, **AC-4**, **AC-14**
+5. [x] Till migration `0003`, the settings and marks store, the printer thread, the network connection with its timeouts, satisfies **AC-6**, **AC-9**
+6. [x] Commands `printer_settings`, `save_printer_settings`, `receipt_facts`, `print_receipt`, `open_drawer_for_sale`, with the fresh sale rule, satisfies **AC-1**, **AC-7**, **AC-14**
+7. [x] `ReceiptPrinterProvider`, the flow after a sale, the receipt's state, the drawer message and their Try again on the finished sale, and a Printer dialog for network printers, satisfies **AC-1**, **AC-9**, **AC-10**, **AC-14**
+8. [x] The fake printer (a TCP listener that reads the bytes back into pulses, pictures and cuts) and the CI run, satisfies **AC-19**
 
 **Milestone 2. The receipt is complete**
-9. [ ] Logo, barcode, `edges`, the three widths, wrapping, approved images, satisfies **AC-2**, **AC-4**
-10. [ ] `buildTestReceipt`, `test_print`, satisfies **AC-8**, **AC-7**
+9. [x] Logo, barcode, `edges`, the three widths, wrapping, approved images, satisfies **AC-2**, **AC-4**
+10. [x] `buildTestReceipt`, `test_print`, satisfies **AC-8**, **AC-7**
 
 **Milestone 3. Every printer**
-11. [ ] Installed printers and serial ports, `find_printers`, the rest of the Printer dialog, satisfies **AC-6**, **AC-7**
-12. [ ] Text mode and the currency code option of `formatMoney`, satisfies **AC-5**
-13. [ ] State questions before and after, before a drawer pulse too, the clear buffer command, and the words for each problem, satisfies **AC-10**, **AC-11**, **AC-14**
+11. [x] Installed printers and serial ports, `find_printers`, the rest of the Printer dialog, satisfies **AC-6**, **AC-7**
+12. [x] Text mode and the currency code option of `formatMoney`, satisfies **AC-5**
+13. [x] State questions before and after, before a drawer pulse too, the clear buffer command, and the words for each problem, satisfies **AC-10**, **AC-11**, **AC-14**
 
 **Milestone 4. Copies and the drawer**
-14. [ ] Copy mark, `list_orders` with `ownSales`, the Receipts dialog, satisfies **AC-12**, **AC-13**
-15. [ ] Permissions `drawer.open` and `branches.manage`, and the role migration, satisfies **AC-15**, **AC-17**, **AC-18**
-16. [ ] `outbox.entity`, the counting rules, `drawer.opened` contract, `open_drawer`, the server applier and the button. Land the server and till sides together, satisfies **AC-15**, **AC-16**
+14. [x] Copy mark, `list_orders` with `ownSales`, the Receipts dialog, satisfies **AC-12**, **AC-13**
+15. [x] Permissions `drawer.open` and `branches.manage`, and the role migration, satisfies **AC-15**, **AC-17**, **AC-18**
+16. [x] `outbox.entity`, the counting rules, `drawer.opened` contract, `open_drawer`, the server applier and the button. Land the server and till sides together, satisfies **AC-15**, **AC-16**
 
 **Milestone 5. Branch details**
-17. [ ] The two routes with the version check and audit row, `pnpm openapi`, the Settings page, and `settings/branches` in the permission based navigation, satisfies **AC-17**
+17. [x] The two routes with the version check and audit row, `pnpm openapi`, the Settings page, and `settings/branches` in the permission based navigation, satisfies **AC-17**
 
 ## Consequences
 
