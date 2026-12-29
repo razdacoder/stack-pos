@@ -120,7 +120,7 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 16. Catalog management
 
-**Approved:** no
+**Approved:** yes
 
 - **D16.1** · safe default · Can prices differ per branch?
   - Answer: Yes. A price set for the business, with an optional price and on or off switch per branch.
@@ -134,7 +134,7 @@ Specs win over this file. Once a feature has a spec, its section here is history
 - **D16.4** · needs you · Do prices include VAT by default?
   - Suggested: Yes. Prices include VAT at 7.5%, and the owner can change the rate and mark products as exempt or zero rated.
   - Why: Shelf prices in Nigerian shops normally include it. Confirm the rate and the exempt goods with an accountant.
-  - Answer:
+  - Answer: Yes. Prices include VAT at 7.5%, and the owner can change the rate and mark products as exempt or zero rated.
 - **D16.5** · safe default · Which discounts can be set up?
   - Answer: Percent or fixed amount, on an item or the whole order, each with a switch for "needs a manager". No scheduled offers, coupons or buy one get one.
   - Why: Matches the pricing engine from spec 0006.
@@ -147,12 +147,12 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 17. Retail selling screen
 
-**Approved:** no
+**Approved:** yes
 
 - **D17.1** · needs you · How much discount can a cashier give without a manager?
   - Suggested: Only the discounts set up in the catalog and not marked "needs a manager". A free typed discount or a changed price always needs approval.
   - Why: A business rule about trust, and a common leak.
-  - Answer:
+  - Answer: Only the discounts set up in the catalog and not marked "needs a manager". A free typed discount or a changed price always needs approval.
 - **D17.2** · safe default · How does scanning work?
   - Answer: Scanners act as a keyboard. A scan anywhere on the screen adds the item, a repeat raises the quantity, and an unknown code beeps and offers a search.
   - Why: Spec 0001 chose keyboard scanners and spec 0005 built the scanner guard.
@@ -174,16 +174,16 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 18. Customers & store credit
 
-**Approved:** no
+**Approved:** yes
 
 - **D18.1** · needs you · Can store credit be spent while the till is offline?
   - Suggested: No. Issuing and spending need the network. The till shows the last known balance and says why it cannot be used.
   - Why: Two offline tills could each spend the same balance. The safe choice costs some convenience.
-  - Answer:
+  - Answer: No. Issuing and spending need the network. The till shows the last known balance and says why it cannot be used.
 - **D18.2** · needs you · Can a customer buy on credit, so the balance goes below zero?
   - Suggested: Not in the MVP. The balance never goes below zero.
   - Why: Buying on trust is common in Nigerian shops, but it is a debt feature with limits, reminders and reports of its own.
-  - Answer:
+  - Answer: Not in the MVP. The balance never goes below zero.
 - **D18.3** · safe default · What identifies a customer?
   - Answer: The phone number, stored in international form, one active customer per number. The name is required, email and note are optional.
   - Why: Everyone has a phone number, and laundry pickup depends on it.
@@ -199,12 +199,12 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 19. Inventory & stock
 
-**Approved:** no
+**Approved:** yes
 
 - **D19.1** · needs you · Can a till sell an item the system says is out of stock?
   - Suggested: Yes, with a warning. Stock may go below zero, and such items show on a "check these" list.
   - Why: Counts are often wrong, and refusing a customer who holds the item loses a sale. Some owners prefer a hard stop.
-  - Answer:
+  - Answer: Yes, with a warning. Stock may go below zero, and such items show on a "check these" list.
 - **D19.2** · safe default · What is stock counted per?
   - Answer: Per variant per branch, on only for products that track it, and switched on per module.
   - Why: Matches the schema and the done line.
@@ -223,16 +223,16 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 20. Returns, refunds & exchanges
 
-**Approved:** no
+**Approved:** yes
 
 - **D20.1** · needs you · What is the return window, and are returns without a receipt allowed?
   - Suggested: 7 days by default, changeable per business, with a manager able to go past it. The original sale must always be found, by receipt barcode or search, so no return without a sale.
   - Why: A shop policy. Returns with no sale are the easiest way to steal cash.
-  - Answer:
+  - Answer: 7 days by default, changeable per business, with a manager able to go past it. The original sale must always be found, by receipt barcode or search, so no return without a sale.
 - **D20.2** · needs you · How is the money given back?
   - Suggested: In cash or store credit, or recorded as a manual card or transfer refund. Never more in cash than was paid in cash, unless a manager approves.
   - Why: Giving cash for card sales is a known fraud path, but refunds to cards are slow here.
-  - Answer:
+  - Answer: In cash or store credit, or recorded as a manual card or transfer refund. Never more in cash than was paid in cash, unless a manager approves.
 - **D20.3** · safe default · Can a return happen offline?
   - Answer: Yes when the till has the sale, with manager approval. The server checks again for double returns and flags them. Refunds to store credit need the network.
   - Why: Keeps the shop working while the server has the last word.
@@ -251,7 +251,7 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 45. Sync conflicts review
 
-**Approved:** no
+**Approved:** yes
 
 - **D45.1** · safe default · What can a manager do with a conflict?
   - Answer: Read it, open the order, write a note and mark it resolved. Parked events can also be tried again or dismissed. Resolving never changes an order by itself.
@@ -268,7 +268,7 @@ Specs win over this file. Once a feature has a spec, its section here is history
 
 ## 21. Job queue & worker
 
-**Approved:** no
+**Approved:** yes
 
 - **D21.1** · safe default · How many jobs at once?
   - Answer: 2 per job runner, at most 1 heavy export among them, changeable by an env value.
