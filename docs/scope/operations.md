@@ -45,3 +45,4 @@ Receipts and order records ready for Nigerian tax rules (VAT display, invoice nu
 Docs site covering install, setup wizard, pairing devices, printers, each vertical's daily workflow, backups and updates.
 **Done when:** the docs build as static output and cover a full install to first sale walkthrough for each vertical.
 - [ ] Build it: `/develop install & operator docs`
+- [ ] Verify it: `/check verify install & operator docs`
