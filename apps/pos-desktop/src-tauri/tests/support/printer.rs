@@ -17,6 +17,8 @@ pub enum Mood {
     Silent,
     NoPaper,
     CoverOpen,
+    /// Something else is wrong, such as a jammed cutter.
+    Faulty,
     /// The paper ends halfway through the next receipt.
     RunsOut,
     /// Answers how it is, then stops taking bytes.
@@ -151,6 +153,7 @@ fn answer(question: &Seen, mood: Mood) -> Option<u8> {
         (_, Mood::Silent) => None,
         (Seen::AskNow(2), Mood::NoPaper) => Some(0x32),
         (Seen::AskNow(2), Mood::CoverOpen) => Some(0x16),
+        (Seen::AskNow(2), Mood::Faulty) => Some(0x52),
         (Seen::AskNow(4), Mood::NoPaper) => Some(0x72),
         (Seen::AskNow(_), _) => Some(0x12),
         // In its turn, so never while something holds up the print.

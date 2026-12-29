@@ -119,5 +119,23 @@ describe('branch details', () => {
       await as('GET', '/api/v1/branches'),
     ];
     expect(denied.map((res) => res.statusCode)).toEqual([403, 403, 200]);
+    const url = `/api/v1/branches/${shop.branchId}`;
+    const stranger = await app.inject({ method: 'PUT', url, payload: { version, name: 'X' } });
+    expect(stranger.statusCode).toBe(401);
+    expect(await read()).toMatchObject({ version });
+  });
+
+  it('leaves an archived branch out of the list, and refuses to change it', async () => {
+    const closed = await seedShop(t.db);
+    const details = async () => {
+      const res = await asOwner(app, { method: 'GET', url: '/api/v1/branches/details' });
+      return branchDetailsResponseSchema.parse(res.json()).branches;
+    };
+    const before = (await details()).find(({ id }) => id === closed.branchId);
+    expect(before).toBeDefined();
+    await t.db.update(schema.branches).set({ archivedAt: new Date() }).where(eq(schema.branches.id, closed.branchId));
+    expect((await details()).map(({ id }) => id)).not.toContain(closed.branchId);
+    const refused = await save({ version: before!.version, name: 'Back' }, closed.branchId);
+    expect([refused.statusCode, errorOf(refused).code]).toEqual([404, 'branch_missing']);
   });
 });

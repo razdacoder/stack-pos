@@ -7,6 +7,8 @@ use pos_types::InstalledPrinter;
 use pos_types::ids::{OrderId, UserId};
 use pos_types::open::TillState;
 use pos_types::tauri::{PrintOutcome, PrinterSettings, ReceiptDocument};
+use printing::escpos::Pin;
+use printing::read_back::Seen;
 use serde_json::{Value, json};
 
 use super::{SystemPrinters, Waits};
@@ -31,6 +33,8 @@ const QUICK: Waits = Waits {
 #[derive(Default)]
 struct FakeSystem {
     paused: Mutex<bool>,
+    /// Takes nothing, as when the spooler is stopped.
+    broken: Mutex<bool>,
     got: Mutex<Vec<u8>>,
 }
 
@@ -47,6 +51,9 @@ impl SystemPrinters for FakeSystem {
     }
 
     fn send(&self, _name: &str, bytes: &[u8]) -> Result<(), String> {
+        if *self.broken.lock().unwrap() {
+            return Err("the spooler is stopped".to_owned());
+        }
         self.got.lock().unwrap().extend(bytes);
         Ok(())
     }
@@ -56,6 +63,7 @@ impl SystemPrinters for FakeSystem {
 struct Desk {
     till: Arc<Till>,
     system: Arc<FakeSystem>,
+    secrets: Arc<MemorySecrets>,
     shop: Shop,
     cashier: UserId,
     folder: std::path::PathBuf,
@@ -91,22 +99,27 @@ fn network(printer: &FakePrinter) -> PrinterSettings {
     settings(json!({ "type": "network", "host": "127.0.0.1", "port": printer.port }))
 }
 
+async fn start(folder: &std::path::Path, secrets: &Arc<MemorySecrets>, system: &Arc<FakeSystem>) -> Arc<Till> {
+    let till = Till::start_with(
+        folder.to_owned(),
+        Arc::clone(secrets) as _,
+        "0.1.0",
+        |_| {},
+        Arc::clone(system) as _,
+        QUICK,
+    );
+    let till = Arc::new(till.unwrap());
+    till.ensure_store().await.unwrap();
+    till
+}
+
 impl Desk {
     async fn open() -> Desk {
         let folder = std::env::temp_dir().join(format!("stackpos-print-{}", uuid::Uuid::now_v7()));
         let system = Arc::new(FakeSystem::default());
         let secrets = Arc::<MemorySecrets>::default();
         secrets.set(DEVICE_TOKEN, "spt_x").unwrap();
-        let till = Till::start_with(
-            folder.clone(),
-            secrets,
-            "0.1.0",
-            |_| {},
-            Arc::clone(&system) as _,
-            QUICK,
-        );
-        let till = Arc::new(till.unwrap());
-        till.ensure_store().await.unwrap();
+        let till = start(&folder, &secrets, &system).await;
         let (shop, cashier) = (Shop::new(), UserId::new());
         let (branch, owner) = (shop.branch, shop.user);
         till.with_store(move |store| {
@@ -145,6 +158,25 @@ impl Desk {
         Desk {
             till,
             system,
+            secrets,
+            shop,
+            cashier,
+            folder,
+        }
+    }
+
+    /// Closes the app and starts it again on the same files. Nobody is logged in after it.
+    async fn restart(mut self) -> Desk {
+        // Taken out first, because dropping a desk removes its folder.
+        let folder = std::mem::take(&mut self.folder);
+        let shop = std::mem::take(&mut self.shop);
+        let (system, secrets, cashier) = (Arc::clone(&self.system), Arc::clone(&self.secrets), self.cashier);
+        drop(self);
+        let till = start(&folder, &secrets, &system).await;
+        Desk {
+            till,
+            system,
+            secrets,
             shop,
             cashier,
             folder,
@@ -274,6 +306,7 @@ async fn each_trouble_has_its_name_and_a_retry_is_no_copy() {
     for (mood, problem) in [
         (Mood::NoPaper, "printer_no_paper"),
         (Mood::CoverOpen, "printer_cover_open"),
+        (Mood::Faulty, "printer_error"),
     ] {
         printer.set(mood);
         assert_eq!(code(&desk.print(order).await.unwrap_err()), problem);
@@ -424,6 +457,103 @@ async fn an_opened_drawer_leaves_a_record_that_is_no_sale() {
     desk.till.wipe().await.unwrap();
 }
 
+/// AC-7, AC-10, AC-12, AC-14.
+#[tokio::test]
+async fn a_restart_prints_nothing_by_itself_and_remembers_what_is_on_paper() {
+    let printer = FakePrinter::start(Mood::NoPaper);
+    let desk = Desk::with(&printer).await;
+    let order = desk.sell().await;
+    assert_eq!(code(&desk.print(order).await.unwrap_err()), "printer_no_paper");
+    printer.set(Mood::Fine);
+    printer.forget();
+
+    let desk = desk.restart().await;
+    desk.act_as(desk.shop.user).await;
+    let kept = desk.till.with_store(|store| store.printer_settings()).await.unwrap();
+    assert_eq!(kept, Some(network(&printer)));
+    // This test print would come after anything the till still held.
+    desk.till.test_print(receipt(), None).await.unwrap();
+    assert_eq!(printer.after_cuts(1), ["picture", "cut"]);
+    assert!(desk.till.open_drawer_for_sale(order).await.unwrap());
+    assert!(!desk.print(order).await.unwrap().copy, "the failed one was no print");
+
+    let desk = desk.restart().await;
+    desk.act_as(desk.shop.user).await;
+    assert!(!desk.till.open_drawer_for_sale(order).await.unwrap(), "opened before");
+    assert!(desk.print(order).await.unwrap().copy);
+}
+
+/// AC-7, AC-16.
+#[tokio::test]
+async fn pairing_again_keeps_the_printer_and_the_waiting_drawer_record() {
+    let printer = FakePrinter::start(Mood::Fine);
+    let desk = Desk::with(&printer).await;
+    desk.till.open_drawer().await.unwrap();
+    let branch = desk.shop.branch;
+    let old = desk
+        .till
+        .with_store(move |store| {
+            let old = store.identity()?.unwrap().till_id;
+            store.keep_identity("spt_old")?;
+            store.become_till(&testing::paired_as("T02", branch), "http://localhost:1/")?;
+            Ok(old)
+        })
+        .await
+        .unwrap();
+    desk.act_as(desk.shop.user).await;
+    let kept = desk.till.with_store(|store| store.printer_settings()).await.unwrap();
+    assert_eq!(kept, Some(network(&printer)));
+    let batch = desk
+        .till
+        .with_store(|store| store.next_batch(&Default::default()))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(batch.till_id, old, "it was opened at the till it was then");
+    assert_eq!(batch.events[0].type_.as_str(), "drawer.opened");
+    let status = desk.till.status().await.unwrap();
+    assert_eq!(status.unsent_sales.get(), 0);
+}
+
+/// AC-9.
+#[tokio::test]
+async fn the_next_sale_is_saved_while_a_receipt_still_prints() {
+    let printer = FakePrinter::start(Mood::Hangs);
+    let desk = Desk::with(&printer).await;
+    let first = desk.sell().await;
+    let till = Arc::clone(&desk.till);
+    let printing = tokio::spawn(async move { till.print_receipt(first, receipt()).await });
+    // Its bytes are on the way, and the printer never says it is through.
+    while printer.raw().is_empty() {
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    desk.sell().await;
+    assert!(!printing.is_finished(), "the sale did not wait for the printer");
+    printing.await.unwrap().unwrap();
+    let status = desk.till.status().await.unwrap();
+    assert_eq!(status.unsent_sales.get(), 2);
+}
+
+/// AC-5, AC-7.
+#[tokio::test]
+async fn the_mode_the_cutter_and_the_drawer_pin_are_used() {
+    let printer = FakePrinter::start(Mood::Fine);
+    let desk = Desk::open().await;
+    let mut chosen = network(&printer);
+    chosen.mode = pos_types::tauri::PrintMode::Text;
+    chosen.cutter = false;
+    chosen.drawer = pos_types::DrawerPin::Pin5;
+    desk.till.save_printer_settings(chosen).await.unwrap();
+    let order = desk.sell().await;
+    assert!(desk.till.open_drawer_for_sale(order).await.unwrap());
+    assert_eq!(desk.print(order).await.unwrap().outcome, PrintOutcome::Printed);
+    let done = printer.done();
+    assert_eq!(done.first(), Some(&Seen::Pulse(Pin::Five)));
+    let is_total = |one: &Seen| matches!(one, Seen::Line(line) if line.contains("TOTAL"));
+    assert!(done.iter().any(is_total));
+    assert!(!done.iter().any(|one| matches!(one, Seen::Cut | Seen::Picture(_))));
+}
+
 #[tokio::test]
 async fn with_no_printer_or_no_drawer_nothing_opens() {
     let desk = Desk::open().await;
@@ -484,6 +614,8 @@ async fn the_system_printer_gets_the_same_bytes_as_the_network_one() {
     desk.till.save_printer_settings(system).await.unwrap();
     desk.till.test_print(receipt(), None).await.unwrap();
     assert!(*desk.system.got.lock().unwrap() == from_network[questions.len()..]);
+    *desk.system.broken.lock().unwrap() = true;
+    assert_eq!(code(&desk.print(order).await.unwrap_err()), "printer_error");
     *desk.system.paused.lock().unwrap() = true;
     assert_eq!(code(&desk.print(order).await.unwrap_err()), "printer_unreachable");
 }

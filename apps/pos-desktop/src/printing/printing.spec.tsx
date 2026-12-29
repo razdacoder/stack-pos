@@ -114,6 +114,22 @@ describe('after a sale', () => {
     expect(receiptState()).toBe('Receipt printed');
   });
 
+  it.each([
+    ['printer_unreachable', /can't reach the printer/],
+    ['printer_cover_open', /cover is open/],
+    ['printer_error', /reported an error/],
+    ['printer_busy', /Too many prints are waiting/],
+  ])('has plain words for %s, and lets the next sale start (AC-9, AC-10)', async (code, words) => {
+    core.printerTrouble = code;
+    await open();
+    await sell();
+    expect(core.orders.size).toBe(1);
+    expect(receiptState()).toMatch(words);
+    await press('New sale');
+    expect(screen.queryByRole('status', { name: 'Receipt' })).toBeNull();
+    await press('Add Soap');
+  });
+
   it('prints only when asked with automatic receipts off, and still says the drawer is stuck', async () => {
     core.printer = { ...core.printer!, autoPrint: false };
     core.printerTrouble = 'printer_unreachable';
@@ -241,6 +257,33 @@ describe('the status bar', () => {
     await press('Print T01-000002', dialog);
     expect(within(dialog).getByText("T01-000002: The printer's cover is open.")).toBeTruthy();
   });
+
+  it('says so when there are no sales yet, and lists them without Print while no printer is set up', async () => {
+    core.printer = null;
+    await open();
+    await press('Receipts');
+    expect(sees('No sales yet')).toBe(true);
+    await press(/^Close/, screen.getByRole('dialog', { name: 'Receipts' }));
+    await sell();
+    await press('New sale');
+    await press('Receipts');
+    const dialog = screen.getByRole('dialog', { name: 'Receipts' });
+    expect(within(dialog).getByText('T01-000001')).toBeTruthy();
+    expect(within(dialog).getByText('No printer is set up')).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: /^Print/ })).toBeNull();
+  });
+
+  it('offers to read the last sales again when that failed', async () => {
+    await open();
+    await sell();
+    await press('New sale');
+    core.answersAboutOrders = false;
+    await press('Receipts');
+    const dialog = screen.getByRole('dialog', { name: 'Receipts' });
+    core.answersAboutOrders = true;
+    await press('Try again', dialog);
+    expect(within(dialog).getByText('T01-000001')).toBeTruthy();
+  });
 });
 
 describe('the Printer dialog', () => {
@@ -278,6 +321,47 @@ describe('the Printer dialog', () => {
       connection: { type: 'serial', port: '/dev/ttyUSB0', baud: 9600 },
       mode: 'text',
     });
+  });
+
+  it('picks a printer of this computer, and says which one is the usual one (AC-6)', async () => {
+    await open('Ada');
+    await press('Printer');
+    fireEvent.click(within(dialog()).getByRole('radio', { name: /Installed on this computer/ }));
+    await answers();
+    await press('Save', dialog());
+    expect(within(dialog()).getByText('Choose a printer.')).toBeTruthy();
+    fireEvent.click(within(dialog()).getByRole('combobox', { name: /^Printer/ }));
+    await answers();
+    fireEvent.click(screen.getByRole('option', { name: 'Till_Printer (default)' }));
+    await answers();
+    await press('Save', dialog());
+    expect(core.printer).toMatchObject({ connection: { type: 'system', name: 'Till_Printer' } });
+  });
+
+  it('keeps the form open with what was typed when the till refuses it, and forgets it once closed', async () => {
+    const invoke = core.invoke;
+    core.invoke = async (name, args) => {
+      if (name === 'save_printer_settings') throw { code: 'printer_address_invalid', message: '' };
+      return invoke(name, args);
+    };
+    await open('Ada');
+    await press('Printer');
+    type('Address', '8.8.8.8');
+    await press('Save', dialog());
+    expect(within(dialog()).getByText(/on the shop's own network/)).toBeTruthy();
+    const address = () => within(dialog()).getByLabelText<HTMLInputElement>('Address').value;
+    expect(address()).toBe('8.8.8.8');
+    await press(/^Close/, dialog());
+    await press('Printer');
+    expect(address()).toBe('192.168.1.50');
+  });
+
+  it('tells a cashier that no printer is set up', async () => {
+    core.printer = null;
+    await open();
+    await press('Printer: Not set up');
+    expect(within(dialog()).getByText('No printer is set up')).toBeTruthy();
+    expect(within(dialog()).queryByRole('button', { name: 'Test print' })).toBeNull();
   });
 
   it('only shows the settings to a cashier, who may still test them', async () => {

@@ -504,6 +504,14 @@ describe('sync push', () => {
       expect(await reasonsOf(event.entityId)).toEqual(['permission_missing']);
     });
 
+    it('parks one that is about something else, and records nothing', async () => {
+      const sender = await FakeTill.pair(app, shop.branchId, cashier);
+      const event = { ...sender.drawerOpened(), entity: 'order' };
+      expect(await sender.outcomes([event])).toEqual(['parked']);
+      expect((await parkedOf(event.entityId))[0]?.errorCode).toBe('payload_invalid');
+      expect(await rowsOf(event.entityId)).toEqual([]);
+    });
+
     it('parks one of a person the server does not know, without counting it as a sale', async () => {
       const lonely = await FakeTill.pair(app, shop.branchId, cashier);
       const event = lonely.drawerOpened(newId(userIdSchema));
