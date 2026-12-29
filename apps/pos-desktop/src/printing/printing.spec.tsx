@@ -187,10 +187,41 @@ describe('the status bar', () => {
     expect(core.printed).toEqual(['drawer']);
     expect(sees('The drawer was opened. It is noted under your name.')).toBe(true);
     await press('Lock');
+    // Whoever logs in next did not open it.
+    expect(sees('The drawer was opened. It is noted under your name.')).toBe(false);
     await press('Bola');
     for (const key of '482915') fireEvent.keyDown(window, { key });
     await answers();
     expect(screen.queryByRole('button', { name: 'Open drawer' })).toBeNull();
+  });
+
+  it('takes the good news away by itself, and keeps a problem until it is closed', async () => {
+    await open('Ada');
+    await press('Open drawer');
+    await act(() => vi.advanceTimersByTimeAsync(5_000));
+    expect(sees(/The drawer was opened/)).toBe(false);
+
+    core.printerTrouble = 'printer_no_paper';
+    await press('Open drawer');
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    expect(sees(/The drawer didn't open/)).toBe(true);
+    await press(/^Dismiss/);
+    expect(sees(/The drawer didn't open/)).toBe(false);
+  });
+
+  it('never shows the next person an answer that came after the lock', async () => {
+    const invoke = core.invoke;
+    let answer = (): void => undefined;
+    core.invoke = async (name, args) => {
+      if (name === 'open_drawer') await new Promise<void>((resolve) => (answer = resolve));
+      return invoke(name, args);
+    };
+    await open('Ada');
+    await press('Open drawer');
+    await press('Lock');
+    answer();
+    await answers();
+    expect(sees(/The drawer was opened/)).toBe(false);
   });
 
   it('lists the last sales, and prints one of them again', async () => {

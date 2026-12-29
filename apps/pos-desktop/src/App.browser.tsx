@@ -171,3 +171,36 @@ test('the printer screens fit the window', async () => {
     await fits(step);
   }
 });
+
+// covers: spec 0010 AC-9, AC-15 (what the drawer button says never covers a button that takes money).
+test.each([
+  ['a failure', 'printer_no_paper', /The drawer didn't open/],
+  ['a success', null, /The drawer was opened/],
+] as const)('%s of the drawer button leaves Pay in reach', async (_, trouble, words) => {
+  const core = new FakeCore();
+  core.items = [item(1, { productName: 'Hand soap', unitPrice: 15_000 })];
+  core.printer = {
+    ...DEFAULT_PRINTER_SETTINGS,
+    connection: { type: 'network', host: '192.168.1.50', port: 9100 },
+  } as typeof core.printer;
+  core.printerTrouble = trouble;
+  start(core);
+  await card('Ada').click();
+  for (const key of '482915') await button(key).click();
+  await card('Hand soap').click();
+  await button('Open drawer').click();
+  await expect.element(page.getByText(words)).toBeVisible();
+  for (const [width, height] of [
+    [480, 800],
+    [1280, 800],
+  ] as const) {
+    await page.viewport(width, height);
+    const pay = button('Pay').element();
+    const { x, y, width: wide, height: high } = pay.getBoundingClientRect();
+    for (const part of [0.05, 0.5, 0.95]) {
+      const onTop = document.elementFromPoint(x + wide * part, y + high / 2);
+      expect(pay.contains(onTop), `Pay at ${part} of its width, in a window of ${width}`).toBe(true);
+    }
+  }
+  await fits(`drawer-${trouble ?? 'opened'}`);
+});
