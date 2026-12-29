@@ -8,6 +8,7 @@ mod note;
 mod orders;
 mod outbox;
 mod pin_attempts;
+mod printing;
 mod pull;
 pub mod secrets;
 mod tables;

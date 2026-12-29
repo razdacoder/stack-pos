@@ -50,6 +50,7 @@ const CORE = [
   ['Orders', '/orders'],
   ['Products', '/products'],
   ['Staff', '/staff'],
+  ['Branches', '/settings/branches'],
   ['Tills', '/settings/tills'],
   ['Modules', '/settings/modules'],
   ['Branding & region', '/settings/branding'],

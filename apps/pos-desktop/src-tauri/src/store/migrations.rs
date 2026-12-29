@@ -8,6 +8,7 @@ use super::StoreError;
 const STEPS: &[M<'static>] = &[
     M::up(include_str!("migrations/0001_till_store.sql")),
     M::up(include_str!("migrations/0002_pin_attempts.sql")),
+    M::up(include_str!("migrations/0003_printing.sql")),
 ];
 
 /// Brings the store up to this build's shape.

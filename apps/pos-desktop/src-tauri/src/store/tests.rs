@@ -483,6 +483,68 @@ fn a_locked_till_keeps_only_what_it_still_has_to_send() {
     assert_eq!(code(shop.store.apply_pull(&start, &full(vec![]))), "pull_outdated");
 }
 
+#[test]
+fn own_sales_are_the_completed_sales_of_this_till_alone() {
+    let mut shop = Shop::new();
+    let (first, second, open, elsewhere) = (OrderId::new(), OrderId::new(), OrderId::new(), OrderId::new());
+    for order in [first, second] {
+        shop.store.commit_order(&shop.sale(order)).unwrap();
+    }
+    shop.store.commit_order(&shop.open_order(open)).unwrap();
+    let (table, mut other) = shop.server_order(elsewhere, "completed", 1);
+    other.insert("tillId".into(), json!(pos_types::ids::TillId::new()));
+    other.insert("completedAt".into(), json!("2026-12-24T10:00:00.000Z"));
+    shop.pull(changes(vec![(table, other)]));
+    shop.store
+        .conn
+        .execute(
+            "UPDATE orders SET occurred_at = '2026-12-25T10:00:00.000Z' WHERE id = ?1",
+            [first.to_string()],
+        )
+        .unwrap();
+    let list = |args: Value| {
+        let found = shop.store.list_orders(&serde_json::from_value(args).unwrap()).unwrap();
+        found.orders.iter().map(|order| order.order_id).collect::<Vec<_>>()
+    };
+    assert_eq!(list(json!({})).len(), 4);
+    assert_eq!(list(json!({ "ownSales": true })), [first, second], "newest first");
+    assert_eq!(list(json!({ "ownSales": true, "limit": 1 })), [first]);
+}
+
+#[test]
+fn what_was_printed_is_forgotten_with_its_order_or_after_30_days() {
+    let mut shop = Shop::new();
+    let (old, recent, gone) = (OrderId::new(), OrderId::new(), OrderId::new());
+    for order in [old, recent] {
+        shop.store.commit_order(&shop.sale(order)).unwrap();
+    }
+    shop.send_all();
+    for order in [old, recent, gone] {
+        shop.store.mark_printed(order).unwrap();
+    }
+    shop.store
+        .conn
+        .execute_batch(&format!(
+            "UPDATE orders SET completed_at = {0} WHERE id = '{old}'; UPDATE outbox SET confirmed_at = {0};
+             DELETE FROM refresh_orders; UPDATE order_prints SET first_printed_at = {0} WHERE order_id = '{gone}';",
+            days_ago(31)
+        ))
+        .unwrap();
+    // The server's copy of an order replaces its rows, never what was printed.
+    let (table, mut again) = shop.server_order(recent, "completed", 2);
+    again.insert("completedAt".into(), json!("2026-12-24T10:00:00.000Z"));
+    shop.pull(changes(vec![(table, again)]));
+    let left: Vec<String> = {
+        let mut read = shop.store.conn.prepare("SELECT order_id FROM order_prints").unwrap();
+        let rows = read.query_map([], |row| row.get(0)).unwrap();
+        rows.collect::<Result<_, _>>().unwrap()
+    };
+    assert_eq!(left, [recent.to_string()]);
+
+    shop.store.lock().unwrap();
+    assert_eq!(count(&shop.store, "SELECT count(*) FROM order_prints"), 0);
+}
+
 fn at(time: &str) -> pos_types::Timestamp {
     pos_types::Timestamp::parse(&format!("2026-12-24T{time}.000Z")).unwrap()
 }

@@ -12,7 +12,7 @@ crate::open_enum!(
 SyncBlock { UpgradeRequired = "upgrade_required", ServerBehind = "server_behind", TillUnknown = "till_unknown" });
 crate::open_enum!(
 /// `TillEventType`
-TillEventType { OrderSaved = "order.saved", OrderEdited = "order.edited", OrderMoved = "order.moved", PaymentRecorded = "payment.recorded" });
+TillEventType { OrderSaved = "order.saved", OrderEdited = "order.edited", OrderMoved = "order.moved", PaymentRecorded = "payment.recorded", DrawerOpened = "drawer.opened" });
 crate::open_enum!(
 /// `TillState`
 TillState { Unpaired = "unpaired", Active = "active", Locked = "locked", StoreUnreadable = "store_unreadable", KeychainUnavailable = "keychain_unavailable" });

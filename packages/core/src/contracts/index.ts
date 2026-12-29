@@ -32,6 +32,7 @@ export * from './tauri/module-state.js';
 export * from './tauri/sync.js';
 export * from './tauri/orders.js';
 export * from './tauri/login.js';
+export * from './tauri/printing.js';
 export * from './tauri/commands.js';
 // Registers the pricing contracts (spec 0006) so every importer of the registry sees them.
 import '../pricing/schemas.js';

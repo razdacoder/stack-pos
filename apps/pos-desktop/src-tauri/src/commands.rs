@@ -4,9 +4,12 @@ use std::sync::Arc;
 
 use pos_types::ErrorBody;
 use pos_types::tauri::{
-    AppInfo, BrandingState, CommitOrderArgs, CommitOrderResult, CurrentStaffResult, GetOrderArgs, ListOrdersArgs,
-    ListOrdersResult, ListStaffResult, LogInArgs, LogOutResult, ModuleState, PairTillArgs, SellableItemsResult,
-    SetServerAddressArgs, SyncStatus, TakeOverOrderArgs, TillOrder, TillOrderSummary, TillStaff,
+    AppInfo, BrandingState, CommitOrderArgs, CommitOrderResult, CurrentStaffResult, FindPrintersResult, GetOrderArgs,
+    ListOrdersArgs, ListOrdersResult, ListStaffResult, LogInArgs, LogOutResult, ModuleState, OpenDrawerForSaleArgs,
+    OpenDrawerForSaleResult, OpenDrawerResult, PairTillArgs, PrintReceiptArgs, PrintReceiptResult,
+    PrinterSettingsResult, ReceiptFacts, ReceiptFactsArgs, SavePrinterSettingsArgs, SavePrinterSettingsResult,
+    SellableItemsResult, SetServerAddressArgs, SyncStatus, TakeOverOrderArgs, TestPrintArgs, TestPrintResult,
+    TillOrder, TillOrderSummary, TillStaff,
 };
 use tauri::State;
 
@@ -152,6 +155,76 @@ pub async fn current_staff(till: Shared<'_>) -> Result<CurrentStaffResult, Error
     .await
     .map(|staff| CurrentStaffResult { staff })
     .map_err(|error| failed(&error))
+}
+
+/// How this till prints. Empty while no printer is set up (spec 0010).
+#[tauri::command]
+pub async fn printer_settings(till: Shared<'_>) -> Result<PrinterSettingsResult, ErrorBody> {
+    till.with_slot(|slot| match slot {
+        Slot::Open(store) => store.printer_settings(),
+        _ => Ok(None),
+    })
+    .await
+    .map(|settings| PrinterSettingsResult { settings })
+    .map_err(|error| failed(&error))
+}
+
+#[tauri::command]
+pub async fn save_printer_settings(
+    till: Shared<'_>,
+    args: SavePrinterSettingsArgs,
+) -> Result<SavePrinterSettingsResult, ErrorBody> {
+    let saved = till.save_printer_settings(args.settings).await;
+    saved
+        .map(|settings| SavePrinterSettingsResult { settings })
+        .map_err(|error| failed(&error))
+}
+
+#[tauri::command]
+pub async fn find_printers(till: Shared<'_>) -> Result<FindPrintersResult, ErrorBody> {
+    till.find_printers().await.map_err(|error| failed(&error))
+}
+
+#[tauri::command]
+pub async fn test_print(till: Shared<'_>, args: TestPrintArgs) -> Result<TestPrintResult, ErrorBody> {
+    let printed = till.test_print(args.receipt, args.settings).await;
+    printed
+        .map(|outcome| TestPrintResult { outcome })
+        .map_err(|error| failed(&error))
+}
+
+#[tauri::command]
+pub async fn receipt_facts(till: Shared<'_>, args: ReceiptFactsArgs) -> Result<ReceiptFacts, ErrorBody> {
+    till.receipt_facts(args.order_id).await.map_err(|error| failed(&error))
+}
+
+#[tauri::command]
+pub async fn print_receipt(till: Shared<'_>, args: PrintReceiptArgs) -> Result<PrintReceiptResult, ErrorBody> {
+    let printed = till.print_receipt(args.order_id, args.receipt).await;
+    printed
+        .map(|printed| PrintReceiptResult {
+            outcome: printed.outcome,
+            copy: printed.copy,
+        })
+        .map_err(|error| failed(&error))
+}
+
+#[tauri::command]
+pub async fn open_drawer_for_sale(
+    till: Shared<'_>,
+    args: OpenDrawerForSaleArgs,
+) -> Result<OpenDrawerForSaleResult, ErrorBody> {
+    let opened = till.open_drawer_for_sale(args.order_id).await;
+    opened
+        .map(|opened| OpenDrawerForSaleResult { opened })
+        .map_err(|error| failed(&error))
+}
+
+/// Opens the drawer without a sale, which leaves a record (spec 0010, AC-15).
+#[tauri::command]
+pub async fn open_drawer(till: Shared<'_>) -> Result<OpenDrawerResult, ErrorBody> {
+    till.open_drawer().await.map_err(|error| failed(&error))?;
+    Ok(OpenDrawerResult::default())
 }
 
 impl Till {

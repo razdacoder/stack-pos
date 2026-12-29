@@ -50,6 +50,17 @@ const branded = () => ({
 
 // Tills for a branded caller (spec 0008, AC-26): one healthy, one in trouble, and any the test adds.
 const branch = { id: 'b1', name: 'Yaba', code: 'YAB' };
+/** What receipts say about each branch (spec 0010). */
+const branchDetails = [
+  {
+    ...branch,
+    address: '12 Herbert Macaulay Way, Yaba, Lagos',
+    phoneNumber: '0803 000 0000',
+    receiptFooter: 'Thank you for shopping with us',
+    version: '10',
+  },
+  { id: 'b2', name: 'Ikeja', code: 'IKJ', address: null, phoneNumber: null, receiptFooter: null, version: '20' },
+];
 const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
 const aTill = (change) => ({
   id: 't1',
@@ -92,6 +103,7 @@ const owner = {
   name: 'Ada',
   roleKey: 'owner',
   permissions: [
+    'branches.manage',
     'branding.manage',
     'catalog.manage',
     'modules.manage',
@@ -161,6 +173,23 @@ createServer(async (request, response) => {
   }
   if (isBranded && request.url === '/api/v1/branches') {
     json(response, 200, { branches: [branch] });
+    return;
+  }
+  if (isBranded && request.url === '/api/v1/branches/details') {
+    json(response, 200, { branches: branchDetails });
+    return;
+  }
+  if (isBranded && request.url?.startsWith('/api/v1/branches/') && request.method === 'PUT') {
+    const { version, ...form } = JSON.parse(await readBody(request));
+    const at = branchDetails.findIndex(({ id }) => request.url.endsWith(`/${id}`));
+    if (branchDetails[at].version !== version) {
+      const details = { branch: branchDetails[at] };
+      json(response, 409, { error: { code: 'branch_changed', message: 'Changed', details } });
+      return;
+    }
+    const empty = { address: null, phoneNumber: null, receiptFooter: null };
+    branchDetails[at] = { ...branchDetails[at], ...empty, ...form, version: String(Number(version) + 1) };
+    json(response, 200, branchDetails[at]);
     return;
   }
   if (isBranded && request.url === '/api/v1/tills' && request.method === 'GET') {

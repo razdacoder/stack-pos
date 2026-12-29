@@ -9,7 +9,7 @@ mod client;
 mod drift;
 mod ndjson;
 
-pub use address::{AddressError, server_addresses};
+pub use address::{AddressError, is_local_ip, local_host, server_addresses};
 pub use backoff::Backoff;
 pub use batch::{MAX_BATCH_BYTES, MAX_BATCH_EVENTS, batch_len};
 pub use client::{ApiClient, CallError, Logo, PULL_TIMEOUT, PullStream, REQUEST_TIMEOUT, Refusal};

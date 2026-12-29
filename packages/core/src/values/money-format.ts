@@ -17,13 +17,25 @@ export interface MoneyFormat {
   minorUnitDigits: number;
   /** `business.locale`, a BCP 47 tag. */
   locale: string;
+  /** `code` writes `NGN` in place of `₦`, for a printer that lacks the sign. */
+  currencyDisplay?: 'symbol' | 'code';
+}
+
+/** Formats an integer of `digits` decimal places as a plain number, without trailing zeros: `1234`, 3 is `1.234`. */
+export function formatDecimal(value: number, digits: number, locale: string): string {
+  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });
+  return format.format(minorToDecimalString(value, digits) as `${number}`);
 }
 
 /** Formats an amount in minor units for display, in the business currency and locale. */
-export function formatMoney(minor: number, { currencyCode, minorUnitDigits, locale }: MoneyFormat): string {
+export function formatMoney(
+  minor: number,
+  { currencyCode, minorUnitDigits, locale, currencyDisplay = 'symbol' }: MoneyFormat,
+): string {
   const format = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currencyCode,
+    currencyDisplay,
     minimumFractionDigits: minorUnitDigits,
     maximumFractionDigits: minorUnitDigits,
   });

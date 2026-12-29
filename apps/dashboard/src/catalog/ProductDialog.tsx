@@ -19,13 +19,13 @@ import {
   MoneyInput,
   MoneyText,
   Selector,
-  Text,
   TextInput,
   VStack,
 } from '@stackpos/ui';
-import { useState, type ReactNode, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import type { ApiAnswer } from '../server/answer';
 import { readForm, statusOf, type FieldErrors } from '../shared/form';
+import { WithNow } from '../shared/WithNow';
 import type { ProductSave } from './catalog-api';
 import { draftOf, fieldsOf, productRefusal, taxOptions, type ProductDraft } from './product-view';
 
@@ -165,19 +165,5 @@ export function ProductDialog({ product, taxRates, onAdd, onUpdate, onSaved, onC
         </VStack>
       </form>
     </Dialog>
-  );
-}
-
-/** A field, with what someone else saved in it when that differs from what was typed. */
-function WithNow({ show, now, children }: { show: boolean; now: ReactNode; children: ReactNode }) {
-  return (
-    <VStack gap={1}>
-      {children}
-      {show && (
-        <Text size="sm" color="secondary">
-          Now saved: {now}
-        </Text>
-      )}
-    </VStack>
   );
 }

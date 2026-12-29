@@ -1,0 +1,200 @@
+{
+  "picture": {
+    "copyLabel": "COPY",
+    "blocks": [
+      {
+        "type": "logo",
+        "fallback": "Mama's"
+      },
+      {
+        "type": "text",
+        "text": "Main",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "Order",
+        "end": "T01-000127",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "24 Dec 2026, 11:15",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Cashier",
+        "end": "Ada",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "text",
+        "text": "Extra long grain parboiled rice from the northern fields, washed, sorted twice and packed by hand in a woven bag of 50 kg",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "1 x ₦215.00",
+        "end": "₦215.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "Product 2",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "1 x ₦9.99",
+        "end": "₦9.99",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "TOTAL",
+        "end": "₦224.99",
+        "size": "large",
+        "bold": true
+      },
+      {
+        "type": "pair",
+        "start": "Cash",
+        "end": "₦224.99",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Includes VAT 7.5%",
+        "end": "₦15.70",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "barcode",
+        "value": "T01-000127"
+      }
+    ]
+  },
+  "text": {
+    "copyLabel": "COPY",
+    "blocks": [
+      {
+        "type": "logo",
+        "fallback": "Mama's"
+      },
+      {
+        "type": "text",
+        "text": "Main",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "Order",
+        "end": "T01-000127",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "24 Dec 2026, 11:15",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Cashier",
+        "end": "Ada",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "text",
+        "text": "Extra long grain parboiled rice from the northern fields, washed, sorted twice and packed by hand in a woven bag of 50 kg",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "1 x NGN 215.00",
+        "end": "NGN 215.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "Product 2",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "1 x NGN 9.99",
+        "end": "NGN 9.99",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "TOTAL",
+        "end": "NGN 224.99",
+        "size": "large",
+        "bold": true
+      },
+      {
+        "type": "pair",
+        "start": "Cash",
+        "end": "NGN 224.99",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Includes VAT 7.5%",
+        "end": "NGN 15.70",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "barcode",
+        "value": "T01-000127"
+      }
+    ]
+  }
+}

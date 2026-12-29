@@ -22,6 +22,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 pos-types = { path = "../../../crates/pos-types" }
+printing = { path = "../../../crates/printing" }
 sync-protocol = { path = "../../../crates/sync-protocol" }
 base64 = "0.22"
 getrandom = "0.4"
@@ -31,6 +32,8 @@ rusqlite_migration = "2.9"
 scrypt = { version = "0.12", features = ["phc"] }
 serde.workspace = true
 serde_json.workspace = true
+# Without `libudev`, which not every computer has.
+serialport = { version = "4.10", default-features = false }
 tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 tracing.workspace = true
 tracing-appender = "0.2"
@@ -38,8 +41,13 @@ tracing-subscriber.workspace = true
 uuid = { version = "1", features = ["v7"] }
 
 [dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+printing = { path = "../../../crates/printing", features = ["read-back"] }
 reqwest = { version = "0.13", default-features = false, features = ["json"] }
 tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "time"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Printing", "Win32_Security"] }
 
 # Windows and macOS have no system OpenSSL for SQLCipher to link.
 [target.'cfg(not(target_os = "linux"))'.dependencies]

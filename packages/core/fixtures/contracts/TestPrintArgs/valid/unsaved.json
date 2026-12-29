@@ -1,0 +1,47 @@
+{
+  "receipt": {
+    "blocks": [
+      {
+        "type": "logo",
+        "fallback": "Mama's"
+      },
+      {
+        "type": "text",
+        "text": "Zobo (Large)",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "TOTAL",
+        "end": "₦2,902.50",
+        "size": "large",
+        "bold": true
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "barcode",
+        "value": "T01-000127"
+      },
+      {
+        "type": "edges"
+      }
+    ],
+    "copyLabel": "COPY"
+  },
+  "settings": {
+    "connection": {
+      "type": "network",
+      "host": "192.168.1.50",
+      "port": 9100
+    },
+    "dots": 576,
+    "mode": "picture",
+    "cutter": true,
+    "drawer": "pin2",
+    "autoPrint": true
+  }
+}

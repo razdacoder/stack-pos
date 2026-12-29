@@ -1,6 +1,7 @@
 import type { SyncStatus } from '@stackpos/core';
 import { Banner, BrandMark, Button, HStack, StatusChip, Text, useBranding, VStack } from '@stackpos/ui';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { DrawerNotice, PrinterButtons, type DrawerNote } from '../printing/PrinterButtons.js';
 import { SyncDetails } from './SyncDetails.js';
 import { syncView } from './sync-view.js';
 import { useNow } from './use-now.js';
@@ -14,12 +15,14 @@ interface StatusBarProps {
 }
 
 /**
- * Always on screen: which till this is, whether it is online, how many sales wait (spec 0008, AC-25), and who is
- * logged in, with the button that locks the till.
+ * Always on screen: which till this is, whether it is online, how many sales wait (spec 0008, AC-25), the printer, and
+ * who is logged in, with the button that locks the till.
  */
 export function StatusBar({ status, onPairAgain, person, onLock }: StatusBarProps) {
   const { locale } = useBranding();
   const [open, setOpen] = useState(false);
+  const [drawerNote, setDrawerNote] = useState<DrawerNote>();
+  const closeDrawerNote = useCallback(() => setDrawerNote(undefined), []);
   const view = syncView(status, useNow(), locale);
   return (
     <VStack as="header" gap={0} className="border-b border-border bg-surface">
@@ -37,6 +40,7 @@ export function StatusBar({ status, onPairAgain, person, onLock }: StatusBarProp
             <StatusChip {...view.connection} />
             <StatusChip {...view.unsent} />
           </output>
+          {person && status.till && <PrinterButtons till={status.till} onDrawerNote={setDrawerNote} />}
           <Button label="Sync details" onClick={() => setOpen(true)} />
           {person && onLock && (
             <>
@@ -46,6 +50,7 @@ export function StatusBar({ status, onPairAgain, person, onLock }: StatusBarProp
           )}
         </HStack>
       </HStack>
+      <DrawerNotice note={drawerNote} onClose={closeDrawerNote} />
       {view.notices.length > 0 && (
         <div>
           {view.notices.map((notice) => (

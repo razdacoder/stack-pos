@@ -72,6 +72,7 @@ export {
   type TableRowProps,
 } from '@astryxdesign/core/Table';
 export { Text, type TextProps } from '@astryxdesign/core/Text';
+export { TextArea, type TextAreaProps } from '@astryxdesign/core/TextArea';
 export { TextInput, type TextInputProps } from '@astryxdesign/core/TextInput';
 export { Theme } from '@astryxdesign/core/theme';
 export { Toast, useToast, type ToastProps } from '@astryxdesign/core/Toast';

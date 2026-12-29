@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { OrdersModule } from '../orders/orders.module.js';
 import { TillsModule } from '../tills/tills.module.js';
+import { DrawerApplier } from './drawer-applier.js';
 import { EventSettler } from './event-settler.js';
 import { SyncMaintenance } from './maintenance.service.js';
 import { OrderAppliers } from './order-appliers.js';
@@ -17,6 +18,7 @@ import { TakeOverService } from './take-over.service.js';
   imports: [OrdersModule, TillsModule],
   controllers: [SyncController, ParkedController],
   providers: [
+    DrawerApplier,
     EventSettler,
     OrderAppliers,
     ParkedEvents,

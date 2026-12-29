@@ -1,0 +1,17 @@
+# Source document (not part of the published skill)
+escpos-agent-skills.md
+
+# Local skill installs (skill-creator etc.)
+.agents/
+skills-lock.json
+
+# IDE / editor artifacts
+.rbxsync-trash/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+Thumbs.db
+.DS_Store

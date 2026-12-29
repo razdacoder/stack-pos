@@ -61,7 +61,16 @@ spec [0009](../specs/0009-first-sale-thread/index.md) · code in `packages/core/
 - [x] Verify it: `/check verify first sale thread`
 - [x] Test it: `/test first sale thread`
 
-### 11. Receipt printing & cash drawer · needs a decision
+### 11. Receipt printing & cash drawer · done
 Thermal receipts (80mm and 58mm) and cash drawer kick from the till, plus a test print screen.
 **Done when:** the first sale prints a correct receipt with branch footer and opens the drawer on a supported printer; a test print works from settings; printing failure never blocks a sale.
-- [ ] Design it (spec): `/architect receipt printing & cash drawer`
+spec [0010](../specs/0010-receipt-printing-cash-drawer/index.md) · code in `packages/core/src/{receipts,branches}`, `packages/core/src/contracts/tauri/printing.ts`, `crates/printing`, `apps/pos-desktop/src/printing`, `apps/pos-desktop/src-tauri/src/{printing,store/printing.rs}`, `apps/api/src/branches`, `apps/api/src/sync/drawer-applier.ts`, `apps/dashboard/src/branches`, `packages/db/drizzle/20261229084000_printing_permissions`
+- [x] Design it (spec): `/architect receipt printing & cash drawer`
+- [x] Build it: `/develop receipt printing & cash drawer`
+  - [x] One sale prints: library proof, contracts, receipt content, drawing, network printer, drawer after a cash sale, fake printer run in CI (AC-1 to AC-4, AC-6, AC-7, AC-9, AC-10, AC-14, AC-19)
+  - [x] The receipt is complete: logo, barcode, three paper widths, test print (AC-2, AC-4, AC-7, AC-8)
+  - [x] Every printer: installed and serial printers, text mode, printer state and clear problem messages (AC-5 to AC-7, AC-10, AC-11, AC-14)
+  - [x] Copies and the drawer: COPY mark, last 50 sales, new permissions, drawer button with its audit record (AC-12, AC-13, AC-15 to AC-18)
+  - [x] Branch details: edit name, address, phone and footer in the dashboard (AC-17)
+- [x] Verify it: `/check verify receipt printing & cash drawer`
+- [x] Test it: `/test receipt printing & cash drawer`

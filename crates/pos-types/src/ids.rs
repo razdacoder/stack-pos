@@ -184,6 +184,10 @@ define_id!(
     OrderDiscountId
 );
 define_id!(
+    /// One opening of a cash drawer without a sale.
+    DrawerOpeningId
+);
+define_id!(
     /// The thing a till event is about, whatever kind it is (its `entity` says which).
     EntityId
 );

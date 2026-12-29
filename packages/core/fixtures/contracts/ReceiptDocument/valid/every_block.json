@@ -1,0 +1,33 @@
+{
+  "blocks": [
+    {
+      "type": "logo",
+      "fallback": "Mama's"
+    },
+    {
+      "type": "text",
+      "text": "Zobo (Large)",
+      "align": "start",
+      "size": "normal",
+      "bold": false
+    },
+    {
+      "type": "pair",
+      "start": "TOTAL",
+      "end": "₦2,902.50",
+      "size": "large",
+      "bold": true
+    },
+    {
+      "type": "rule"
+    },
+    {
+      "type": "barcode",
+      "value": "T01-000127"
+    },
+    {
+      "type": "edges"
+    }
+  ],
+  "copyLabel": "COPY"
+}

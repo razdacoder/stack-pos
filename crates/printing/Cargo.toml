@@ -1,0 +1,22 @@
+[package]
+name = "printing"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Turns a receipt document into the bytes a thermal printer takes (spec 0010). Pure: no I/O, no clock."
+
+[features]
+# Reads printer bytes back into what they print. Only for tests and their fake printer.
+read-back = []
+
+[dependencies]
+# Without `fontconfig`: only the bundled fonts are used, so every computer draws the same.
+cosmic-text = { version = "0.19", default-features = false, features = ["std", "swash"] }
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+pos-types = { path = "../pos-types" }
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+printing = { path = ".", features = ["read-back"] }
+serde_json.workspace = true

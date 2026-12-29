@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import {
   buildPricingContext,
+  DRAWER_OPENING_ENTITY,
+  drawerOpeningIdSchema,
   entityIdSchema,
   errorResponseSchema,
   newId,
@@ -207,12 +209,12 @@ export class FakeTill {
     throw new Error('the pull never came back empty');
   }
 
-  event(type: string, entityId: string, payload: unknown): TillEvent {
+  event(type: string, entityId: string, payload: unknown, entity = 'order'): TillEvent {
     this.seq += 1;
     return tillEventSchema.parse({
       id: newId(syncEventIdSchema),
       seq: this.seq,
-      entity: 'order',
+      entity,
       entityId: entityIdSchema.parse(entityId),
       type,
       payload,
@@ -337,6 +339,16 @@ export class FakeTill {
       ...extra,
     });
     return this.event('payment.recorded', orderId, { payment });
+  }
+
+  /** The drawer opened without a sale (spec 0010). */
+  drawerOpened(userId: string = this.userId, at = new Date()): TillEvent {
+    return this.event(
+      'drawer.opened',
+      newId(drawerOpeningIdSchema),
+      { userId, occurredAt: toTimestamp(at) },
+      DRAWER_OPENING_ENTITY,
+    );
   }
 
   completed(orderId: OrderId): TillEvent {

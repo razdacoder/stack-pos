@@ -23,7 +23,7 @@ function isTimezone(value: string): boolean {
 }
 
 /** An optional line of text; an empty one counts as not given. */
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .trim()

@@ -1,0 +1,9 @@
+{
+  "system": [
+    {
+      "name": "Front desk",
+      "isDefault": true
+    }
+  ],
+  "serialPorts": ["COM3"]
+}

@@ -173,6 +173,8 @@ impl Store {
         tx.execute("DELETE FROM outbox WHERE state = 'confirmed'", [])?;
         tx.execute("DELETE FROM refresh_orders", [])?;
         tx.execute("DELETE FROM logo_cache", [])?;
+        tx.execute("DELETE FROM printer_settings", [])?;
+        tx.execute("DELETE FROM order_prints", [])?;
         for table in tables::MIRROR.iter().filter(|t| !ORDER_TABLES.contains(&t.name)) {
             tx.execute(&format!("DELETE FROM {}", table.name), [])?;
         }

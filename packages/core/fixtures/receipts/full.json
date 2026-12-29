@@ -1,0 +1,311 @@
+{
+  "picture": {
+    "copyLabel": "COPY",
+    "blocks": [
+      {
+        "type": "logo",
+        "fallback": "Mama's"
+      },
+      {
+        "type": "text",
+        "text": "Mama's",
+        "align": "center",
+        "size": "normal",
+        "bold": true
+      },
+      {
+        "type": "text",
+        "text": "Ìkẹjà",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "1 Marina Road, Lagos",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "Tel: 0801 234 5678",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "Order",
+        "end": "T01-000127",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "24 Dec 2026, 11:15",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Cashier",
+        "end": "Ṣọlá Ɗanladi",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "text",
+        "text": "Ọ̀gẹ̀dẹ̀ sísun",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "2 x ₦1,500.00",
+        "end": "₦3,000.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "Ɗan wake",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "1 x ₦3,225.00",
+        "end": "₦3,225.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "Subtotal",
+        "end": "₦6,225.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Discount",
+        "end": "-₦622.50",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "VAT 7.5%",
+        "end": "₦202.50",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "TOTAL",
+        "end": "₦5,805.00",
+        "size": "large",
+        "bold": true
+      },
+      {
+        "type": "pair",
+        "start": "Cash",
+        "end": "₦10,000.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Change",
+        "end": "₦500.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Includes VAT 7.5%",
+        "end": "₦202.50",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "text",
+        "text": "Ẹ ṣé!\nCome again",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "barcode",
+        "value": "T01-000127"
+      }
+    ]
+  },
+  "text": {
+    "copyLabel": "COPY",
+    "blocks": [
+      {
+        "type": "logo",
+        "fallback": "Mama's"
+      },
+      {
+        "type": "text",
+        "text": "Ìkẹjà",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "1 Marina Road, Lagos",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "Tel: 0801 234 5678",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "Order",
+        "end": "T01-000127",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "24 Dec 2026, 11:15",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Cashier",
+        "end": "Ṣọlá Ɗanladi",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "text",
+        "text": "Ọ̀gẹ̀dẹ̀ sísun",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "2 x NGN 1,500.00",
+        "end": "NGN 3,000.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "text",
+        "text": "Ɗan wake",
+        "align": "start",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "1 x NGN 3,225.00",
+        "end": "NGN 3,225.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "pair",
+        "start": "Subtotal",
+        "end": "NGN 6,225.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Discount",
+        "end": "-NGN 622.50",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "VAT 7.5%",
+        "end": "NGN 202.50",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "TOTAL",
+        "end": "NGN 5,805.00",
+        "size": "large",
+        "bold": true
+      },
+      {
+        "type": "pair",
+        "start": "Cash",
+        "end": "NGN 10,000.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Change",
+        "end": "NGN 500.00",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "pair",
+        "start": "Includes VAT 7.5%",
+        "end": "NGN 202.50",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "rule"
+      },
+      {
+        "type": "text",
+        "text": "Ẹ ṣé!\nCome again",
+        "align": "center",
+        "size": "normal",
+        "bold": false
+      },
+      {
+        "type": "barcode",
+        "value": "T01-000127"
+      }
+    ]
+  }
+}

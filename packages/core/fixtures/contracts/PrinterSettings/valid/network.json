@@ -1,0 +1,12 @@
+{
+  "connection": {
+    "type": "network",
+    "host": "192.168.1.50",
+    "port": 9100
+  },
+  "dots": 576,
+  "mode": "picture",
+  "cutter": true,
+  "drawer": "pin2",
+  "autoPrint": true
+}

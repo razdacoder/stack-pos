@@ -6,7 +6,7 @@ export interface PermissionDef {
   defaultRoles: readonly string[];
 }
 
-/** Core permission keys (specs 0004, 0005, 0007, 0008 and 0009). */
+/** Core permission keys (specs 0004, 0005, 0007, 0008, 0009 and 0010). */
 export const corePermissions = {
   modulesManage: 'modules.manage',
   systemRestart: 'system.restart',
@@ -19,6 +19,8 @@ export const corePermissions = {
   ordersView: 'orders.view',
   catalogManage: 'catalog.manage',
   staffManage: 'staff.manage',
+  drawerOpen: 'drawer.open',
+  branchesManage: 'branches.manage',
 } as const;
 
 /** Every core permission with its default roles, the core half of the roles setup creates (spec 0009). */
@@ -58,4 +60,14 @@ export const corePermissionDefs: readonly PermissionDef[] = [
     defaultRoles: ['owner', 'manager'],
   },
   { key: corePermissions.staffManage, description: 'Add staff and reset their PINs', defaultRoles: ['owner'] },
+  {
+    key: corePermissions.drawerOpen,
+    description: 'Open the cash drawer without a sale',
+    defaultRoles: ['owner', 'manager'],
+  },
+  {
+    key: corePermissions.branchesManage,
+    description: 'Change a branch’s name, address, phone and receipt footer',
+    defaultRoles: ['owner'],
+  },
 ];

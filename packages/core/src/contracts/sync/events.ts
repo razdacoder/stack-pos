@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { safeCountSchema } from '../../values/count.js';
 import { entityIdSchema, syncEventIdSchema, userIdSchema } from '../../values/ids.js';
 import { openEnum } from '../../values/open-enum.js';
+import { timestampSchema } from '../../values/timestamp.js';
 import { orderTransitionSchema } from '../common/order-transition.js';
 import { contract } from '../registry.js';
 import { orderRowsSchema, paymentRecordSchema } from './order-rows.js';
@@ -12,6 +13,7 @@ export const tillEventTypeSchema = openEnum('TillEventType', 'sync', [
   'order.edited',
   'order.moved',
   'payment.recorded',
+  'drawer.opened',
 ]);
 export type TillEventType = z.infer<typeof tillEventTypeSchema>;
 
@@ -61,3 +63,13 @@ export const paymentRecordedPayloadSchema = contract(z.object({ payment: payment
   boundary: 'sync',
 });
 export type PaymentRecordedPayload = z.infer<typeof paymentRecordedPayloadSchema>;
+
+/** What a `drawer.opened` event is about. Its `entityId` is a new `DrawerOpeningId`. */
+export const DRAWER_OPENING_ENTITY = 'drawer_opening';
+
+/** `drawer.opened`: someone opened the cash drawer without a sale (spec 0010). */
+export const drawerOpenedPayloadSchema = contract(z.object({ userId: userIdSchema, occurredAt: timestampSchema }), {
+  id: 'DrawerOpenedPayload',
+  boundary: 'sync',
+});
+export type DrawerOpenedPayload = z.infer<typeof drawerOpenedPayloadSchema>;
